@@ -7,7 +7,13 @@ import type { GarmentColor, ProductType } from "@prisma/client";
 // placement geometry, the same one the server compositor uses (see
 // src/studio/render/placement-config.ts) -- do not add a local
 // placement-coordinate table here.
-import { getPlacementSide, getTemplateAspectRatio } from "src/studio/render/placement-config";
+import {
+  getPlacementBox,
+  getPlacementFrameAspect,
+  getPlacementSide,
+  getTemplateAspectRatio,
+} from "src/studio/render/placement-config";
+import { cssSurfaceStyle, getPrintSurface } from "src/studio/render/print-surface";
 import { getPlacementStyle } from "src/studio/render/placement-css";
 import { previewArtworkBlend } from "src/studio/render/preview-blend";
 import { artworkOffsetPx, clampArtworkRotation } from "src/studio/render/transform";
@@ -80,11 +86,13 @@ function ArtworkOverlay({
   product,
   color,
   containerWidth,
+  containerHeight,
 }: {
   artwork: PreviewArtwork;
   product: ProductType | null;
   color: GarmentColor | null;
   containerWidth: number;
+  containerHeight: number;
 }) {
   // Same alpha-scan trim the server's trimToVisibleBounds runs, so the box
   // aspect ratio matches what sharp-renderer.ts composites.
@@ -106,13 +114,53 @@ function ArtworkOverlay({
     return `${base} translate(${offsetX}px, ${offsetY}px) scale(${artwork.scale}) rotate(${rotation}deg)`.trim();
   }, [style, artwork, containerWidth]);
 
-  return (
+  // A failed load (revoked blob: URL, 404, undecodable file) must never leave the browser's broken-image icon on the shirt:
+  // fall back to the untrimmed source once, then hide the overlay. A new URL gets a fresh try.
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const src = trimmedUrl ?? artwork.url;
+  if (failedUrls.includes(src) && (src === artwork.url || failedUrls.includes(artwork.url))) return null;
+  const effectiveSrc = failedUrls.includes(src) ? artwork.url : src;
+
+  // Angled back photos: the whole flat overlay is mapped onto the shirt's print
+  // surface with the same perspective composite.ts applies (print-surface.ts).
+  const surface = getPrintSurface(
+    product === "OVERSIZED" ? "OVERSIZED" : "FITTED",
+    color === "BLACK" ? "BLACK" : "WHITE",
+    artwork.placement,
+  );
+  let surfaceStyle: { transformOrigin: string; transform: string } | undefined;
+  if (surface && containerWidth > 0 && containerHeight > 0) {
+    const box = getPlacementBox(
+      product === "OVERSIZED" ? "OVERSIZED" : "FITTED",
+      color === "BLACK" ? "BLACK" : "WHITE",
+      artwork.placement,
+    );
+    const width = box.widthPct * containerWidth;
+    surfaceStyle = cssSurfaceStyle(surface, {
+      left: box.xPct * containerWidth,
+      top: box.yPct * containerHeight,
+      width,
+      height: width * getPlacementFrameAspect(artwork.placement),
+    });
+  }
+
+  const image = (
     <img
-      src={trimmedUrl ?? artwork.url}
+      src={effectiveSrc}
       alt="Artwork overlay"
       style={{ position: "absolute", zIndex: 30, ...previewArtworkBlend(color), ...style, transform }}
       draggable={false}
+      onError={() => setFailedUrls((prev) => (prev.includes(effectiveSrc) ? prev : [...prev, effectiveSrc]))}
     />
+  );
+  if (!surfaceStyle) return image;
+  return (
+    <div
+      data-testid="print-surface"
+      style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none", ...surfaceStyle }}
+    >
+      {image}
+    </div>
   );
 }
 
@@ -137,12 +185,55 @@ export default function TryOn3DPreview({
   // Each side shows its own generated mockup while it's fresh; otherwise the
   // plain model photo with that side's artworks overlaid live.
   const sideMockup = mockups[previewSide];
-  const showingGeneratedMockup = Boolean(sideMockup?.url && !sideMockup.isStale);
-  const modelImage = showingGeneratedMockup
+  // A generated mockup that fails to load is dropped for the model photo + live artwork, never shown broken.
+  const [failedMockupUrls, setFailedMockupUrls] = useState<string[]>([]);
+  const showingGeneratedMockup = Boolean(
+    sideMockup?.url && !sideMockup.isStale && !failedMockupUrls.includes(sideMockup.url),
+  );
+  const wantedImage = showingGeneratedMockup
     ? (sideMockup.url as string)
     : previewSide === "front"
       ? frontImage
       : backImage;
+
+  // The photo on screen only changes once the next one has fully loaded: no blank frame, no remount flicker, and a
+  // slow/failed load keeps the previous photo up instead of an empty box. `loadState` drives the status label and retry.
+  const [modelImage, setModelImage] = useState(wantedImage);
+  // What the photo on screen actually is (its garment side, and whether it is a generated mockup that already has the print
+  // baked in) -- overlays follow THIS, not what is wanted next, so the live artwork stays on the old photo until the swap.
+  const [shown, setShown] = useState({ side: previewSide, isMockup: showingGeneratedMockup });
+  const [loadState, setLoadState] = useState<"ready" | "loading" | "failed">("ready");
+  const [retryToken, setRetryToken] = useState(0);
+  useEffect(() => {
+    if (wantedImage === modelImage && loadState !== "failed") {
+      setShown({ side: previewSide, isMockup: showingGeneratedMockup });
+      setLoadState("ready");
+      return;
+    }
+    let cancelled = false;
+    setLoadState("loading");
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled) return;
+      setModelImage(wantedImage);
+      setShown({ side: previewSide, isMockup: showingGeneratedMockup });
+      setLoadState("ready");
+    };
+    img.onerror = () => {
+      if (cancelled) return;
+      if (showingGeneratedMockup && sideMockup?.url) {
+        setFailedMockupUrls((prev) => (prev.includes(sideMockup.url as string) ? prev : [...prev, sideMockup.url as string]));
+        return;
+      }
+      setLoadState("failed");
+    };
+    img.src = wantedImage;
+    return () => {
+      cancelled = true;
+    };
+    // modelImage/loadState are the values this effect reconciles toward wantedImage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantedImage, retryToken]);
 
   // getTemplateAspectRatio's { front: 1, back: 1024/1536 } table is only a
   // FALLBACK now, used before the actual image has loaded -- it went stale
@@ -155,13 +246,12 @@ export default function TryOn3DPreview({
   const fallbackAspectRatio = useMemo(() => getTemplateAspectRatio(previewSide), [previewSide]);
   const previewAspectRatio = useImageAspectRatio(modelImage, fallbackAspectRatio);
 
+  // Overlays belong to the photo that is ON SCREEN: its side's artworks, unless that photo is a generated mockup (print baked in).
   const sideArtworks = useMemo(
-    () =>
-      showingGeneratedMockup
-        ? []
-        : artworks.filter((artwork) => getPlacementSide(artwork.placement) === previewSide),
-    [artworks, previewSide, showingGeneratedMockup],
+    () => (shown.isMockup ? [] : artworks.filter((artwork) => getPlacementSide(artwork.placement) === shown.side)),
+    [artworks, shown],
   );
+
 
   // artwork x/y are fractions of the preview container's own width -- track
   // the container's live rendered width to convert them to real px.
@@ -208,7 +298,7 @@ export default function TryOn3DPreview({
           <div className="studio-preview-kicker">Live Model Preview</div>
           <div className="studio-preview-label">{getPreviewLabel(product, color)}</div>
         </div>
-        <div className="studio-preview-status"><span />Ready</div>
+        <div className="studio-preview-status" data-testid="model-status"><span />{loadState === "loading" ? "Loading" : loadState === "failed" ? "Unavailable" : "Ready"}</div>
       </div>
 
       <div
@@ -224,26 +314,36 @@ export default function TryOn3DPreview({
         >
         {/* دي صورتك الأصلية زي ما هي */}
         <img
-          key={modelImage}
+          key={retryToken}
           src={modelImage}
+          onError={() => setLoadState("failed")}
           alt="Model preview"
           className="w-full h-full object-contain block relative studio-model-image"
           draggable={false}
-          onError={(event) => {
-            if (previewSide === "back") {
-              event.currentTarget.src = frontImage;
-            }
-          }}
         />
+        {loadState === "failed" ? (
+          <div
+            role="alert"
+            data-testid="model-error"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white text-center"
+            style={{ zIndex: 40 }}
+          >
+            <div className="studio-preview-label">This view couldn&apos;t load.</div>
+            <button type="button" className="studio-mockup-retry" onClick={() => setRetryToken((t) => t + 1)}>
+              Try again
+            </button>
+          </div>
+        ) : null}
 
         {/* Every artwork on the visible side, at the canonical placement geometry. */}
-        {sideArtworks.map((artwork) => (
+        {stageWidth > 0 && sideArtworks.map((artwork) => (
           <ArtworkOverlay
             key={artwork.placement}
             artwork={artwork}
             product={product}
             color={color}
             containerWidth={containerWidth}
+            containerHeight={stageHeight}
           />
         ))}
         </div>

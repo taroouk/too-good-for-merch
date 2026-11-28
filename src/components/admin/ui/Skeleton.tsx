@@ -28,7 +28,7 @@ export function SkeletonDetail() {
     <main className="p-4 sm:p-7 xl:p-9">
       <div className="mx-auto max-w-7xl space-y-6">
         <SkeletonBlock className="h-28" />
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
             <SkeletonBlock className="h-64" />
             <SkeletonBlock className="h-40" />

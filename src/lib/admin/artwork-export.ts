@@ -1,5 +1,6 @@
 import { prisma } from "src/lib/prisma";
 import { draftArtworkLayers } from "src/studio/artwork-layers";
+import { freshMockupPointers } from "src/lib/mockup-preview";
 import { placementLabel } from "src/pricing/placements";
 import { extensionForMime } from "src/lib/image/compress-mockup";
 import type { ZipEntry } from "src/lib/zip";
@@ -38,6 +39,7 @@ export async function buildArtworkZipEntries(
   const usedFolders = new Set<string>();
   let total = 0;
   let included = 0;
+  const backById = await backMockupIdsForArtworks(artworkIds);
 
   for (let index = 0; index < artworkIds.length; index += 1) {
     if (total >= maxBytes) break;
@@ -62,6 +64,12 @@ export async function buildArtworkZipEntries(
     const files: ZipEntry[] = [];
     if (artwork.data?.byteLength) {
       files.push({ name: `${folder}/mockup.${extensionForMime(artwork.mimeType)}`, data: Buffer.from(artwork.data), date: artwork.createdAt });
+    }
+
+    const backId = backById.get(id);
+    const back = backId ? await prisma.mockup.findUnique({ where: { id: backId }, select: { mimeType: true, data: true, createdAt: true } }) : null;
+    if (back?.data?.byteLength) {
+      files.push({ name: `${folder}/mockup-back.${extensionForMime(back.mimeType ?? "image/webp")}`, data: Buffer.from(back.data), date: back.createdAt });
     }
 
     const layers = artwork.build?.draft ? draftArtworkLayers(artwork.build.draft) : [];
@@ -96,4 +104,31 @@ export async function buildArtworkZipEntries(
   }
 
   return { entries, included, skipped: artworkIds.length - included };
+}
+
+// A saved artwork is the FRONT picture of a design. This finds the matching
+// BACK mockup: the one frozen onto an order line that carries this artwork,
+// else the project's current back mockup while it still shows this design.
+export async function backMockupIdsForArtworks(artworkIds: string[]): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  if (!artworkIds.length) return found;
+  const drafts = await prisma.buildDraft.findMany({
+    where: { savedArtworkId: { in: artworkIds } },
+    select: {
+      savedArtworkId: true, product: true, color: true, artworkLayers: true, primaryAssetId: true, artworkPlacement: true,
+      aiMockupId: true, aiMockupFingerprint: true, backAiMockupId: true, backAiMockupFingerprint: true,
+    },
+  });
+  for (const draft of drafts) {
+    const back = freshMockupPointers(draft, draftArtworkLayers(draft)).backAiMockupId;
+    if (draft.savedArtworkId && back) found.set(draft.savedArtworkId, back);
+  }
+  // What was actually ordered wins over the project as it is now.
+  const ordered = await prisma.$queryRaw<Array<{ artworkId: string; backId: string }>>`
+    SELECT DISTINCT ON (i.preview ->> 'savedArtworkId') i.preview ->> 'savedArtworkId' AS "artworkId", i.preview ->> 'backAiMockupId' AS "backId"
+    FROM "OrderItem" i
+    WHERE i.preview ->> 'savedArtworkId' = ANY(${artworkIds}::text[]) AND i.preview ->> 'backAiMockupId' IS NOT NULL
+    ORDER BY i.preview ->> 'savedArtworkId', i."createdAt" DESC`;
+  for (const row of ordered) found.set(row.artworkId, row.backId);
+  return found;
 }

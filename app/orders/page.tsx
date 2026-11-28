@@ -6,7 +6,7 @@ import { duplicateReviewIdsFor } from "src/lib/orders/duplicate-review-db";
 import AccountNav from "src/components/site/AccountNav";
 import { formatMinorPrice } from "src/pricing/display";
 import { orderArtworkLayers, orderItemExtras, resolveOrderMockupIds } from "src/lib/orders/display";
-import { orderItemPreviewUrl } from "src/lib/mockup-preview";
+import { orderItemSidePreviews } from "src/lib/mockup-preview";
 import ProductCard, { CARD_BUTTON_PRIMARY, CARD_BUTTON_SECONDARY, CARD_GRID_CLASS, PAGE_BUTTON_CLASS } from "src/components/site/ProductCard";
 import { ORDER_FILTERS, customerOrderStatus, matchesOrderFilter, parseOrderFilter, type StatusTone } from "src/lib/orders/customer-view";
 
@@ -41,7 +41,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       orders.flatMap((order) =>
         order.items.flatMap((item) => {
           const ids = resolveOrderMockupIds(item.preview, null);
-          return [ids.aiMockupId].filter((id): id is string => Boolean(id));
+          return [ids.aiMockupId, ids.backAiMockupId].filter((id): id is string => Boolean(id));
         }),
       ),
     ),
@@ -100,14 +100,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             const status = customerOrderStatus(order);
             const first = order.items[0];
             const extras = first ? orderItemExtras(first.preview) : null;
-            const image = first
-              ? orderItemPreviewUrl(first, resolveOrderMockupIds(first.preview, null), fingerprints, orderArtworkLayers(first.preview))
-              : null;
+            const views = first
+              ? orderItemSidePreviews(first, resolveOrderMockupIds(first.preview, null), fingerprints, orderArtworkLayers(first.preview))
+              : [];
             const payNow = status.key === "awaiting-payment" || status.key === "payment-failed";
             return (
               <ProductCard
                 key={order.id}
-                image={image}
+                image={views[0]?.url ?? null}
+                views={views}
                 imageAlt="Your design"
                 title={first ? `${first.quantity} × ${titleCase(first.product)}${order.items.length > 1 ? ` + ${order.items.length - 1} more` : ""}` : "Order"}
                 price={formatMinorPrice(order.totalCents, order.currency)}

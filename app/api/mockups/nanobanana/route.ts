@@ -7,6 +7,7 @@ import { rateLimit, rateLimitByKey } from "src/lib/rate-limit-db";
 import { canAccessBuild } from "src/studio/permissions";
 import { resolveMockupActor } from "src/lib/mockups/actor";
 import { resolveGeminiEndpoint } from "src/lib/mockups/gemini-endpoint";
+import { usesGeminiBase } from "src/lib/mockups/preview-base";
 import {
   AI_MOCKUP_DAY_MS,
   AI_MOCKUP_GLOBAL_LIMIT_MESSAGE,
@@ -32,6 +33,7 @@ import {
   isRetryableGeminiFailure,
   loadTemplateBuffer,
   parseGeminiJson,
+  removeWhiteSpill,
   restoreTemplateAlpha,
   squareFrameFor,
   padCropToSquare,
@@ -459,7 +461,12 @@ export async function POST(req: Request) {
     const gate = aiMockupSignInGate(actor);
     if (!gate.ok) return apiError(gate.message, gate.status);
 
-    const limit = await rateLimit(req, `mockups:ai:${actor.userId}`, 20, 10 * 60 * 1000);
+    // Photo previews cost no Gemini credit and refresh on their own after each design change, so they get their own,
+    // wider limit; the daily AI cost caps below only apply when Gemini is really called.
+    const useGemini = usesGeminiBase();
+    const limit = useGemini
+      ? await rateLimit(req, `mockups:ai:${actor.userId}`, 20, 10 * 60 * 1000)
+      : await rateLimit(req, `mockups:photo:${actor.userId}`, 120, 10 * 60 * 1000);
     if (!limit.ok) {
       return apiError("Too many AI mockup requests. Please try again later.", 429, rateLimitHeaders(limit));
     }
@@ -540,13 +547,15 @@ export async function POST(req: Request) {
 
     // M8: daily cost caps, counted only for requests that passed authorization. Per user first (so one user hitting their cap
     // does not use up the store-wide budget), then store-wide. Both are shared across serverless instances (database-backed).
-    const caps = parseAiMockupCaps(process.env);
-    const userDay = await rateLimitByKey("mockups:ai-day:user", actor.userId as string, caps.perUserPerDay, AI_MOCKUP_DAY_MS);
-    if (!userDay.ok) return apiError(AI_MOCKUP_USER_LIMIT_MESSAGE, 429, rateLimitHeaders(userDay));
-    const globalDay = await rateLimitByKey("mockups:ai-day:global", "all", caps.globalPerDay, AI_MOCKUP_DAY_MS);
-    if (!globalDay.ok) {
-      console.error("[mockup] Store-wide daily AI mockup cap reached", { cap: caps.globalPerDay });
-      return apiError(AI_MOCKUP_GLOBAL_LIMIT_MESSAGE, 503, rateLimitHeaders(globalDay));
+    if (useGemini) {
+      const caps = parseAiMockupCaps(process.env);
+      const userDay = await rateLimitByKey("mockups:ai-day:user", actor.userId as string, caps.perUserPerDay, AI_MOCKUP_DAY_MS);
+      if (!userDay.ok) return apiError(AI_MOCKUP_USER_LIMIT_MESSAGE, 429, rateLimitHeaders(userDay));
+      const globalDay = await rateLimitByKey("mockups:ai-day:global", "all", caps.globalPerDay, AI_MOCKUP_DAY_MS);
+      if (!globalDay.ok) {
+        console.error("[mockup] Store-wide daily AI mockup cap reached", { cap: caps.globalPerDay });
+        return apiError(AI_MOCKUP_GLOBAL_LIMIT_MESSAGE, 503, rateLimitHeaders(globalDay));
+      }
     }
 
     // The fingerprint for this exact state (same fixed
@@ -608,177 +617,191 @@ export async function POST(req: Request) {
       });
     }
 
-    // The template's own subject bbox (model + garment) -- detected once
-    // here since it only depends on the template, which is fixed for this
-    // request. Unlike the old design (send Gemini the WHOLE photo and remap
-    // its output back via a SECOND bbox detection), this bbox now defines
-    // the ONLY region Gemini is allowed to touch: everything outside it
-    // (background, and anything not caught in the subject's own bounding
-    // rectangle) is spliced back from the pixel-identical original after
-    // generation. That is what guarantees the background never changes and
-    // removes the whole "Gemini reframed/rescaled the shot" failure class --
-    // there is no second bbox to detect or remap against because the
-    // output canvas is byte-identical to the template outside this
-    // rectangle, and exactly `templateGarmentBBox` in size/position inside
-    // it, by construction (see the resize-back-to-bbox step below).
-    const templateGarmentBBox = await detectGarmentBBox(template, {
-      role: "template",
-      product,
-      color,
-      placement,
-    });
+    // Only used when NEXT_PUBLIC_MOCKUP_BASE="gemini": Gemini redraws the blank garment and the result is spliced back.
+    const geminiBlankBase = async (templateWidth: number): Promise<{ base: Buffer; prompt: string } | Response> => {
+      // The template's own subject bbox (model + garment) -- detected once
+      // here since it only depends on the template, which is fixed for this
+      // request. Unlike the old design (send Gemini the WHOLE photo and remap
+      // its output back via a SECOND bbox detection), this bbox now defines
+      // the ONLY region Gemini is allowed to touch: everything outside it
+      // (background, and anything not caught in the subject's own bounding
+      // rectangle) is spliced back from the pixel-identical original after
+      // generation. That is what guarantees the background never changes and
+      // removes the whole "Gemini reframed/rescaled the shot" failure class --
+      // there is no second bbox to detect or remap against because the
+      // output canvas is byte-identical to the template outside this
+      // rectangle, and exactly `templateGarmentBBox` in size/position inside
+      // it, by construction (see the resize-back-to-bbox step below).
+      const templateGarmentBBox = await detectGarmentBBox(template, {
+        role: "template",
+        product,
+        color,
+        placement,
+      });
 
-    const apiKeyRaw = process.env.GEMINI_API_KEY?.trim();
-    if (!apiKeyRaw) {
-      console.error("[mockup] Missing GEMINI_API_KEY.");
-      return apiError(PREVIEW_FAILED_MESSAGE, 500);
-    }
-    // Re-bound to a definite (non-optional) type -- TS can't narrow a
-    // captured outer `const` across the nested callGemini() closure below,
-    // so without this every call site inside it would still see `string |
-    // undefined` despite the guard above having already returned.
-    const apiKey: string = apiKeyRaw;
+      const apiKeyRaw = process.env.GEMINI_API_KEY?.trim();
+      if (!apiKeyRaw) {
+        console.error("[mockup] Missing GEMINI_API_KEY.");
+        return apiError(PREVIEW_FAILED_MESSAGE, 500);
+      }
+      // Re-bound to a definite (non-optional) type -- TS can't narrow a
+      // captured outer `const` across the nested callGemini() closure below,
+      // so without this every call site inside it would still see `string |
+      // undefined` despite the guard above having already returned.
+      const apiKey: string = apiKeyRaw;
 
-    const model = process.env.GEMINI_IMAGE_MODEL?.trim() || DEFAULT_GEMINI_IMAGE_MODEL;
+      const model = process.env.GEMINI_IMAGE_MODEL?.trim() || DEFAULT_GEMINI_IMAGE_MODEL;
 
-    // Only the subject-bbox CROP of the template is sent to Gemini -- not
-    // the full photo. Whatever Gemini does to background pixels inside this
-    // crop is irrelevant, since only the region strictly inside
-    // templateGarmentBBox gets pasted back onto the untouched original
-    // template afterward (background outside it never reaches Gemini at
-    // all, so it cannot possibly change).
-    const templateCrop = await sharp(template)
-      .extract({
-        left: templateGarmentBBox.left,
-        top: templateGarmentBBox.top,
-        width: templateGarmentBBox.width,
-        height: templateGarmentBBox.height,
-      })
-      // Flatten the photo's transparent background onto white before Gemini
-      // sees it: it answers with an opaque JPEG, and transparent input comes
-      // back black (see restoreTemplateAlpha, which restores it afterwards).
-      .flatten({ background: "#ffffff" })
-      .png()
-      .toBuffer();
+      // Only the subject-bbox CROP of the template is sent to Gemini -- not
+      // the full photo. Whatever Gemini does to background pixels inside this
+      // crop is irrelevant, since only the region strictly inside
+      // templateGarmentBBox gets pasted back onto the untouched original
+      // template afterward (background outside it never reaches Gemini at
+      // all, so it cannot possibly change).
+      const templateCrop = await sharp(template)
+        .extract({
+          left: templateGarmentBBox.left,
+          top: templateGarmentBBox.top,
+          width: templateGarmentBBox.width,
+          height: templateGarmentBBox.height,
+        })
+        // Flatten the photo's transparent background onto white before Gemini
+        // sees it: it answers with an opaque JPEG, and transparent input comes
+        // back black (see restoreTemplateAlpha, which restores it afterwards).
+        .flatten({ background: "#ffffff" })
+        .png()
+        .toBuffer();
 
-    // Gemini always answers with a SQUARE image, so it is sent the crop
-    // centred on a white square (INPUT 1) and the crop is cut back out of its
-    // square answer -- see squareFrameFor in composite.ts. Nothing is ever
-    // stretched, whatever the garment photo's shape.
-    const frame = squareFrameFor(templateGarmentBBox.width, templateGarmentBBox.height);
-    const geminiGarmentInput = await padCropToSquare(templateCrop, frame);
+      // Gemini always answers with a SQUARE image, so it is sent the crop
+      // centred on a white square (INPUT 1) and the crop is cut back out of its
+      // square answer -- see squareFrameFor in composite.ts. Nothing is ever
+      // stretched, whatever the garment photo's shape.
+      const frame = squareFrameFor(templateGarmentBBox.width, templateGarmentBBox.height);
+      const geminiGarmentInput = await padCropToSquare(templateCrop, frame);
 
-    const prompt = blankGarmentPrompt({ product, color, placement });
+      const prompt = blankGarmentPrompt({ product, color, placement });
 
-    // Gemini receives only the clean garment crop. The request body is built
-    // once and reused verbatim across retry attempts.
-    // Gemini answers at ~1K regardless of what it is sent, and the answer is
-    // scaled back to the template's size (cropOutOfSquare), so the
-    // full-resolution crop is downscaled to keep the upload fast.
-    const geminiGarmentSmall = await sharp(geminiGarmentInput)
-      .resize({ width: GEMINI_INPUT_MAX_SIDE, height: GEMINI_INPUT_MAX_SIDE, fit: "inside", withoutEnlargement: true })
-      .png({ compressionLevel: 3 })
-      .toBuffer();
-    const blankRequestBody = JSON.stringify({
-      model,
-      input: [
-        { type: "text", text: prompt },
-        { type: "image", mime_type: "image/png", data: geminiGarmentSmall.toString("base64") },
-      ],
-      response_format: { type: "image", mime_type: "image/jpeg" },
-      generation_config: { temperature: 0 },
-    });
+      // Gemini receives only the clean garment crop. The request body is built
+      // once and reused verbatim across retry attempts.
+      // Gemini answers at ~1K regardless of what it is sent, and the answer is
+      // scaled back to the template's size (cropOutOfSquare), so the
+      // full-resolution crop is downscaled to keep the upload fast.
+      const geminiGarmentSmall = await sharp(geminiGarmentInput)
+        .resize({ width: GEMINI_INPUT_MAX_SIDE, height: GEMINI_INPUT_MAX_SIDE, fit: "inside", withoutEnlargement: true })
+        .png({ compressionLevel: 3 })
+        .toBuffer();
+      const blankRequestBody = JSON.stringify({
+        model,
+        input: [
+          { type: "text", text: prompt },
+          { type: "image", mime_type: "image/png", data: geminiGarmentSmall.toString("base64") },
+        ],
+        response_format: { type: "image", mime_type: "image/jpeg" },
+        generation_config: { temperature: 0 },
+      });
 
-    // One HTTP call to Gemini, with the bounded inner retry for transient
-    // (5xx/"deadline") failures -- shared by both the "let Gemini print it"
-    // attempt and the flat-composite fallback below, so neither path
-    // duplicates this retry logic. Throws RendererError (via apiError being
-    // returned directly for the non-retryable/final case is handled by the
-    // caller instead, since only the caller knows which fallback, if any,
-    // should run next) -- actually returns a Response for the terminal
-    // failure case so the caller can propagate it as-is.
-    async function callGemini(requestBody: string): Promise<Buffer | Response> {
-      let geminiRes: Response;
-      let responseBody: string;
-      for (let attempt = 1; ; attempt++) {
-        geminiRes = await fetch(GEMINI_INTERACTIONS_ENDPOINT, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          body: requestBody,
-          signal: AbortSignal.timeout(60_000),
-        });
-        responseBody = await geminiRes.text();
+      // One HTTP call to Gemini, with the bounded inner retry for transient
+      // (5xx/"deadline") failures -- shared by both the "let Gemini print it"
+      // attempt and the flat-composite fallback below, so neither path
+      // duplicates this retry logic. Throws RendererError (via apiError being
+      // returned directly for the non-retryable/final case is handled by the
+      // caller instead, since only the caller knows which fallback, if any,
+      // should run next) -- actually returns a Response for the terminal
+      // failure case so the caller can propagate it as-is.
+      async function callGemini(requestBody: string): Promise<Buffer | Response> {
+        let geminiRes: Response;
+        let responseBody: string;
+        for (let attempt = 1; ; attempt++) {
+          geminiRes = await fetch(GEMINI_INTERACTIONS_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            body: requestBody,
+            signal: AbortSignal.timeout(60_000),
+          });
+          responseBody = await geminiRes.text();
 
-        if (geminiRes.ok) break;
+          if (geminiRes.ok) break;
 
-        const retryable = isRetryableGeminiFailure(geminiRes.status, responseBody);
-        if (!retryable || attempt >= MAX_GEMINI_ATTEMPTS) {
+          const retryable = isRetryableGeminiFailure(geminiRes.status, responseBody);
+          if (!retryable || attempt >= MAX_GEMINI_ATTEMPTS) {
+            logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
+            // The technical detail is logged above; the customer only ever
+            // sees the friendly message.
+            console.error("[mockup] Gemini request failed:", geminiFailureMessage(responseBody, geminiRes.statusText));
+            return apiError(PREVIEW_FAILED_MESSAGE, geminiRes.status >= 400 && geminiRes.status < 600 ? geminiRes.status : 502);
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
+        }
+
+        const data = parseGeminiJson(responseBody);
+        const generated = generatedImageFromResponse(data);
+
+        if (!generated) {
           logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
-          // The technical detail is logged above; the customer only ever
-          // sees the friendly message.
-          console.error("[mockup] Gemini request failed:", geminiFailureMessage(responseBody, geminiRes.statusText));
-          return apiError(PREVIEW_FAILED_MESSAGE, geminiRes.status >= 400 && geminiRes.status < 600 ? geminiRes.status : 502);
+          console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
+          return apiError(PREVIEW_FAILED_MESSAGE, 500);
         }
 
-        await new Promise((resolve) => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-      }
+        logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: generated.location });
 
-      const data = parseGeminiJson(responseBody);
-      const generated = generatedImageFromResponse(data);
-
-      if (!generated) {
-        logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
+        if (generated.url) {
+          // Was previously unbounded -- an unresponsive/slow host serving
+          // Gemini's returned image URL could hang this request indefinitely,
+          // on top of (and independent from) the bounded Gemini call/retry
+          // budget above. Bounded to the same 60s per-call ceiling used for
+          // the Gemini request itself.
+          const remoteRes = await fetch(generated.url, { signal: AbortSignal.timeout(60_000) });
+          if (!remoteRes.ok) {
+            console.error("[mockup] Could not download the generated garment image.");
+            return apiError(PREVIEW_FAILED_MESSAGE, 502);
+          }
+          const remoteBytes = new Uint8Array(await remoteRes.arrayBuffer());
+          return Buffer.from(remoteBytes);
+        }
+        if (generated.data) {
+          return Buffer.from(generated.data, "base64");
+        }
         console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
-        return apiError(PREVIEW_FAILED_MESSAGE, 500);
+          return apiError(PREVIEW_FAILED_MESSAGE, 500);
       }
 
-      logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: generated.location });
+      // The print itself is NEVER drawn by Gemini. Gemini only makes the BLANK
+      // garment photorealistic (a single simple image: no artwork to compose,
+      // nothing to misplace); the real artwork is then pasted at the exact
+      // resolved geometry with the garment's own shading (compositeArtworkOntoBase).
+      // That is what guarantees the artwork is pixel-identical to what the
+      // customer uploaded and sits exactly where Studio placed it, on every
+      // placement, every time -- a generative print can drift, resize, warp or
+      // re-draw the design, so it is not used.
+      const blankCandidate = await callGemini(blankRequestBody);
+      if (blankCandidate instanceof Response) return blankCandidate;
 
-      if (generated.url) {
-        // Was previously unbounded -- an unresponsive/slow host serving
-        // Gemini's returned image URL could hang this request indefinitely,
-        // on top of (and independent from) the bounded Gemini call/retry
-        // budget above. Bounded to the same 60s per-call ceiling used for
-        // the Gemini request itself.
-        const remoteRes = await fetch(generated.url, { signal: AbortSignal.timeout(60_000) });
-        if (!remoteRes.ok) {
-          console.error("[mockup] Could not download the generated garment image.");
-          return apiError(PREVIEW_FAILED_MESSAGE, 502);
-        }
-        const remoteBytes = new Uint8Array(await remoteRes.arrayBuffer());
-        return Buffer.from(remoteBytes);
-      }
-      if (generated.data) {
-        return Buffer.from(generated.data, "base64");
-      }
-      console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
-        return apiError(PREVIEW_FAILED_MESSAGE, 500);
-    }
-
-    // The print itself is NEVER drawn by Gemini. Gemini only makes the BLANK
-    // garment photorealistic (a single simple image: no artwork to compose,
-    // nothing to misplace); the real artwork is then pasted at the exact
-    // resolved geometry with the garment's own shading (compositeArtworkOntoBase).
-    // That is what guarantees the artwork is pixel-identical to what the
-    // customer uploaded and sits exactly where Studio placed it, on every
-    // placement, every time -- a generative print can drift, resize, warp or
-    // re-draw the design, so it is not used.
-    const blankCandidate = await callGemini(blankRequestBody);
-    if (blankCandidate instanceof Response) return blankCandidate;
-
-    // Gemini answers with a square; cut the original crop back out of it and
-    // splice it into the untouched template (background stays byte-identical).
-    const resizedBlankCrop = await cropOutOfSquare(blankCandidate, frame);
-    let finalImage = await restoreTemplateAlpha(
-      await sharp(template)
+      // Gemini answers with a square; cut the original crop back out of it and
+      // splice it into the untouched template (background stays byte-identical).
+      const resizedBlankCrop = await cropOutOfSquare(blankCandidate, frame);
+      const splicedBlank = await sharp(template)
         .composite([{ input: resizedBlankCrop, left: templateGarmentBBox.left, top: templateGarmentBBox.top }])
         .png()
-        .toBuffer(),
-      template,
-    );
+        .toBuffer();
+      const base = await restoreTemplateAlpha(await removeWhiteSpill(splicedBlank, template), template);
+      return { base, prompt };
+    };
+
+    let finalImage: Buffer = template;
+    let usedPrompt: string | null = null;
+    let usedModel = "photo-composite";
+    if (useGemini) {
+      const generatedBase = await geminiBlankBase(templateMeta.width);
+      if (generatedBase instanceof Response) return generatedBase;
+      finalImage = generatedBase.base;
+      usedPrompt = generatedBase.prompt;
+      usedModel = process.env.GEMINI_IMAGE_MODEL?.trim() || DEFAULT_GEMINI_IMAGE_MODEL;
+    }
+
     // Enlarge the finished garment photo once (lanczos3), then composite each
     // artwork from its ORIGINAL pixels directly at the larger size, so the
     // print stays crisp. Placement is the same geometry, scaled.
@@ -815,16 +838,16 @@ export async function POST(req: Request) {
       mimeType: storedMimeType,
       data: finalImage,
       fingerprint,
-      model,
+      model: usedModel,
       placement: layers.map((layer) => layer.placement).join(","),
-      prompt,
+      prompt: usedPrompt,
       side,
     });
 
     return apiOk({
       imageUrl: mockup.url,
       mockupId: mockup.id,
-      model,
+      model: usedModel,
       fingerprint,
       side,
     });

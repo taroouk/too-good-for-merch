@@ -28,48 +28,46 @@ export type GarmentFrame = {
 // product genuinely differ by a few percent in both framing and hem
 // height. Re-measure if any template photo is replaced.
 export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<GarmentSide, GarmentFrame>>> = {
-  // Re-read 8 Nov 2026 off the 5% gridline overlays of the REPLACED model photos (higher-quality exports with
-  // new framing; see assets-work/newphotos/).
   FITTED: {
     WHITE: {
-      front: { xPct: 0.185, yPct: 0.3, widthPct: 0.65, heightPct: 0.515 },
-      back: { xPct: 0.159, yPct: 0.3, widthPct: 0.66, heightPct: 0.52 },
+      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
+      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
     },
     BLACK: {
-      front: { xPct: 0.185, yPct: 0.31, widthPct: 0.66, heightPct: 0.52 },
-      back: { xPct: 0.158, yPct: 0.3, widthPct: 0.66, heightPct: 0.535 },
+      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
+      back: { xPct: 0.49, yPct: 0.363, widthPct: 0.34, heightPct: 0.235 },
     },
     CUSTOM: {
-      front: { xPct: 0.185, yPct: 0.3, widthPct: 0.65, heightPct: 0.515 },
-      back: { xPct: 0.159, yPct: 0.3, widthPct: 0.66, heightPct: 0.52 },
+      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
+      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
     },
   },
   OVERSIZED: {
     WHITE: {
-      front: { xPct: 0.16, yPct: 0.295, widthPct: 0.68, heightPct: 0.54 },
-      back: { xPct: 0.148, yPct: 0.28, widthPct: 0.7, heightPct: 0.58 },
+      front: { xPct: 0.18, yPct: 0.34, widthPct: 0.58, heightPct: 0.55 },
+      back: { xPct: 0.31, yPct: 0.3, widthPct: 0.529, heightPct: 0.378 },
     },
     BLACK: {
-      front: { xPct: 0.18, yPct: 0.3, widthPct: 0.64, heightPct: 0.575 },
-      back: { xPct: 0.183, yPct: 0.3, widthPct: 0.62, heightPct: 0.63 },
+      front: { xPct: 0.205, yPct: 0.275, widthPct: 0.58, heightPct: 0.6 },
+      back: { xPct: 0.251, yPct: 0.262, widthPct: 0.527, heightPct: 0.447 },
     },
     CUSTOM: {
-      front: { xPct: 0.16, yPct: 0.295, widthPct: 0.68, heightPct: 0.54 },
-      back: { xPct: 0.148, yPct: 0.28, widthPct: 0.7, heightPct: 0.58 },
+      front: { xPct: 0.18, yPct: 0.34, widthPct: 0.58, heightPct: 0.55 },
+      back: { xPct: 0.31, yPct: 0.3, widthPct: 0.529, heightPct: 0.378 },
     },
   },
   CUSTOM: {
     WHITE: {
-      front: { xPct: 0.185, yPct: 0.3, widthPct: 0.65, heightPct: 0.515 },
-      back: { xPct: 0.159, yPct: 0.3, widthPct: 0.66, heightPct: 0.52 },
+      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
+      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
     },
     BLACK: {
-      front: { xPct: 0.185, yPct: 0.31, widthPct: 0.66, heightPct: 0.52 },
-      back: { xPct: 0.158, yPct: 0.3, widthPct: 0.66, heightPct: 0.535 },
+      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
+      back: { xPct: 0.49, yPct: 0.363, widthPct: 0.34, heightPct: 0.235 },
     },
     CUSTOM: {
-      front: { xPct: 0.185, yPct: 0.3, widthPct: 0.65, heightPct: 0.515 },
-      back: { xPct: 0.159, yPct: 0.3, widthPct: 0.66, heightPct: 0.52 },
+      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
+      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
     },
   },
 };
@@ -141,8 +139,8 @@ const FITTED_BOXES: Record<PlacementType, PlacementBox> = {
   // location.
   CENTER_BACK: { xPct: 0.34, yPct: 0.38, widthPct: 0.32 },
   FULL_BACK: { xPct: 0.2, yPct: 0.34, widthPct: 0.6 },
-  LEFT_SLEEVE: { xPct: 0.06, yPct: 0.34, widthPct: 0.12 },
-  RIGHT_SLEEVE: { xPct: 0.82, yPct: 0.34, widthPct: 0.12 },
+  LEFT_SLEEVE: { xPct: 0.08, yPct: 0.38, widthPct: 0.09 },
+  RIGHT_SLEEVE: { xPct: 0.76, yPct: 0.38, widthPct: 0.09 },
 };
 
 // See the FITTED_BOXES comment above -- same re-measurement, checked against
@@ -154,8 +152,8 @@ const OVERSIZED_BOXES: Record<PlacementType, PlacementBox> = {
   RIGHT_CHEST: { xPct: 0.55, yPct: 0.38, widthPct: 0.15 },
   CENTER_BACK: { xPct: 0.33, yPct: 0.38, widthPct: 0.34 },
   FULL_BACK: { xPct: 0.18, yPct: 0.34, widthPct: 0.64 },
-  LEFT_SLEEVE: { xPct: 0.02, yPct: 0.36, widthPct: 0.14 },
-  RIGHT_SLEEVE: { xPct: 0.84, yPct: 0.36, widthPct: 0.14 },
+  LEFT_SLEEVE: { xPct: 0.07, yPct: 0.44, widthPct: 0.11 },
+  RIGHT_SLEEVE: { xPct: 0.78, yPct: 0.44, widthPct: 0.11 },
 };
 
 const PLACEMENT_SIDES: Record<PlacementType, GarmentSide> = {
@@ -248,12 +246,15 @@ export function getGarmentTemplate(
 // always reads each template's actual width/height via sharp().metadata().
 // Values below use the WHITE file of each side as the representative ratio
 // (same convention as TEMPLATE_REFERENCE_WIDTH below).
-// Re-measured 8 Nov 2026 (the 8 model photos were replaced with higher-quality exports): TGFM White
-// 877x1793 / Back 877x1793, TGFM Black 865x1819 / Back 865x1819, Oversized White 902x1744 / Back 902x1743,
-// Oversized Black 1024x1536 / Back 1024x1536.
+// Re-measured 28 Nov 2026 (all 8 model photos replaced): TGFM White 820x1407 / Back 715x1911,
+// TGFM Black 919x1649 / Back 617x1416, Oversized White 950x1655 / Back 841x1867,
+// Oversized Black 803x1416 / Back 756x1416. The two Fitted backs are three-quarter views (the near arm
+// covers about half of the back), so their back frames are the VISIBLE back panel only.
+// Every BACK frame's height is chosen so (width px / height) is ~0.63, the drawn tee's own torso shape: the popup
+// maps through that shape (getEditorMappingFrame), and a narrow/tall frame pushes the Full Back card off the tee.
 const TEMPLATE_ASPECT_RATIO: Record<GarmentSide, number> = {
-  front: 877 / 1793,
-  back: 877 / 1793,
+  front: 820 / 1407,
+  back: 715 / 1911,
 };
 
 export function getTemplateAspectRatio(side: GarmentSide): number {
@@ -284,9 +285,9 @@ export function getTemplateAspectRatio(side: GarmentSide): number {
 // reference (arbitrary but consistent choice, matching the previous
 // generation's convention of using the majority/lower-resolution file).
 const TEMPLATE_REFERENCE_WIDTH: Record<ProductType, Record<GarmentSide, number>> = {
-  FITTED: { front: 877, back: 877 },
-  OVERSIZED: { front: 902, back: 902 },
-  CUSTOM: { front: 877, back: 877 },
+  FITTED: { front: 820, back: 715 },
+  OVERSIZED: { front: 950, back: 841 },
+  CUSTOM: { front: 820, back: 715 },
 };
 
 export function getTemplateReferenceWidth(product: ProductType, side: GarmentSide): number {
@@ -308,7 +309,7 @@ export function getTemplateReferenceWidth(product: ProductType, side: GarmentSid
 // files if they're ever replaced again, the same way TEMPLATE_ASPECT_RATIO
 // above needs to be.
 const GARMENT_SAFE_AREA: Record<GarmentSide, PlacementBox & { heightPct: number }> = {
-  front: { xPct: 0.06, yPct: 0.26, widthPct: 0.88, heightPct: 0.54 },
+  front: { xPct: 0.08, yPct: 0.26, widthPct: 0.81, heightPct: 0.58 },
   back: { xPct: 0.06, yPct: 0.26, widthPct: 0.88, heightPct: 0.52 },
 };
 

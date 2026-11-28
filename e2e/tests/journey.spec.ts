@@ -18,8 +18,11 @@ test.describe("customer journey", () => {
     await expect(page.getByText(/0 ?\/ ?4/)).toBeVisible();
     await uploadAndPlace(page);
     const before = (await stub.stats()).calls;
+    // Default previews are printed on the model photo (no Gemini call); E2E_MOCKUP_BASE=gemini runs expect exactly one.
+    const saved = page.waitForResponse((r) => r.url().includes("/api/mockups/nanobanana"), { timeout: 45_000 });
     await page.getByRole("button", { name: /save t-shirt/i }).click();
-    await expect.poll(async () => (await stub.stats()).calls, { timeout: 30_000 }).toBe(before + 1);
+    expect((await saved).status()).toBe(200);
+    expect((await stub.stats()).calls).toBe(before + (process.env.E2E_MOCKUP_BASE === "gemini" ? 1 : 0));
     await expect(page.getByTestId("preview-error")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /add to bag/i })).toBeVisible();
     await expect(page.getByText(/print (mockup|preview)/i)).toHaveCount(0);

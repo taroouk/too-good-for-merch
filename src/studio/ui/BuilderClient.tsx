@@ -9,6 +9,7 @@ import type {
 } from "react";
 import { createPortal } from "react-dom";
 import { signIn, useSession } from "next-auth/react";
+import { usesGeminiBase } from "src/lib/mockups/preview-base";
 import { useRouter } from "next/navigation";
 import type { FabricOption, FabricType, ProductCopy } from "src/lib/catalog-shared";
 import { DEFAULT_FABRICS } from "src/lib/catalog-shared";
@@ -230,6 +231,9 @@ function cn(...parts: Array<string | false | null | undefined>) {
 }
 
 const PREVIEW_FAILED_MESSAGE = "We couldn't create your preview. Please try again.";
+// A preview request that has not answered by then is abandoned (the route's own limit is 60s), so "Creating your preview" can
+// never stay on screen indefinitely.
+const PREVIEW_REQUEST_TIMEOUT_MS = 75_000;
 const SIGN_IN_FOR_PREVIEW_MESSAGE = "Sign in to generate your preview.";
 
 function clampQty(qty: number) {
@@ -398,6 +402,8 @@ export default function BuilderClient({
     initialBackAiMockupFingerprint,
   );
   const [mockupPending, setMockupPending] = useState(false);
+  // Latest preview request per garment side -- see generateSideMockups.
+  const mockupRequestIdRef = useRef<{ front: number; back: number }>({ front: 0, back: 0 });
   const [mockupError, setMockupError] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
@@ -1211,6 +1217,11 @@ export default function BuilderClient({
       artworkUrl === asset.url ||
       activeArtworkAsset?.cropSourceId === asset.id;
     const previous = userAssets;
+    // The same upload may be on several placements (and so may crops cut from it): all of them come off the shirt, not
+    // only the one being edited.
+    const goneIds = new Set([asset.id, ...userAssets.filter((item) => item.cropSourceId === asset.id).map((item) => item.id)]);
+    const removedLayers = otherLayers.filter((layer) => goneIds.has(layer.assetId));
+    if (removedLayers.length) setOtherLayers((prev) => prev.filter((layer) => !goneIds.has(layer.assetId)));
     setRemovingAssetId(asset.id);
     setUserAssets((prev) =>
       prev.filter(
@@ -1227,6 +1238,7 @@ export default function BuilderClient({
       if (!result.ok) throw new Error(result.error);
     } catch {
       setUserAssets(previous);
+      if (removedLayers.length) setOtherLayers((prev) => [...prev, ...removedLayers]);
       void alertDialog({ title: "Couldn't remove upload", message: "Could not remove this upload. Please try again." });
     } finally {
       setRemovingAssetId(null);
@@ -1713,7 +1725,9 @@ export default function BuilderClient({
 
     // Show the target product straight away, with an empty design, until
     // the server answers with its real one.
-    setState((current) => ({ ...current, product: next, ...(fabric ? { fabric } : {}) }));
+    // primaryAssetId goes too: while it still names the old product's artwork, the "restore the primary artwork" effect
+    // puts that artwork straight back onto the empty shirt.
+    setState((current) => ({ ...current, product: next, primaryAssetId: null, ...(fabric ? { fabric } : {}) }));
     setCustomQuoteUsdCents(null);
     setCustomQuoteNote(null);
     setOtherLayers([]);
@@ -1740,6 +1754,10 @@ export default function BuilderClient({
         setArtworkUrl(first.url);
         setUploadName(first.fileName ?? "");
         setArtworkTransform({ x: first.x, y: first.y, scale: first.scale, rotation: first.rotation });
+      } else {
+        setArtworkUrl(null);
+        setUploadName("");
+        setArtworkTransform(DEFAULT_ARTWORK_TRANSFORM);
       }
       setAiMockupUrl(result.mockups.front.aiUrl);
       setAiMockupFingerprint(result.mockups.front.aiFp);
@@ -2192,11 +2210,19 @@ export default function BuilderClient({
     if (!sideLayers.length) return true;
     const body = JSON.stringify({ buildId, draftId, product: mockupProduct, color: mockupColor, layers: sideLayers });
 
+    // Only the newest request per side may land: an older, slower answer must never overwrite a newer one. And a request
+    // that hangs (dead connection, stalled upstream) is cut off after PREVIEW_REQUEST_TIMEOUT_MS so the customer is never
+    // left waiting indefinitely -- the route itself gives up at 60s, so this only fires when the network itself is stuck.
+    const requestId = (mockupRequestIdRef.current[side] += 1);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), PREVIEW_REQUEST_TIMEOUT_MS);
+
     try {
       const aiRes = await fetch("/api/mockups/nanobanana", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
+        signal: controller.signal,
       });
       const ai = await aiRes.json().catch(() => null);
       if (aiRes.status === 401) {
@@ -2212,6 +2238,8 @@ export default function BuilderClient({
       if (!aiRes.ok || !ai?.ok) throw new Error(ai?.error ?? "Could not generate mockup.");
       if (typeof ai.imageUrl !== "string" || !ai.imageUrl) throw new Error("Gemini did not return a mockup image.");
       const aiFp = typeof ai.fingerprint === "string" && ai.fingerprint ? ai.fingerprint : null;
+      // A newer request for this side was started meanwhile: this answer is out of date.
+      if (mockupRequestIdRef.current[side] !== requestId) return true;
       if (side === "back") {
         setBackAiMockupUrl(ai.imageUrl);
         setBackAiMockupFingerprint(aiFp);
@@ -2226,8 +2254,28 @@ export default function BuilderClient({
       console.error("[studio] Preview generation failed", error);
       setMockupError(PREVIEW_FAILED_MESSAGE);
       return false;
+    } finally {
+      window.clearTimeout(timer);
     }
   }
+
+  // Photo previews are free and take a moment, so the realistic one (cloth folds on the print) replaces the flat live
+  // overlay by itself after any design, product or colour change. One try per design state: a failure stays on screen with
+  // its "Try again". Never in Gemini mode, where every preview spends credit and only the customer's actions start one.
+  const autoPreviewKey = sidesNeedingGeneration.map((side) => `${side}:${liveFingerprints[side]}`).join("|");
+  const autoPreviewRef = useRef<{ tried: string; run: () => void }>({ tried: "", run: () => {} });
+  useEffect(() => {
+    autoPreviewRef.current.run = () => void runPreviewGeneration(allLayers);
+  });
+  useEffect(() => {
+    if (usesGeminiBase() || status !== "authenticated" || showBespokeModal || mockupPending || !autoPreviewKey) return;
+    if (autoPreviewRef.current.tried === autoPreviewKey) return;
+    const timer = window.setTimeout(() => {
+      autoPreviewRef.current.tried = autoPreviewKey;
+      autoPreviewRef.current.run();
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [autoPreviewKey, status, showBespokeModal, mockupPending]);
 
   const authPopup =
     mounted && showAuthModal
@@ -2331,6 +2379,8 @@ export default function BuilderClient({
             onSaveTShirt={() => void saveBespokeTShirt()}
             onCropArtwork={applyCrop}
             onSelectColor={(c) => (c === "BLACK" ? selectBlackColor() : selectWhiteColor())}
+            onSelectProduct={(fit) => (fit === "FITTED" ? selectFittedProduct() : selectOversizedProduct())}
+            switchingProduct={switchingProduct}
           />,
           document.body,
         )
@@ -2423,7 +2473,7 @@ export default function BuilderClient({
 
             <section className="studio-right-panel" aria-label="Order controls">
               <div className="studio-right-sticky">
-                {mockupPending && !showBespokeModal ? (
+                {mockupPending && sidesNeedingGeneration.length > 0 && !showBespokeModal ? (
                   <div className="studio-mockup-status" role="status" aria-live="polite" data-testid="preview-status">
                     <span className="studio-mockup-spinner" aria-hidden="true" />
                     <div className="studio-mockup-status-text">
@@ -2434,7 +2484,7 @@ export default function BuilderClient({
                   </div>
                 ) : null}
 
-                {mockupError && !showBespokeModal && !mockupPending ? (
+                {mockupError && !showBespokeModal && !(mockupPending && sidesNeedingGeneration.length > 0) ? (
                   <div className="studio-mockup-status studio-mockup-status-error" role="alert" data-testid="preview-error">
                     <div className="studio-mockup-status-text">
                       <div className="studio-mockup-status-title">{mockupError}</div>

@@ -157,6 +157,21 @@ export const DEFAULT_FABRIC_SHADING: FabricShadingOptions = {
   textureGain: 0.6,
 };
 
+// Angled back prints (print-surface.ts): the back panel turns away from the
+// light and creases at the waist, so the print follows the cloth a bit harder
+// than a flat-on chest print does.
+export const BACK_SURFACE_FABRIC_SHADING: FabricShadingOptions = {
+  ...DEFAULT_FABRIC_SHADING,
+  relativeGain: 1.6,
+  amplitude: 0.18,
+  highlightLift: 0.015,
+  inkOpacity: 0.95,
+  edgeSoftenSigma: 0.6,
+  // The back photos' knit has a visible rib; at the full chest value it shows
+  // through solid ink as thin stripes.
+  textureGain: 0.2,
+};
+
 // The previous model and values, for comparison and tests.
 export const ZSCORE_FABRIC_SHADING: FabricShadingOptions = {
   strength: 1,
@@ -291,6 +306,10 @@ export async function applyFabricShading(
     const foldSigma = Math.max(1.5, Math.min(width, height) / 28);
     const blurred = await sharp(lumRaw, { raw: { width, height, channels: 1 } })
       .blur(foldSigma)
+      // blur() hands back 3 channels for a 1-channel input; without this the
+      // buffer below is read interleaved: only the top third of the cloth,
+      // stretched over the whole print, with fine horizontal stripes.
+      .extractChannel(0)
       .raw({ depth: "float" })
       .toBuffer();
     smooth = new Float32Array(blurred.buffer.slice(blurred.byteOffset, blurred.byteOffset + pixels * 4));

@@ -7,7 +7,7 @@
 // is only used when its fingerprint matches the design as it is NOW (same
 // artwork, placement, zoom, product and colour); otherwise the card shows the
 // plain garment in the right cut and colour.
-import { draftArtworkLayers, layersForSide, sideFingerprint, type ArtworkLayer } from "../studio/artwork-layers";
+import { draftArtworkLayers, layersForSide, sideFingerprint, sidesWithLayers, type ArtworkLayer } from "../studio/artwork-layers";
 import { BASELINE_RENDER_DPI } from "../studio/render/transform";
 
 type MockupPointers = {
@@ -33,9 +33,10 @@ export function mockupColor(color: string | null): "BLACK" | "WHITE" {
 }
 
 // The plain garment photo for a cut and colour.
-export function plainGarmentImage(product: string | null, color: string | null): string {
+export function plainGarmentImage(product: string | null, color: string | null, side: "front" | "back" = "front"): string {
   const colour = mockupColor(color) === "BLACK" ? "Black" : "White";
-  return mockupProduct(product) === "OVERSIZED" ? `/images/Oversized ${colour}.png` : `/images/TGFM ${colour}.png`;
+  const view = side === "back" ? " Back" : "";
+  return mockupProduct(product) === "OVERSIZED" ? `/images/Oversized ${colour}${view}.png` : `/images/TGFM ${colour}${view}.png`;
 }
 
 // The id of a mockup that is current for this design, or null.
@@ -108,4 +109,59 @@ export function freshMockupPointers(
     aiMockupId: keep(draft.aiMockupId, draft.aiMockupFingerprint, front),
     backAiMockupId: keep(draft.backAiMockupId, draft.backAiMockupFingerprint, back),
   };
+}
+
+// One picture per garment side that carries artwork -- what every card and
+// the admin show, so a front + back design is never represented by its front
+// alone (and a back-only one never by a blank front).
+export type SidePreview = { side: "front" | "back"; label: "Front" | "Back"; url: string };
+
+function sidesOf(layers: ArtworkLayer[]): Array<"front" | "back"> {
+  const sides = sidesWithLayers(layers);
+  return sides.length ? sides : ["front"];
+}
+
+const sidePreview = (side: "front" | "back", url: string): SidePreview => ({ side, label: side === "back" ? "Back" : "Front", url });
+
+// A live design (Bag, Wishlist, Checkout): each side's mockup when it is
+// current for the design, otherwise that side of the plain garment.
+export function designSidePreviews(
+  draft: PreviewDraft & { backAiMockupId?: string | null; backAiMockupFingerprint?: string | null },
+  layers: ArtworkLayer[] = draftArtworkLayers(draft),
+): SidePreview[] {
+  const fresh = freshMockupPointers(draft, layers);
+  return sidesOf(layers).map((side) => {
+    const id = side === "back" ? fresh.backAiMockupId : fresh.aiMockupId;
+    return sidePreview(side, id ? `/api/mockups/${id}/file` : plainGarmentImage(draft.product, draft.color, side));
+  });
+}
+
+// An ordered item (frozen at checkout), with the same matching rule as
+// orderItemPreviewUrl. Orders from before layers were frozen show whatever
+// mockups they recorded.
+export function orderItemSidePreviews(
+  item: { product: string | null; color: string | null },
+  mockupIds: { aiMockupId: string | null; backAiMockupId: string | null },
+  fingerprintById: Map<string, string | null>,
+  layers: ArtworkLayer[],
+): SidePreview[] {
+  const idFor = (side: "front" | "back") => (side === "back" ? mockupIds.backAiMockupId : mockupIds.aiMockupId);
+  if (!layers.length) {
+    const recorded = (["front", "back"] as const).flatMap((side) => {
+      const id = idFor(side);
+      return id ? [sidePreview(side, `/api/mockups/${id}/file`)] : [];
+    });
+    return recorded.length ? recorded : [sidePreview("front", plainGarmentImage(item.product, item.color))];
+  }
+  return sidesOf(layers).map((side) => {
+    const expected = sideFingerprint({
+      layers: layersForSide(layers, side),
+      product: mockupProduct(item.product),
+      color: mockupColor(item.color),
+      dpi: BASELINE_RENDER_DPI,
+    });
+    const id = idFor(side);
+    const matches = Boolean(id && expected && fingerprintById.get(id) === expected);
+    return sidePreview(side, matches ? `/api/mockups/${id}/file` : plainGarmentImage(item.product, item.color, side));
+  });
 }

@@ -15,6 +15,8 @@ export const PAGE_BUTTON_CLASS = `${BUTTON_BASE} bg-black px-6 text-white hover:
 
 type ProductCardProps = {
   image: string | null;
+  // Front and back of one design, side by side with a label each (replaces `image` when there is more than one).
+  views?: Array<{ label: string; url: string }>;
   imageAlt: string;
   title: string;
   price?: string;
@@ -24,13 +26,25 @@ type ProductCardProps = {
   actions: ReactNode;
 };
 
-export default function ProductCard({ image, imageAlt, title, price, badge, details, note, actions }: ProductCardProps) {
+export default function ProductCard({ image, views, imageAlt, title, price, badge, details, note, actions }: ProductCardProps) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
       <div className="relative flex aspect-[4/5] items-center justify-center bg-[#efece6]">
-        {image ? (
+        {views && views.length > 1 ? (
+          <div className="grid h-full w-full grid-cols-2 gap-px">
+            {views.map((view) => (
+              <figure key={view.label} className="relative flex min-h-0 min-w-0 items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={view.url} alt={`${imageAlt}: ${view.label.toLowerCase()}`} className="h-full w-full object-contain" />
+                <figcaption className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-black">
+                  {view.label}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : views?.[0] || image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={imageAlt} className="h-full w-full object-contain" />
+          <img src={views?.[0]?.url ?? image ?? ""} alt={imageAlt} className="h-full w-full object-contain" />
         ) : (
           <span className="text-sm text-black/40">No preview yet</span>
         )}

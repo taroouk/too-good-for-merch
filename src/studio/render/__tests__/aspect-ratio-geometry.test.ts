@@ -120,15 +120,13 @@ export async function runAll() {
       );
     },
 
-    async "asymmetric padding on the back placement also keeps aspect ratio"() {
+    async "asymmetric padding on the back placement renders exactly like the same content unpadded"() {
+      // A back print follows the photo's angle (print-surface.ts), so its on-canvas box is not 2:1; what padding must
+      // not do is change it.
       const artwork = await paddedArtwork({ width: 500, height: 200 }, { width: 100, height: 50 }, { left: 350, top: 130 });
-      const req = await baseRequest({ artwork, placement: "CENTER_BACK" });
-      const result = await renderer.render(req);
-      const bbox = await redBBox(result.data);
-      assert.ok(
-        Math.abs(bbox.width / bbox.height - CONTENT_ASPECT) < 0.02,
-        `expected ~${CONTENT_ASPECT}:1, got ${bbox.width}x${bbox.height}`,
-      );
+      const padded = await redBBox((await renderer.render(await baseRequest({ artwork, placement: "CENTER_BACK" }))).data);
+      const plain = await redBBox((await renderer.render(await baseRequest({ placement: "CENTER_BACK" }))).data);
+      assert.deepEqual(padded, plain);
     },
 
     async "asymmetric padding on a non-square placement (FULL_FRONT) keeps aspect ratio"() {

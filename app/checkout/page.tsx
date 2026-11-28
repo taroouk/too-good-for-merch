@@ -28,6 +28,7 @@ type BuildQuote = {
   // available picture of the build -- see app/api/build/[id]/route.ts.
   displayName?: string;
   thumbnailUrl?: string | null;
+  previews?: SideView[];
   price:
     | { mode: "standard"; unit: number; total: number; currency: string }
     | { mode: "custom" | "bulk"; unit: null; total: null; currency: string; message: string };
@@ -48,6 +49,21 @@ type BuildQuote = {
   walletEnabled?: boolean;
 };
 
+type SideView = { label: string; url: string };
+
+// The pictures inside one summary thumbnail box: front and back side by side when the design has both.
+function Thumbs({ views, fallback, alt }: { views?: SideView[]; fallback?: string | null; alt: string }) {
+  const list = views?.length ? views : fallback ? [{ label: "Front", url: fallback }] : [];
+  return (
+    <>
+      {list.map((view) => (
+        // eslint-disable-next-line @next/next/no-img-element -- auth-gated API image, not optimizable
+        <img key={view.label} src={view.url} alt={alt ? `${alt}: ${view.label.toLowerCase()}` : ""} title={view.label} className="h-full min-w-0 flex-1 object-contain" />
+      ))}
+    </>
+  );
+}
+
 function money(cents: number, currency: string) {
   return formatMinorPrice(cents, currency);
 }
@@ -66,6 +82,7 @@ type CartItemView = {
   buildId: string;
   displayName: string;
   thumbnailUrl: string;
+  previews?: SideView[];
   product: string;
   color: string;
   fabric: string;
@@ -182,6 +199,7 @@ function CheckoutContent() {
               build: { id: "bag", name: "Your bag", draft: { product: null, color: null, fabric: null, quantity: items.reduce((n, item) => n + item.quantity, 0) } },
               displayName: `${items.length} item${items.length === 1 ? "" : "s"}`,
               thumbnailUrl: items[0]?.thumbnailUrl ?? null,
+              previews: items[0]?.previews,
               price: { mode: "standard", unit: 0, total: 0, currency: "USD" },
               totals: data.totals,
               walletEnabled: Boolean(data.walletEnabled),
@@ -371,9 +389,8 @@ function CheckoutContent() {
             <ul className="mt-5 space-y-2 rounded-xl bg-[#f5f4f0] p-3 lg:hidden" aria-label="Items in your order">
               {cartItems.map((item) => (
                 <li key={item.buildId} className="flex items-center gap-3">
-                  <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated API image, not optimizable */}
-                    <img src={item.thumbnailUrl} alt="" className="h-full w-full object-contain" />
+                  <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                    <Thumbs views={item.previews} fallback={item.thumbnailUrl} alt="" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-tight">{item.displayName}</p>
@@ -385,11 +402,8 @@ function CheckoutContent() {
             </ul>
           ) : null}
           <div className={`mt-5 flex items-center gap-3 rounded-xl bg-[#f5f4f0] p-3 lg:hidden${cartItems ? " hidden" : ""}`}>
-            <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
-              {quote.thumbnailUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- auth-gated API image, not optimizable
-                <img src={quote.thumbnailUrl} alt="" className="h-full w-full object-contain" />
-              ) : null}
+            <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+              <Thumbs views={quote.previews} fallback={quote.thumbnailUrl} alt="" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold leading-tight">{productName}</p>
@@ -665,9 +679,8 @@ function CheckoutContent() {
             <ul className="mt-4 space-y-4" aria-label="Items in your order">
               {cartItems.map((item) => (
                 <li key={item.buildId} className="flex items-center gap-4">
-                  <div className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f5f4f0]">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated API image, not optimizable */}
-                    <img src={item.thumbnailUrl} alt={item.displayName} className="h-full w-full object-contain" />
+                  <div className="flex h-24 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f5f4f0]">
+                    <Thumbs views={item.previews} fallback={item.thumbnailUrl} alt={item.displayName} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2 className="text-base font-semibold leading-tight">{item.displayName}</h2>
@@ -683,11 +696,8 @@ function CheckoutContent() {
           ) : (
             <>
           <div className="mt-4 flex items-center gap-4">
-            <div className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f5f4f0]">
-              {quote.thumbnailUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- auth-gated API image, not optimizable
-                <img src={quote.thumbnailUrl} alt={productName} className="h-full w-full object-contain" />
-              ) : null}
+            <div className="flex h-24 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f5f4f0]">
+              <Thumbs views={quote.previews} fallback={quote.thumbnailUrl} alt={productName} />
             </div>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold leading-tight">{productName}</h2>

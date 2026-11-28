@@ -8,7 +8,7 @@ import AccountNav from "src/components/site/AccountNav";
 import RemoveWishlistButton from "./RemoveWishlistButton";
 import ProductCard, { CARD_BUTTON_PRIMARY, CARD_GRID_CLASS, PAGE_BUTTON_CLASS } from "src/components/site/ProductCard";
 import { normalizeArtworkLayers } from "src/studio/artwork-layers";
-import { designPreviewUrl } from "src/lib/mockup-preview";
+import { designSidePreviews } from "src/lib/mockup-preview";
 
 export const dynamic = "force-dynamic";
 
@@ -82,19 +82,22 @@ export default async function WishlistPage({ searchParams }: { searchParams: Pro
               const design = item.design && typeof item.design === "object" ? (item.design as Record<string, unknown>) : null;
               const mockups = (design?.mockups && typeof design.mockups === "object" ? design.mockups : {}) as Record<string, string | null>;
               const title = designTitle({ name: item.build?.name, product: item.product, color: item.color });
-              const image = designPreviewUrl(
+              const views = designSidePreviews(
                 {
                   product: item.product,
                   color: item.color,
                   aiMockupId: mockups.aiMockupId,
                   aiMockupFingerprint: mockups.aiMockupFingerprint,
+                  backAiMockupId: mockups.backAiMockupId,
+                  backAiMockupFingerprint: mockups.backAiMockupFingerprint,
                 },
                 normalizeArtworkLayers(design?.layers),
               );
               return (
                 <ProductCard
                   key={item.id}
-                  image={image}
+                  image={views[0]?.url ?? null}
+                  views={views}
                   imageAlt={`${label(item.color)} ${label(item.product)} T-shirt`}
                   title={title}
                   details={[

@@ -157,9 +157,12 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                 const front = mockups.aiMockupId;
                 const back = mockups.backAiMockupId;
                 const images = [
-                  front ? `/api/mockups/${front}/file` : extras.savedArtworkId ? `/api/artworks/${extras.savedArtworkId}/file` : null,
-                  back ? `/api/mockups/${back}/file` : null,
-                ].filter((src): src is string => Boolean(src));
+                  {
+                    label: "Front",
+                    src: front ? `/api/mockups/${front}/file` : extras.savedArtworkId ? `/api/artworks/${extras.savedArtworkId}/file` : null,
+                  },
+                  { label: "Back", src: back ? `/api/mockups/${back}/file` : null },
+                ].filter((view): view is { label: string; src: string } => Boolean(view.src));
                 const layers = orderArtworkLayers(item.preview);
                 const positions = layers.length
                   ? layers.map((layer) => placementLabel(layer.placement as PlacementKey))
@@ -171,9 +174,12 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                   <article key={item.id} className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row">
                     <div className="flex shrink-0 gap-2">
                       {images.length ? (
-                        images.map((src) => (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img key={src} src={src} alt="Your design" className="h-28 w-28 rounded-2xl bg-[#efece6] object-contain" />
+                        images.map((view) => (
+                          <figure key={view.src} className="text-center">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={view.src} alt={`Your design: ${view.label.toLowerCase()}`} className="h-28 w-28 rounded-2xl bg-[#efece6] object-contain" />
+                            <figcaption className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-black/45">{view.label}</figcaption>
+                          </figure>
                         ))
                       ) : (
                         <span className="h-28 w-28 rounded-2xl bg-[#efece6]" />

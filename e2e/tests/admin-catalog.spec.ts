@@ -200,16 +200,24 @@ test.describe("admin catalog and pricing", () => {
 
   test("placement prices: set and remove an extra price for a print position; negative values are refused", async ({ page }) => {
     await page.goto("/admin/pricing");
+    // this test types USD amounts (the page starts in EGP when a rate is set)
+    const inUsd = async () => {
+      const card = page.getByRole("group", { name: "Price currency" }).nth(0);
+      await card.waitFor();
+      const placementToggle = page.locator("div:has(> div > div > [role=group][aria-label='Price currency'])").filter({ has: page.locator('input[name="placement"]') }).getByRole("button", { name: "USD ($)" }).first();
+      await expect(async () => { await placementToggle.click(); await expect(placementToggle).toHaveAttribute("aria-pressed", "true", { timeout: 1000 }); }).toPass({ timeout: 15_000 });
+    };
+    await inUsd();
     const form = page.locator('form:has(input[name="placement"])').first();
     const placement = await form.locator('input[name="placement"]').inputValue();
-    await form.locator('input[name="unitPrice"]').evaluate((el: HTMLInputElement) => { el.removeAttribute("min"); });
-    await form.locator('input[name="unitPrice"]').fill("-3");
-    await form.getByRole("button", { name: /^save$/i }).click();
-    await settle(page);
+    await form.locator('input[type="number"]').evaluate((el: HTMLInputElement) => { el.removeAttribute("min"); });
+    await form.locator('input[type="number"]').fill("-3");
+    await expect(form.getByRole("button", { name: /^save$/i })).toBeDisabled();
     expect((await catalog(page)).placements.find((p) => p.placement === placement)?.unitPrice ?? 0).toBeGreaterThanOrEqual(0);
     await page.goto("/admin/pricing");
+    await inUsd();
     const f2 = page.locator(`form:has(input[name="placement"][value="${placement}"])`).first();
-    await f2.locator('input[name="unitPrice"]').fill("1.25");
+    await f2.locator('input[type="number"]').fill("1.25");
     await f2.getByRole("button", { name: /^save$/i }).click();
     await expect.poll(async () => (await catalog(page)).placements.find((p) => p.placement === placement)?.unitPrice, { timeout: 15_000 }).toBe(1.25);
   });

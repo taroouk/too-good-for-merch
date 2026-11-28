@@ -38,11 +38,10 @@ async function garmentMask(product: ProductType, color: GarmentColor) {
   return { mask, W, H, buf };
 }
 
-// Rows (fractions of the photo height) just below the armpits, where the body is at its narrowest. The new
-// Oversized Black back photo (8 Nov 2026) has its armpits lower than the other three, so its rows start lower.
-function bodyRows(product: ProductType, color: GarmentColor): [number, number] {
-  return product === "OVERSIZED" && color === "BLACK" ? [0.66, 0.78] : [0.5, 0.62];
-}
+// Rows (fractions of the photo height) below the sleeves, where only the body is garment. Applies to the Oversized
+// backs only: the Fitted back photos (28 Nov 2026) are three-quarter views with the near arm across the back, so
+// "body width" has no meaning there -- they are covered by the on-garment and inside-the-frame tests.
+const BODY_ROWS: [number, number] = [0.66, 0.76];
 
 function bodyWidth(mask: Uint8Array, W: number, H: number, rows: [number, number]) {
   let minW = W;
@@ -75,22 +74,18 @@ export async function runAll() {
       assert.ok(y0 + sh < H * 0.8, `${name}: frame reaches ${(((y0 + sh) / H) * 100).toFixed(0)}% of the photo height`);
     };
 
-    tests[`${name}: frame is centred on the torso and sized to the body width`] = async () => {
+    if (v.product === "OVERSIZED") tests[`${name}: frame is centred on the torso and sized to the body width`] = async () => {
       const { mask, W, H } = await garmentMask(v.product, v.color);
       const box = getPlacementBox(v.product, v.color, "FULL_BACK");
-      const body = bodyWidth(mask, W, H, bodyRows(v.product, v.color));
+      const body = bodyWidth(mask, W, H, BODY_ROWS);
       const ratio = (box.widthPct * W) / body;
       ratios.push(ratio);
-      assert.ok(ratio > 0.85 && ratio < 1.0, `${name}: frame is ${(ratio * 100).toFixed(0)}% of the body width`);
-      const centre = (box.xPct + box.widthPct / 2) * W;
-      // torso centre from the same rows
-      let sum = 0, n = 0;
-      for (let y = Math.round(H * bodyRows(v.product, v.color)[0]); y <= Math.round(H * bodyRows(v.product, v.color)[1]); y++) {
-        let mn = W, mx = -1;
-        for (let x = Math.round(W * 0.1); x < Math.round(W * 0.9); x++) if (mask[y * W + x]) { if (x < mn) mn = x; if (x > mx) mx = x; }
-        if (mx > 0) { sum += (mn + mx) / 2; n++; }
-      }
-      assert.ok(Math.abs(centre - sum / n) < W * 0.01, `${name}: frame centre is off the torso centre`);
+      assert.ok(ratio > 0.6 && ratio < 0.75, `${name}: frame is ${(ratio * 100).toFixed(0)}% of the body width`);
+      // The models are turned, so the print follows the middle of the BACK at print height, which is not the middle
+      // of the waist. Read off gridline overlays of the two photos (28 Nov 2026); re-read if a photo is replaced.
+      const spine = v.color === "BLACK" ? 0.514 : 0.575;
+      const centre = box.xPct + box.widthPct / 2;
+      assert.ok(Math.abs(centre - spine) < 0.01, `${name}: frame centre ${centre.toFixed(3)} is off the back's centre line ${spine}`);
     };
 
     tests[`${name}: a full-size print stays inside the frame and on the garment`] = async () => {
@@ -102,11 +97,14 @@ export async function runAll() {
       const out = await new SharpMockupRenderer().render({ artwork: art, template: buf, product: v.product, color: v.color, placement: "FULL_BACK", transform, dpi: 150, outputScale: 1 });
       const { data, info } = await sharp(out.data).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       const k = info.width / W; // output vs template pixels
+      // The bare photo at the output size: pixels already marker-red there (lips on a face turned to camera) are not print.
+      const bare = await sharp(buf).resize(info.width, info.height, { fit: "fill" }).ensureAlpha().raw().toBuffer();
+      const isRed = (d: Buffer, i: number) => d[i] > 120 && d[i + 1] < d[i] * 0.3 && d[i + 2] < d[i] * 0.3 && d[i + 3] > 200;
       let red = 0, redOffGarment = 0, redOutsideFrame = 0;
       for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
         const i = (y * info.width + x) * 4;
         // saturated marker red (skin/lips are far less red than this)
-        if (data[i] > 120 && data[i + 1] < data[i] * 0.3 && data[i + 2] < data[i] * 0.3 && data[i + 3] > 200) {
+        if (isRed(data, i) && Math.abs(data[i + 1] - bare[i + 1]) > 12) {
           red++;
           const tx = Math.min(W - 1, Math.round(x / k)), ty = Math.min(H - 1, Math.round(y / k));
           if (!mask[ty * W + tx]) redOffGarment++;
@@ -127,8 +125,8 @@ export async function runAll() {
     };
   }
 
-  tests["Fitted and Oversized use the same rule (the Full Back card spec on the torso: ~0.85-1.0 of the body width in all four photos)"] = async () => {
-    assert.equal(ratios.length, 4);
+  tests["Both Oversized colours use the same rule (the Full Back card spec on the torso: 0.6-0.75 of the waist width in both Oversized photos)"] = async () => {
+    assert.equal(ratios.length, 2);
     assert.ok(Math.max(...ratios) - Math.min(...ratios) < 0.1, `ratios differ too much: ${ratios.map((r) => r.toFixed(2)).join(", ")}`);
   };
 

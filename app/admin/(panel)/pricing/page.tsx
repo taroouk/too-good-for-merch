@@ -10,6 +10,10 @@ import {
 } from "src/actions/admin-pricing-actions";
 import { CUSTOMER_PLACEMENTS, customerPlacementLabel, type PlacementKey } from "src/pricing/placements";
 import BulkPriceAdjust from "src/components/admin/BulkPriceAdjust";
+import ExchangeRateCard from "src/components/admin/ExchangeRateCard";
+import PlacementPrices from "src/components/admin/PlacementPrices";
+import { updateExchangeRateAction } from "src/actions/admin-system-actions";
+import { bulkPriceRows } from "src/lib/admin/price-grid";
 import PriceGridEditor from "src/components/admin/PriceGridEditor";
 import { getPriceGridData } from "src/lib/admin/price-grid-data";
 import { getStoreDisplay } from "src/lib/store-display";
@@ -72,6 +76,14 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
   // is the unrelated *payment* currency configured on /admin/settings.
   // Relabeling these rows with the payment currency was the original bug.
   const currency = PRICING_CURRENCY;
+  const rate = display.currency === "EGP" ? display.rate : null;
+  // What the bulk tool changes: every price customers can be charged now (custom or built-in default).
+  const bulkRows = bulkPriceRows(grid.columns, pricingRules);
+  const examples = grid.columns.flatMap((column) => {
+    const cell = column.cells[0];
+    const fabric = fabricCatalog.find((f) => f.key === column.fabric);
+    return cell.price != null && fabric?.active ? [{ label: `${column.product === "FITTED" ? "Fitted" : "Oversized"} · ${fabric.name} (1–10)`, usd: cell.price }] : [];
+  });
   const lastUpdated = pricingRules.length ? new Date(Math.max(...pricingRules.map((rule) => rule.updatedAt.getTime()))) : null;
 
   return (
@@ -83,18 +95,21 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
           title="Pricing Management"
           subtitle={
             <>
-              Set what every T-shirt costs. Prices are entered in {PRICING_CURRENCY}; customers see {display.currency}. Change the display currency and the
-              exchange rate on the{" "}
-              <a href="/admin/settings" className="underline underline-offset-2">Settings</a> page.
+              Set what every T-shirt costs. Type prices in Egyptian pounds or US dollars; they are stored in {PRICING_CURRENCY}, and customers see and pay{" "}
+              {display.currency}. Tax and shipping are on the <a href="/admin/settings" className="underline underline-offset-2">Settings</a> page.
             </>
           }
         />
 
         <section className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
           <StatCard label="Custom prices set" value={pricingRules.length} hint="Everything else uses the built-in default" />
-          <StatCard label="Customers see" value={display.currency} />
+          <StatCard label="Customers see" value={display.currency} hint={rate ? `1 USD = ${rate} EGP` : "Set the exchange rate to switch to EGP"} />
           <StatCard label="Last update" value={lastUpdated ? lastUpdated.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—"} />
         </section>
+
+        <Card className="mt-6" title="Currency" subtitle="The exchange rate customers are charged at, and a converter.">
+          <ExchangeRateCard key={rate ?? "unset"} action={updateExchangeRateAction} rate={rate} examples={examples} />
+        </Card>
 
         <Card className="mt-6" title="Price list" subtitle="What customers pay per piece right now, for every product, fabric and quantity. Click a price to change it, edit as many as you like, then save once.">
           <PriceGridEditor action={savePriceGridAction} returnTo="/admin/pricing" columns={grid.columns} meta={grid.meta} display={display} />
@@ -103,41 +118,23 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
         <Card className="mt-6" title="Adjust all prices" subtitle="Raise or lower many prices at once. You see every new price before anything changes.">
             <BulkPriceAdjust
               action={bulkAdjustPricingAction}
-              rows={pricingRules.map((rule) => ({ product: rule.product, fabric: rule.fabric, label: `${rule.product} · ${rule.fabric}`, detail: `Qty ${rule.minQty}–${rule.maxQty}`, unitPrice: rule.unitPrice }))}
+              rows={bulkRows}
               placementRows={placementRules.filter((rule) => (CUSTOMER_PLACEMENTS as readonly string[]).includes(rule.placement)).map((rule) => ({ product: "", fabric: "", label: customerPlacementLabel(rule.placement as PlacementKey), detail: "Print position", unitPrice: rule.unitPrice }))}
               products={["FITTED", "OVERSIZED"]}
               fabrics={fabricCatalog.map((fabric) => fabric.key)}
               display={display}
             />
         </Card>
-        <Card className="mt-6" padded={false} title="Placement prices" subtitle={`Extra ${currency} added per garment for each print position. A placement with no price adds nothing — it's free for the customer.`}>
-          <div className="divide-y divide-admin-border">
-            {CUSTOMER_PLACEMENTS.map((placement) => {
+        <Card className="mt-6" padded={false} title="Placement prices" subtitle="Extra amount added per garment for each print position. A placement with no price adds nothing — it's free for the customer.">
+          <PlacementPrices
+            rate={rate}
+            saveAction={upsertPlacementPricingRuleAction}
+            removeAction={deletePlacementPricingRuleAction}
+            items={CUSTOMER_PLACEMENTS.map((placement) => {
               const rule = placementRuleByKey.get(placement);
-              return (
-                <div key={placement} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-36 text-sm font-semibold text-admin-ink">{customerPlacementLabel(placement)}</span>
-                    {rule ? null : <Badge tone="neutral">Free (no price set)</Badge>}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <form action={upsertPlacementPricingRuleAction} className="flex items-center gap-2">
-                      <input type="hidden" name="placement" value={placement} />
-                      <span className="text-xs text-admin-faint">{currency}</span>
-                      <input name="unitPrice" type="number" step="0.01" min="0" defaultValue={rule?.unitPrice ?? ""} required placeholder="0.00" className="h-9 w-28 rounded-lg border border-admin-border-strong px-3 text-sm outline-none focus:border-admin-ink" />
-                      <button type="submit" className={buttonClass({ variant: "outline", size: "sm" })}>Save</button>
-                    </form>
-                    {rule ? (
-                      <form action={deletePlacementPricingRuleAction}>
-                        <input type="hidden" name="id" value={rule.id} />
-                        <ConfirmSubmitButton size="sm" confirmMessage={`Remove the price for ${customerPlacementLabel(placement)}?`}>Remove</ConfirmSubmitButton>
-                      </form>
-                    ) : null}
-                  </div>
-                </div>
-              );
+              return { placement, label: customerPlacementLabel(placement), id: rule?.id ?? null, usd: rule?.unitPrice ?? null };
             })}
-          </div>
+          />
         </Card>
 
         <details className="group mt-6 rounded-2xl border border-admin-border bg-white">
@@ -150,7 +147,7 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
             <span className="hidden text-xs font-semibold text-admin-faint group-open:inline">Hide</span>
           </summary>
           <div className="border-t border-admin-border p-5">
-        <div className="mt-6 grid gap-6 lg:grid-cols-[380px_1fr]">
+        <div className="mt-6 grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
           <Card title="Add pricing rule">
             <form action={createPricingRuleAction} className="space-y-4">
               <FieldLabel label="Product">

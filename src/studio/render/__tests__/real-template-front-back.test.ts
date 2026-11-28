@@ -1,3 +1,4 @@
+import { applyHomography, homography, surfaceInFrame, type Quad } from "../print-surface";
 // file: src/studio/render/__tests__/real-template-front-back.test.ts
 //
 // End-to-end geometry coverage against the REAL garment template files
@@ -206,6 +207,17 @@ export async function runAll() {
         right: Math.min(box.right, frame.left + frame.width),
         bottom: Math.min(box.bottom, frame.top + frame.height),
       };
+      // Angled back photos: the visible rectangle is then mapped onto the print surface (print-surface.ts).
+      if (resolved.surface) {
+        const corner: Quad = [[0, 0], [1, 0], [1, 1], [0, 1]];
+        const m = homography(surfaceInFrame(corner, frame), surfaceInFrame(resolved.surface, frame));
+        const pts = ([[shown.left, shown.top], [shown.right, shown.top], [shown.right, shown.bottom], [shown.left, shown.bottom]] as const)
+          .map(([x, y]) => applyHomography(m, x, y));
+        shown.left = Math.min(...pts.map((q) => q[0]));
+        shown.right = Math.max(...pts.map((q) => q[0]));
+        shown.top = Math.min(...pts.map((q) => q[1]));
+        shown.bottom = Math.max(...pts.map((q) => q[1]));
+      }
       const normalizedResolved = {
         left: shown.left * normalizationScale,
         top: shown.top * normalizationScale,
@@ -250,7 +262,7 @@ export async function runAll() {
       // (rounding on both the resolve and the marker-detection side).
       // Only for an artwork that sits whole inside its frame: one that is cut
       // off at the frame has, by design, the shape of the visible part.
-      const cutOff = shown.left > box.left || shown.top > box.top || shown.right < box.right || shown.bottom < box.bottom;
+      const cutOff = !!resolved.surface || shown.left > box.left || shown.top > box.top || shown.right < box.right || shown.bottom < box.bottom;
       const expectedRatio = c.artworkWidth / c.artworkHeight;
       const actualRatio = actual!.width / actual!.height;
       if (!cutOff) assert.ok(

@@ -62,12 +62,12 @@ export default async function PricesCurrencyPanel() {
       </div>
 
       <div className="mt-5">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-admin-faint">Price per piece (USD) · by quantity</p>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-admin-faint">Price per piece · by quantity</p>
         <PriceGridEditor action={savePriceGridAction} returnTo={RETURN_TO} columns={grid.columns} meta={grid.meta} display={display} compact />
       </div>
 
       <div className="mt-6 border-t border-admin-border pt-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-admin-faint">Print position prices <span className="font-normal normal-case">(added per garment)</span></p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-admin-faint">Print position prices <span className="font-normal normal-case">(in USD, added per garment — type them in EGP on the Pricing page)</span></p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {CUSTOMER_PLACEMENTS.map((placement) => {
             const rule = placementByKey.get(placement);

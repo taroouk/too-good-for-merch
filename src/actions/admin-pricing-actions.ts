@@ -9,8 +9,11 @@ import { findOverlappingRule, validateTier } from "src/lib/admin/pricing-rules";
 import { safeAdminPath } from "src/lib/admin/action-url";
 import { CUSTOMER_PLACEMENTS } from "src/pricing/placements";
 import { prisma } from "src/lib/prisma";
-import { planGridChanges, type CellEdit } from "src/lib/admin/price-grid";
-import { adjustPrice, validateBulkAdjustment, type BulkMode } from "src/lib/admin/bulk-pricing";
+import { MAX_PRICE, bulkPriceRows, planGridChanges, type CellEdit } from "src/lib/admin/price-grid";
+import { getPriceGridData } from "src/lib/admin/price-grid-data";
+import { adjustPriceIn, type PriceUnit } from "src/lib/admin/price-currency";
+import { isValidExchangeRate } from "src/pricing/currency";
+import { validateBulkAdjustment, type BulkMode } from "src/lib/admin/bulk-pricing";
 
 const PRICED_PRODUCTS: ProductType[] = [ProductType.FITTED, ProductType.OVERSIZED];
 const RETURN_TO = "/admin/pricing";
@@ -185,17 +188,26 @@ export async function setCatalogPausedAction(formData: FormData) {
   });
 }
 
-// Raises or lowers many prices at once (percent or fixed USD), optionally for
-// one product/fabric and optionally including the per-placement prices. Every
-// new price is rounded to cents and floored at 0.01; the audit entry keeps
-// before/after for the first rows so a mistake can be reverted by hand.
+// Raises or lowers many prices at once (percent or a fixed amount, in EGP or
+// USD), optionally for one product/fabric and optionally including the
+// per-placement prices. It changes EVERY price in that selection, built-in
+// defaults included (a default that changes becomes a stored price). The audit
+// entry keeps before/after for the first rows so a mistake can be reverted.
 export async function bulkAdjustPricingAction(formData: FormData) {
   const admin = await requireAdmin();
   return runAdminAction(RETURN_TO, async () => {
     const mode = formString(formData, "mode", 10) as BulkMode;
     if (mode !== "percent" && mode !== "fixed") throw new AdminActionError("Choose percent or fixed amount.");
     const amount = formNumber(formData, "amount", "Amount");
-    const problem = validateBulkAdjustment(mode, amount);
+    const unit: PriceUnit = formString(formData, "unit", 3) === "EGP" ? "EGP" : "USD";
+    const settings = await prisma.storeSetting.findUnique({ where: { id: "store" }, select: { usdToEgpRate: true } });
+    const rate = isValidExchangeRate(settings?.usdToEgpRate) ? settings.usdToEgpRate : null;
+    if (unit === "EGP") {
+      if (!rate) throw new AdminActionError("Set the USD → EGP exchange rate first.");
+      // The preview the admin approved was calculated at this rate.
+      if (Number(formData.get("rate")) !== rate) throw new AdminActionError("The exchange rate changed while you were editing. Reload the page and check the preview again.");
+    }
+    const problem = validateBulkAdjustment(mode, amount, unit === "EGP" ? 50_000 : undefined, unit);
     if (problem) throw new AdminActionError(problem);
 
     const product = formString(formData, "product", 40);
@@ -204,22 +216,31 @@ export async function bulkAdjustPricingAction(formData: FormData) {
     if (fabric && !(await getKnownFabricKeys()).has(fabric)) throw new AdminActionError("Choose a valid fabric.");
     const includePlacements = formData.get("includePlacements") === "on";
 
-    const rules = await prisma.pricingRule.findMany({
-      where: { ...(product ? { product } : {}), ...(fabric ? { fabric } : {}) },
-      select: { id: true, product: true, fabric: true, minQty: true, maxQty: true, unitPrice: true },
-    });
+    const [grid, rules] = await Promise.all([
+      getPriceGridData(),
+      prisma.pricingRule.findMany({ select: { id: true, product: true, fabric: true, minQty: true, maxQty: true, unitPrice: true } }),
+    ]);
+    const rows = bulkPriceRows(grid.columns, rules).filter((row) => (!product || row.product === product) && (!fabric || row.fabric === fabric));
     const placementRules = includePlacements
       ? (await prisma.placementPricingRule.findMany({ select: { id: true, placement: true, unitPrice: true } })).filter((rule) => rule.unitPrice > 0 && (CUSTOMER_PLACEMENTS as readonly string[]).includes(rule.placement))
       : [];
-    if (!rules.length && !placementRules.length) throw new AdminActionError("No prices match that selection.");
+    if (!rows.length && !placementRules.length) throw new AdminActionError("No prices match that selection.");
 
-    const ruleChanges = rules.map((rule) => ({ ...rule, next: adjustPrice(rule.unitPrice, mode, amount) }));
-    const placementChanges = placementRules.map((rule) => ({ ...rule, next: adjustPrice(rule.unitPrice, mode, amount) }));
-    const changed = ruleChanges.filter((c) => c.next !== c.unitPrice).length + placementChanges.filter((c) => c.next !== c.unitPrice).length;
-    if (!changed) throw new AdminActionError("That change doesn't alter any price.");
+    const ruleChanges = rows
+      .map((row) => ({ ...row, next: adjustPriceIn(unit, row.unitPrice, mode, amount, rate) }))
+      .filter((c) => c.next !== c.unitPrice);
+    const placementChanges = placementRules
+      .map((rule) => ({ ...rule, next: adjustPriceIn(unit, rule.unitPrice, mode, amount, rate) }))
+      .filter((c) => c.next !== c.unitPrice);
+    if (!ruleChanges.length && !placementChanges.length) throw new AdminActionError("That change doesn't alter any price.");
+    if (ruleChanges.some((c) => c.next > MAX_PRICE)) throw new AdminActionError("A price would become too large — check the amount.");
 
     await prisma.$transaction([
-      ...ruleChanges.map((c) => prisma.pricingRule.update({ where: { id: c.id }, data: { unitPrice: c.next } })),
+      ...ruleChanges.map((c) =>
+        c.ruleId
+          ? prisma.pricingRule.update({ where: { id: c.ruleId }, data: { unitPrice: c.next } })
+          : prisma.pricingRule.create({ data: { product: c.product, fabric: c.fabric, minQty: c.minQty, maxQty: c.maxQty, unitPrice: c.next } }),
+      ),
       ...placementChanges.map((c) => prisma.placementPricingRule.update({ where: { id: c.id }, data: { unitPrice: c.next } })),
       prisma.adminAuditLog.create({
         data: {
@@ -228,6 +249,8 @@ export async function bulkAdjustPricingAction(formData: FormData) {
           metadata: {
             mode,
             amount,
+            unit,
+            rate,
             product: product || null,
             fabric: fabric || null,
             includePlacements,
@@ -242,7 +265,7 @@ export async function bulkAdjustPricingAction(formData: FormData) {
       }),
     ]);
     revalidateEverywherePrices();
-    return `Updated ${ruleChanges.length} pricing rule${ruleChanges.length === 1 ? "" : "s"}${placementChanges.length ? ` and ${placementChanges.length} placement price${placementChanges.length === 1 ? "" : "s"}` : ""}.`;
+    return `Updated ${ruleChanges.length} price${ruleChanges.length === 1 ? "" : "s"}${placementChanges.length ? ` and ${placementChanges.length} placement price${placementChanges.length === 1 ? "" : "s"}` : ""}.`;
   });
 }
 

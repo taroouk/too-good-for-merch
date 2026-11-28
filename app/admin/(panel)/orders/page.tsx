@@ -14,6 +14,7 @@ import { Table, Tbody, Td, Th, Thead } from "src/components/admin/ui/Table";
 import TableCardSwitch from "src/components/admin/ui/TableCardSwitch";
 import { buttonClass } from "src/components/admin/ui/Button";
 import { ORDER_STATUS_LABELS, orderStatusTone, paymentStatusTone } from "src/components/admin/ui/status";
+import OrderSides from "src/components/admin/OrderSides";
 import { ORDER_TOTAL_FILTER_HINT, orderTotalFilterLabel } from "src/lib/orders/display";
 
 const PAGE_SIZE = 25;
@@ -181,6 +182,7 @@ export default async function AdminOrdersPage({
                       <Td>
                         <p className="font-semibold text-admin-ink">{order.orderNumber}</p>
                         <p className="mt-1 text-xs text-admin-faint">{order.items.length} item{order.items.length === 1 ? "" : "s"} · {order.notes.length} note{order.notes.length === 1 ? "" : "s"}</p>
+                        <OrderSides items={order.items} />
                       </Td>
                       <Td>
                         <p className="font-medium text-admin-ink">{order.customerName ?? "No name"}</p>
@@ -206,6 +208,7 @@ export default async function AdminOrdersPage({
                       <div className="min-w-0">
                         <p className="font-semibold text-admin-ink">{order.orderNumber}</p>
                         <p className="mt-1 text-xs text-admin-faint">{order.customerName ?? "No name"}</p>
+                        <OrderSides items={order.items} />
                       </div>
                       <p className="shrink-0 font-semibold text-admin-ink">{money(order.totalCents, order.currency)}</p>
                     </div>

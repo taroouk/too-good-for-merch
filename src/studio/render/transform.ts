@@ -2,6 +2,7 @@
 import type { GarmentColor, PlacementType, ProductType } from "@prisma/client";
 import { RendererError } from "./errors";
 import { getPlacementBox, getPlacementFrameAspect, getPlacementSide, getTemplateAspectRatio } from "./placement-config";
+import { getPrintSurface } from "./print-surface";
 import type { ArtworkTransform, GarmentBBox, PlacementBox, ResolvedPlacement } from "./types";
 
 // x AND y are both fractions of the canvas WIDTH (the template's width
@@ -61,6 +62,7 @@ export function scaleResolvedPlacement(resolved: ResolvedPlacement, factor: numb
     width: Math.max(1, s(resolved.width)),
     height: Math.max(1, s(resolved.height)),
     rotation: resolved.rotation,
+    ...(resolved.surface ? { surface: resolved.surface } : {}),
     ...(resolved.clip
       ? { clip: { left: s(resolved.clip.left), top: s(resolved.clip.top), width: Math.max(1, s(resolved.clip.width)), height: Math.max(1, s(resolved.clip.height)) } }
       : {}),
@@ -272,12 +274,14 @@ export function resolvePlacement(params: {
   const clipHeight =
     box.heightPct != null ? box.heightPct * templateHeight : width0 * getPlacementFrameAspect(placement);
 
+  const surface = getPrintSurface(params.product, params.color, params.placement);
   return {
     left: Math.round(scaled.left),
     top: Math.round(scaled.top),
     width: Math.max(1, Math.round(scaled.width)),
     height: Math.max(1, Math.round(scaled.height)),
     rotation,
+    ...(surface ? { surface } : {}),
     clip: {
       left: Math.round(left0),
       top: Math.round(top0),
@@ -327,6 +331,7 @@ export function remapResolvedPlacement(
     width,
     height,
     rotation: resolved.rotation,
+    ...(resolved.surface ? { surface: resolved.surface } : {}),
     ...(resolved.clip
       ? {
           clip: {
@@ -378,6 +383,7 @@ export function remapResolvedPlacementToGarmentBBox(
     width,
     height,
     rotation: resolved.rotation,
+    ...(resolved.surface ? { surface: resolved.surface } : {}),
     ...(resolved.clip
       ? {
           clip: {

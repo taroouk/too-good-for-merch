@@ -98,23 +98,21 @@ const EDITOR_FRAMES: Record<GarmentSide, GarmentFrame> = {
 // layout fallback but not for a coordinate transform that has to agree
 // with the real rendered geometry.
 const TEMPLATE_ASPECTS: Record<ProductType, Record<GarmentColor, Record<GarmentSide, number>>> = {
-  // Re-measured 8 Nov 2026 after the model photos were replaced with higher-quality exports:
-  // TGFM White 877x1793 / Back 877x1793, TGFM Black 865x1819 / Back 865x1819,
-  // Oversized White 902x1744 / Back 902x1743, Oversized Black 1024x1536 / Back 1024x1536.
+  // Re-measured 28 Nov 2026 after all 8 model photos were replaced.
   FITTED: {
-    WHITE: { front: 877 / 1793, back: 877 / 1793 },
-    BLACK: { front: 865 / 1819, back: 865 / 1819 },
-    CUSTOM: { front: 877 / 1793, back: 877 / 1793 },
+    WHITE: { front: 820 / 1407, back: 715 / 1911 },
+    BLACK: { front: 919 / 1649, back: 617 / 1416 },
+    CUSTOM: { front: 820 / 1407, back: 715 / 1911 },
   },
   OVERSIZED: {
-    WHITE: { front: 902 / 1744, back: 902 / 1743 },
-    BLACK: { front: 1024 / 1536, back: 1024 / 1536 },
-    CUSTOM: { front: 902 / 1744, back: 902 / 1743 },
+    WHITE: { front: 950 / 1655, back: 841 / 1867 },
+    BLACK: { front: 803 / 1416, back: 756 / 1416 },
+    CUSTOM: { front: 950 / 1655, back: 841 / 1867 },
   },
   CUSTOM: {
-    WHITE: { front: 877 / 1793, back: 877 / 1793 },
-    BLACK: { front: 865 / 1819, back: 865 / 1819 },
-    CUSTOM: { front: 877 / 1793, back: 877 / 1793 },
+    WHITE: { front: 820 / 1407, back: 715 / 1911 },
+    BLACK: { front: 919 / 1649, back: 617 / 1416 },
+    CUSTOM: { front: 820 / 1407, back: 715 / 1911 },
   },
 };
 
@@ -299,10 +297,14 @@ export function getEditorSafeArea(
   const editorFrame = getEditorMappingFrame(product, color, side);
   const templateFrame = getTemplateGarmentFrame(product, color, side);
   const safe = getGarmentSafeArea(side);
+  // Clipped to the flat tee's canvas: a three-quarter photo's torso frame is narrow and off-centre, so the
+  // photo-wide safe area can map past the edges of the drawn tee.
+  const x0 = editorFrame.xPct + ((safe.xPct - templateFrame.xPct) / templateFrame.widthPct) * editorFrame.widthPct;
+  const x1 = x0 + (safe.widthPct / templateFrame.widthPct) * editorFrame.widthPct;
   return {
-    xPct: editorFrame.xPct + ((safe.xPct - templateFrame.xPct) / templateFrame.widthPct) * editorFrame.widthPct,
+    xPct: Math.max(0, x0),
     yPct: editorFrame.yPct + ((safe.yPct - templateFrame.yPct) / templateFrame.heightPct) * editorFrame.heightPct,
-    widthPct: (safe.widthPct / templateFrame.widthPct) * editorFrame.widthPct,
+    widthPct: Math.min(1, x1) - Math.max(0, x0),
     heightPct: (safe.heightPct / templateFrame.heightPct) * editorFrame.heightPct,
   };
 }

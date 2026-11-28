@@ -1,3 +1,4 @@
+import { getPlacementFrameAspect } from "../placement-config";
 // file: src/studio/render/__tests__/editor-surface.test.ts
 //
 // The Bespoke popup designs on a FLAT tee while everything downstream of
@@ -160,6 +161,16 @@ export async function runAll() {
       });
     },
 
+    "every offered placement's whole print frame stays on the drawn tee, above the hem"() {
+      forEachCombo((product, color, placement) => {
+        const side = getPlacementSide(placement);
+        const box = getEditorPlacementBox(product, color, placement);
+        const hem = getEditorGarmentFrame(side).yPct + getEditorGarmentFrame(side).heightPct;
+        const bottom = box.yPct + box.widthPct * getPlacementFrameAspect(placement) * getEditorAspectRatio(side);
+        assert.ok(bottom < hem, `${product}/${color}/${placement}: frame ends at ${bottom.toFixed(3)}, hem at ${hem.toFixed(3)}`);
+      });
+    },
+
     "centred placements stay centred on the tee -- CENTER_FRONT/FULL_FRONT/CENTER_BACK/FULL_BACK"() {
       const centred: PlacementType[] = ["CENTER_FRONT", "FULL_FRONT", "CENTER_BACK", "FULL_BACK"];
       for (const product of PRODUCTS) {
@@ -275,12 +286,12 @@ function templateAspectFor(product: ProductType, color: GarmentColor, side: "fro
   const resolvedColor = color === "BLACK" ? "BLACK" : "WHITE";
   const table: Record<string, Record<string, Record<string, number>>> = {
     FITTED: {
-      WHITE: { front: 877 / 1793, back: 877 / 1793 },
-      BLACK: { front: 865 / 1819, back: 865 / 1819 },
+      WHITE: { front: 820 / 1407, back: 715 / 1911 },
+      BLACK: { front: 919 / 1649, back: 617 / 1416 },
     },
     OVERSIZED: {
-      WHITE: { front: 902 / 1744, back: 902 / 1743 },
-      BLACK: { front: 1024 / 1536, back: 1024 / 1536 },
+      WHITE: { front: 950 / 1655, back: 841 / 1867 },
+      BLACK: { front: 803 / 1416, back: 756 / 1416 },
     },
   };
   return table[resolvedProduct][resolvedColor][side];

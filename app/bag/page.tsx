@@ -13,7 +13,7 @@ import { formatMinorPrice } from "src/pricing/display";
 import BagSync from "./BagSync";
 import { computePrice } from "src/pricing/engine";
 import { draftPricedPlacements } from "src/lib/orders/draft-placements";
-import { designPreviewUrl } from "src/lib/mockup-preview";
+import { designSidePreviews } from "src/lib/mockup-preview";
 import ProductCard, { CARD_BUTTON_DISABLED, CARD_BUTTON_PRIMARY, CARD_BUTTON_SECONDARY, CARD_GRID_CLASS, PAGE_BUTTON_CLASS } from "src/components/site/ProductCard";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +51,8 @@ export default async function BagPage() {
               artworkLayers: true,
               aiMockupId: true,
               aiMockupFingerprint: true,
+              backAiMockupId: true,
+              backAiMockupFingerprint: true,
             },
           },
         },
@@ -91,8 +93,8 @@ export default async function BagPage() {
       const order = paid.find((candidate) => candidate.buildId === item.buildId && candidate.createdAt >= item.createdAt);
       // The design's own current mockup, or the plain garment of the right
       // cut and colour -- never a stale picture of another design.
-      const image = draft ? designPreviewUrl(draft) : null;
-      return { item, draft, priceText, sellable, image, orderId: order?.id ?? null };
+      const views = draft ? designSidePreviews(draft) : [];
+      return { item, draft, priceText, sellable, views, orderId: order?.id ?? null };
     }),
   );
 
@@ -136,10 +138,11 @@ export default async function BagPage() {
           </div>
         ) : (
           <div className={CARD_GRID_CLASS}>
-            {rows.map(({ item, draft, priceText, sellable, image, orderId }) => (
+            {rows.map(({ item, draft, priceText, sellable, views, orderId }) => (
               <ProductCard
                 key={item.id}
-                image={image}
+                image={views[0]?.url ?? null}
+                views={views}
                 imageAlt="Design preview"
                 title={designTitle({ name: item.build.name, product: draft?.product, color: draft?.color })}
                 price={priceText}

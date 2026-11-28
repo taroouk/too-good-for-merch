@@ -112,6 +112,9 @@ type BespokeModalProps = {
   // a copy of the original), or null to go back to the untouched original.
   onCropArtwork: (result: CropResult, original: UserAssetDTO | null) => Promise<void> | void;
   onSelectColor: (color: "BLACK" | "WHITE") => void;
+  // Fitted / Oversized, next to the colour. Each keeps its own design (actionSwitchProduct).
+  onSelectProduct: (product: "FITTED" | "OVERSIZED") => void;
+  switchingProduct: boolean;
 };
 
 // Drag payload type for "Your uploads" -> shirt drag & drop.
@@ -205,6 +208,8 @@ export default function BespokeModal({
   onSaveTShirt,
   onCropArtwork,
   onSelectColor,
+  onSelectProduct,
+  switchingProduct,
 }: BespokeModalProps) {
   // The upload whose × was pressed: its tile shows an inline "Remove this
   // upload?" prompt instead of a browser confirm() dialog.
@@ -616,28 +621,50 @@ export default function BespokeModal({
             <h2 id="bespoke-modal-title" className="studio-bespoke-title">Build Your T-Shirt</h2>
           </div>
 
-          <div className="studio-bespoke-colour">
-            <div className="studio-bespoke-label">T-Shirt Colour</div>
-            <div className="studio-colour-row">
-              <button
-                type="button"
-                aria-label="Select black"
-                aria-pressed={color === "BLACK"}
-                onClick={() => onSelectColor("BLACK")}
-                className={cn("studio-colour-dot", color === "BLACK" ? "studio-colour-dot-active" : "")}
-              >
-                <span className="studio-colour-dot-core studio-colour-dot-core-black" />
-              </button>
-              <button
-                type="button"
-                aria-label="Select white"
-                aria-pressed={color !== "BLACK"}
-                onClick={() => onSelectColor("WHITE")}
-                className={cn("studio-colour-dot studio-colour-dot-white", color !== "BLACK" ? "studio-colour-dot-active" : "")}
-              >
-                <span className="studio-colour-dot-core studio-colour-dot-core-white" />
-              </button>
+          <div className="studio-bespoke-options">
+            <div className="studio-bespoke-colour">
+              <div className="studio-bespoke-label">T-Shirt Colour</div>
+              <div className="studio-colour-row">
+                <button
+                  type="button"
+                  aria-label="Select black"
+                  aria-pressed={color === "BLACK"}
+                  onClick={() => onSelectColor("BLACK")}
+                  className={cn("studio-colour-dot", color === "BLACK" ? "studio-colour-dot-active" : "")}
+                >
+                  <span className="studio-colour-dot-core studio-colour-dot-core-black" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Select white"
+                  aria-pressed={color !== "BLACK"}
+                  onClick={() => onSelectColor("WHITE")}
+                  className={cn("studio-colour-dot studio-colour-dot-white", color !== "BLACK" ? "studio-colour-dot-active" : "")}
+                >
+                  <span className="studio-colour-dot-core studio-colour-dot-core-white" />
+                </button>
+              </div>
             </div>
+            {product === "FITTED" || product === "OVERSIZED" ? (
+              <div className="studio-bespoke-fit">
+                <div className="studio-bespoke-label">T-Shirt Fit</div>
+                <div className="studio-bespoke-fit-row" role="group" aria-label="T-shirt fit">
+                  {(["FITTED", "OVERSIZED"] as const).map((fit) => (
+                    <button
+                      key={fit}
+                      type="button"
+                      aria-pressed={product === fit}
+                      disabled={switchingProduct || savePending}
+                      onClick={() => onSelectProduct(fit)}
+                      className={cn("studio-bespoke-fit-button", product === fit ? "studio-bespoke-fit-button-active" : "")}
+                    >
+                      {fit === "FITTED" ? "Fitted" : "Oversized"}
+                    </button>
+                  ))}
+                </div>
+                <p className="studio-bespoke-fit-note">Each fit keeps its own design.</p>
+              </div>
+            ) : null}
           </div>
 
           <section className="studio-sa" data-testid="selected-artwork" aria-label="Selected artwork">
@@ -762,7 +789,11 @@ export default function BespokeModal({
                   listed above under Selected Artwork (max 4), including cropped copies that have no upload tile. */}
               {visibleAssets.length ? (
                 visibleAssets.map((asset) => {
-                  const onShirtLayer = layers.find((layer) => layer.url === asset.url) ?? null;
+                  // One upload may be printed on several placements. Its label shows the placement being edited when it is
+                  // on it, otherwise the first one it is on, plus how many more.
+                  const onShirtLayers = layers.filter((layer) => layer.url === asset.url);
+                  const onActivePlacement = onShirtLayers.find((layer) => layer.placement === activePlacement) ?? null;
+                  const onShirtLayer = onActivePlacement ?? onShirtLayers[0] ?? null;
                   const isCurrentActive =
                     (onShirtLayer ? onShirtLayer.placement === activePlacement : false) ||
                     selectedPrimaryAssetId === asset.id ||
@@ -778,7 +809,10 @@ export default function BespokeModal({
                     <div key={asset.id} className="studio-upload-tile">
                       <button
                         type="button"
-                        onClick={() => (onShirtLayer ? onSelectLayer(onShirtLayer.placement) : onSelectAsset(asset))}
+                        // Picks the upload for the SELECTED placement, even when it is already on another one.
+                        onClick={() => {
+                          if (!onActivePlacement) onSelectAsset(asset);
+                        }}
                         draggable
                         onDragStart={(event) => {
                           event.dataTransfer.setData(ASSET_DRAG_TYPE, asset.id);
@@ -806,7 +840,8 @@ export default function BespokeModal({
                           onClick={() => onRemoveLayer(onShirtLayer.placement)}
                           aria-label={`Remove artwork from ${placementLabelOf(onShirtLayer.placement)}`}
                         >
-                          {placementLabelOf(onShirtLayer.placement)} ×
+                          {placementLabelOf(onShirtLayer.placement)}
+                          {onShirtLayers.length > 1 ? ` +${onShirtLayers.length - 1}` : ""} ×
                         </button>
                       ) : null}
                       {isConfirming ? (

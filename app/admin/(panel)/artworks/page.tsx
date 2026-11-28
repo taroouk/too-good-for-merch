@@ -1,3 +1,4 @@
+import { backMockupIdsForArtworks } from "src/lib/admin/artwork-export";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
@@ -84,6 +85,7 @@ export default async function AdminArtworksPage({
   const totalCount = await prisma.artwork.count(show === "paid" ? { where: { id: { in: paidIds } } } : undefined);
 
   const ids = artworks.map((artwork) => artwork.id);
+  const backById = await backMockupIdsForArtworks(ids);
   const sizeRows = ids.length
     ? await prisma.$queryRaw<Array<{ id: string; size: number }>>`SELECT id, octet_length(data)::int AS size FROM "Artwork" WHERE id = ANY(${ids}::text[])`
     : [];
@@ -181,10 +183,20 @@ export default async function AdminArtworksPage({
                 const blocked = artwork._count.bespokeRequests > 0;
                 return (
                   <div key={artwork.id} className="flex flex-col overflow-hidden rounded-xl border border-admin-border">
-                    <a href={`/api/artworks/${artwork.id}/file`} target="_blank" rel="noreferrer" className="block aspect-square bg-admin-canvas">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/api/artworks/${artwork.id}/file`} alt="Customer artwork" loading="lazy" className="h-full w-full object-contain" />
-                    </a>
+                    <div className={`grid bg-admin-canvas ${backById.has(artwork.id) ? "grid-cols-2 gap-px" : "grid-cols-1"}`}>
+                      <a href={`/api/artworks/${artwork.id}/file`} target="_blank" rel="noreferrer" className="relative block aspect-square min-w-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/api/artworks/${artwork.id}/file`} alt="Customer artwork" loading="lazy" className="h-full w-full object-contain" />
+                        {backById.has(artwork.id) ? <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 text-[10px] font-semibold uppercase text-admin-ink">Front</span> : null}
+                      </a>
+                      {backById.has(artwork.id) ? (
+                        <a href={`/api/mockups/${backById.get(artwork.id)}/file`} target="_blank" rel="noreferrer" className="relative block aspect-square min-w-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`/api/mockups/${backById.get(artwork.id)}/file`} alt="Customer artwork, back" loading="lazy" className="h-full w-full object-contain" />
+                          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 text-[10px] font-semibold uppercase text-admin-ink">Back</span>
+                        </a>
+                      ) : null}
+                    </div>
                     <div className="flex flex-1 flex-col gap-2 p-3 text-xs">
                       <p className="line-clamp-2 min-h-[2rem] text-admin-muted">{artwork.prompt ?? "No prompt recorded"}</p>
                       <p className="truncate text-admin-faint">

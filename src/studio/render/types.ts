@@ -69,6 +69,10 @@ export type ResolvedPlacement = {
   // resolvePlacement). The artwork is cut off at its edges, exactly like the
   // Studio preview clips it, so what prints never spills past the frame.
   clip?: { left: number; top: number; width: number; height: number };
+  // Back placements on an angled photo: where the frame's corners land on the
+  // shirt, as fractions of `clip` (see print-surface.ts). Fractions, so
+  // scaling or remapping the placement never changes them.
+  surface?: import("./print-surface").Quad;
 };
 
 // The photographed garment's own bounding box within a base image, in that

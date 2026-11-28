@@ -54,6 +54,30 @@ export function buildPriceGrid(rules: GridRule[], combos: GridCombo[]): GridColu
   });
 }
 
+export type BulkRow = { key: string; ruleId: string | null; product: string; fabric: string; minQty: number; maxQty: number; unitPrice: number };
+
+// Every price the bulk tool changes: each priced cell of the standard ranges
+// (a custom price or the built-in default), plus every custom-tier rule of the
+// combinations the grid can't edit. Changing only the stored rules would leave
+// every default price untouched.
+export function bulkPriceRows(columns: GridColumn[], rules: GridRule[]): Array<BulkRow & { label: string; detail: string }> {
+  const rows: BulkRow[] = [];
+  for (const column of columns) {
+    if (column.editable) {
+      for (const cell of column.cells) {
+        if (cell.price == null) continue;
+        rows.push({ key: `${column.product}|${column.fabric}|${cell.minQty}`, ruleId: cell.ruleId, product: column.product, fabric: column.fabric, minQty: cell.minQty, maxQty: cell.maxQty, unitPrice: cell.price });
+      }
+    } else {
+      for (const rule of rules) {
+        if (rule.product !== column.product || rule.fabric !== column.fabric) continue;
+        rows.push({ key: rule.id, ruleId: rule.id, product: rule.product, fabric: rule.fabric, minQty: rule.minQty, maxQty: rule.maxQty, unitPrice: rule.unitPrice });
+      }
+    }
+  }
+  return rows.map((row) => ({ ...row, label: `${row.product} · ${row.fabric}`, detail: `Qty ${row.minQty}–${row.maxQty}` }));
+}
+
 export type CellEdit = { product: string; fabric: string; minQty: number; maxQty: number; price: number | null };
 
 export type GridPlan = {

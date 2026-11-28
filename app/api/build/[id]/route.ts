@@ -6,7 +6,7 @@ import { isValidExchangeRate } from "src/pricing/currency";
 import { computeOrderTotals } from "src/lib/orders/totals";
 import { draftPricedPlacements } from "src/lib/orders/draft-placements";
 import { productDisplayName } from "src/lib/orders/display";
-import { designPreviewUrl } from "src/lib/mockup-preview";
+import { designPreviewUrl, designSidePreviews } from "src/lib/mockup-preview";
 import { getUserId } from "src/studio/authz";
 import { canAccessBuild } from "src/studio/permissions";
 
@@ -41,6 +41,8 @@ export async function GET(
             artworkPlacement: true,
             artworkLayers: true,
             aiMockupFingerprint: true,
+            backAiMockupId: true,
+            backAiMockupFingerprint: true,
           },
         },
       },
@@ -103,6 +105,7 @@ export async function GET(
         totals,
         displayName: productDisplayName(draft),
         thumbnailUrl,
+        previews: designSidePreviews(draft),
         build: {
           id: build.id,
           name: build.name,

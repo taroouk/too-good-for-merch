@@ -8,6 +8,7 @@ export * from "./placement-config";
 export * from "./transform";
 export * from "./templates";
 export * from "./composite";
+export * from "./print-surface";
 export * from "./garment-bbox";
 export * from "./gemini-prompt";
 export * from "./gemini-retry";

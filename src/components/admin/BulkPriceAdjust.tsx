@@ -3,7 +3,9 @@
 import { confirmSubmit } from "src/components/ui/dialog";
 import { useMemo, useState } from "react";
 import { buttonClass } from "src/components/admin/ui/Button";
-import { adjustPrice, validateBulkAdjustment, type BulkMode } from "src/lib/admin/bulk-pricing";
+import { validateBulkAdjustment, type BulkMode } from "src/lib/admin/bulk-pricing";
+import { adjustPriceIn, type PriceUnit } from "src/lib/admin/price-currency";
+import CurrencyToggle from "src/components/admin/CurrencyToggle";
 import { formatDisplayPrice, type StoreDisplay } from "src/pricing/display";
 
 type Row = { product: string; fabric: string; label: string; detail: string; unitPrice: number };
@@ -27,6 +29,8 @@ export default function BulkPriceAdjust({
   fabrics: string[];
   display: StoreDisplay;
 }) {
+  const rate = display.currency === "EGP" ? display.rate : null;
+  const [unit, setUnit] = useState<PriceUnit>(rate ? "EGP" : "USD");
   const [mode, setMode] = useState<BulkMode>("percent");
   const [direction, setDirection] = useState<"up" | "down">("up");
   const [rawAmount, setRawAmount] = useState("");
@@ -36,14 +40,14 @@ export default function BulkPriceAdjust({
 
   const magnitude = Number(rawAmount);
   const amount = direction === "down" ? -Math.abs(magnitude) : Math.abs(magnitude);
-  const problem = rawAmount.trim() === "" ? null : validateBulkAdjustment(mode, amount);
+  const problem = rawAmount.trim() === "" ? null : validateBulkAdjustment(mode, amount, unit === "EGP" ? 50_000 : undefined, unit);
   const ready = rawAmount.trim() !== "" && problem === null;
 
   const preview = useMemo(() => {
     const scoped = rows.filter((row) => (!product || row.product === product) && (!fabric || row.fabric === fabric));
     const all = [...scoped, ...(includePlacements ? placementRows.filter((row) => row.unitPrice > 0) : [])];
-    return all.map((row) => ({ ...row, next: ready ? adjustPrice(row.unitPrice, mode, amount) : row.unitPrice }));
-  }, [rows, placementRows, product, fabric, includePlacements, mode, amount, ready]);
+    return all.map((row) => ({ ...row, next: ready ? adjustPriceIn(unit, row.unitPrice, mode, amount, rate) : row.unitPrice }));
+  }, [rows, placementRows, product, fabric, includePlacements, mode, amount, ready, unit, rate]);
 
   const changed = preview.filter((row) => row.next !== row.unitPrice).length;
   const shown = preview;
@@ -54,7 +58,7 @@ export default function BulkPriceAdjust({
       return;
     }
     const sign = amount > 0 ? "+" : "−";
-    const label = mode === "percent" ? `${sign}${Math.abs(amount)}%` : `${sign}${Math.abs(amount)} USD`;
+    const label = mode === "percent" ? `${sign}${Math.abs(amount)}%` : `${sign}${Math.abs(amount)} ${unit}`;
     confirmSubmit(event, {
       title: `Change ${changed} price${changed === 1 ? "" : "s"} by ${label}?`,
       message: "This applies to new quotes and orders straight away. Existing orders are not affected.",
@@ -65,6 +69,9 @@ export default function BulkPriceAdjust({
   return (
     <form action={action} onSubmit={onSubmit} className="space-y-5">
       <input type="hidden" name="mode" value={mode} />
+      <input type="hidden" name="unit" value={unit} />
+      <input type="hidden" name="rate" value={rate ?? ""} />
+      <CurrencyToggle unit={unit} onChange={setUnit} egpAvailable={rate != null} />
       <input type="hidden" name="amount" value={ready ? String(amount) : ""} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_auto_auto_150px]">
@@ -87,7 +94,7 @@ export default function BulkPriceAdjust({
           <div className="mt-1.5 flex overflow-hidden rounded-xl border border-admin-border-strong text-sm font-semibold" role="group" aria-label="Change type">
             {(["percent", "fixed"] as const).map((m) => (
               <button key={m} type="button" onClick={() => setMode(m)} aria-pressed={mode === m} className={`h-11 px-5 ${mode === m ? "bg-admin-ink text-white" : "bg-white text-admin-muted"}`}>
-                {m === "percent" ? "%" : "USD"}
+                {m === "percent" ? "%" : unit}
               </button>
             ))}
           </div>
@@ -110,7 +117,7 @@ export default function BulkPriceAdjust({
             min="0"
             value={rawAmount}
             onChange={(e) => setRawAmount(e.target.value)}
-            placeholder={mode === "percent" ? "e.g. 10" : "e.g. 0.50"}
+            placeholder={mode === "percent" ? "e.g. 10" : unit === "EGP" ? "e.g. 25" : "e.g. 0.50"}
             aria-label="Amount"
             className={`${fieldClass} mt-1.5 text-sm font-normal tracking-normal text-admin-ink`}
           />

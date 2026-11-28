@@ -7,7 +7,7 @@
 // here with an opaque black block standing in for Gemini's crop.
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { restoreTemplateAlpha } from "../composite";
+import { removeWhiteSpill, restoreTemplateAlpha } from "../composite";
 import { loadTemplateBuffer } from "../templates";
 import { runSuite } from "./test-harness";
 
@@ -45,6 +45,19 @@ export async function runAll() {
         for (let i = 0; i < original.alpha.length; i++) if (restored.alpha[i] !== original.alpha[i]) mismatched++;
         assert.equal(mismatched, 0, `${side}: ${mismatched} pixels' alpha differ from the template`);
       }
+    },
+
+    async "white background showing along the silhouette is replaced by the photo, interior highlights are kept"() {
+      // 60x60: transparent border, black "shirt" in the middle. The generated image draws it 6px slimmer on white.
+      const svg = (body: string) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60">${body}</svg>`)).png().toBuffer();
+      const template = await svg('<rect x="10" y="10" width="40" height="40" fill="#101010"/>');
+      const generated = await svg('<rect width="60" height="60" fill="#fff"/><rect x="16" y="10" width="28" height="40" fill="#202020"/><rect x="27" y="27" width="6" height="6" fill="#fff"/>');
+      const { data, info } = await sharp(await removeWhiteSpill(generated, template)).raw().toBuffer({ resolveWithObject: true });
+      const at = (x: number, y: number) => data[(y * info.width + x) * info.channels];
+      assert.equal(at(12, 30), 16, "left sliver takes the photo's pixel");
+      assert.equal(at(47, 30), 16, "right sliver takes the photo's pixel");
+      assert.equal(at(20, 30), 32, "generated garment is untouched");
+      assert.equal(at(30, 30), 255, "an enclosed highlight is untouched");
     },
 
     async "an image without template transparency is returned untouched"() {

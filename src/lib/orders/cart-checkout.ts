@@ -18,7 +18,7 @@ import { buildDesignSignature, type DesignSignature } from "src/lib/orders/reuse
 import { assertApprovedTotal, CheckoutError } from "src/lib/orders/errors";
 import { cleanText } from "src/lib/orders/customer";
 import { draftArtworkLayers } from "src/studio/artwork-layers";
-import { designPreviewUrl, freshMockupPointers } from "src/lib/mockup-preview";
+import { designPreviewUrl, designSidePreviews, freshMockupPointers, type SidePreview } from "src/lib/mockup-preview";
 import { productDisplayName } from "src/lib/orders/display";
 import { normalizeBagSize } from "src/lib/bag";
 import { shippingAddressColumns, validateCheckoutContact } from "src/lib/orders/checkout";
@@ -28,6 +28,7 @@ export type CartLine = {
   size: string;
   displayName: string;
   thumbnailUrl: string;
+  previews: SidePreview[];
   product: string;
   color: string;
   fabric: string;
@@ -95,7 +96,7 @@ export async function loadCartLines(userId: string): Promise<CartLine[]> {
       backAiMockupId: mockups.backAiMockupId,
     });
     lines.push({
-      buildId: build.id, size, displayName: productDisplayName(draft), thumbnailUrl: designPreviewUrl(draft, layers),
+      buildId: build.id, size, displayName: productDisplayName(draft), thumbnailUrl: designPreviewUrl(draft, layers), previews: designSidePreviews(draft, layers),
       product, color, fabric, quantity, primaryAssetId: primaryAssetId ?? null, customNotes: cleanText(customNotes, 2000) || null,
       placements, quote, lineUsdCents: Math.round(quote.total * 100), layers, mockups, transform,
       savedArtworkId: draft.savedArtworkId ?? null, designSignature,
@@ -130,6 +131,7 @@ export async function quoteCart(userId: string) {
       buildId: line.buildId,
       displayName: line.displayName,
       thumbnailUrl: line.thumbnailUrl,
+      previews: line.previews,
       product: line.product,
       color: line.color,
       fabric: line.fabric,

@@ -2,13 +2,83 @@
 import sharp from "sharp";
 import { RendererError } from "./errors";
 import { trimToVisibleBounds } from "./garment-bbox";
+import { applyHomography, homography, surfaceInFrame, type Quad } from "./print-surface";
 import {
+  BACK_SURFACE_FABRIC_SHADING,
   DEFAULT_FABRIC_SHADING,
   applyFabricShading,
   canSampleShadingRegion,
   type FabricShadingOptions,
 } from "./fabric-shading";
 import type { ResolvedPlacement } from "./types";
+
+type Rect = { left: number; top: number; width: number; height: number };
+
+// Cuts the flat print layer to its frame and maps it through the frame ->
+// surface perspective. Returns the smallest layer holding the result (null when
+// nothing of the print is inside the frame). Each output pixel averages 3x3
+// premultiplied bilinear samples, so slanted edges stay smooth.
+async function warpToSurface(
+  layer: Buffer,
+  at: { left: number; top: number },
+  frame: Rect,
+  surface: Quad,
+): Promise<(Rect & { data: Buffer }) | null> {
+  const { data, info } = await sharp(layer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const x1 = Math.max(at.left, frame.left);
+  const y1 = Math.max(at.top, frame.top);
+  const x2 = Math.min(at.left + info.width, frame.left + frame.width);
+  const y2 = Math.min(at.top + info.height, frame.top + frame.height);
+  if (x2 <= x1 || y2 <= y1) return null;
+
+  const flat = surfaceInFrame([[0, 0], [1, 0], [1, 1], [0, 1]], frame);
+  const target = surfaceInFrame(surface, frame);
+  const forward = homography(flat, target);
+  const inverse = homography(target, flat);
+  const corners = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]].map(([x, y]) => applyHomography(forward, x, y));
+  const left = Math.floor(Math.min(...corners.map((p) => p[0])));
+  const top = Math.floor(Math.min(...corners.map((p) => p[1])));
+  const width = Math.max(1, Math.ceil(Math.max(...corners.map((p) => p[0]))) - left);
+  const height = Math.max(1, Math.ceil(Math.max(...corners.map((p) => p[1]))) - top);
+
+  const out = Buffer.alloc(width * height * 4);
+  const SAMPLES = 3;
+  const sum = [0, 0, 0, 0];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      sum.fill(0);
+      for (let sy = 0; sy < SAMPLES; sy++) {
+        for (let sx = 0; sx < SAMPLES; sx++) {
+          const [fx, fy] = applyHomography(inverse, left + x + (sx + 0.5) / SAMPLES, top + y + (sy + 0.5) / SAMPLES);
+          if (fx < x1 || fx >= x2 || fy < y1 || fy >= y2) continue;
+          const u = fx - at.left - 0.5;
+          const v = fy - at.top - 0.5;
+          const u0 = Math.floor(u);
+          const v0 = Math.floor(v);
+          for (let dy = 0; dy < 2; dy++) {
+            for (let dx = 0; dx < 2; dx++) {
+              const px = Math.min(info.width - 1, Math.max(0, u0 + dx));
+              const py = Math.min(info.height - 1, Math.max(0, v0 + dy));
+              const weight = (dx ? u - u0 : 1 - (u - u0)) * (dy ? v - v0 : 1 - (v - v0));
+              const i = (py * info.width + px) * 4;
+              const alpha = (data[i + 3] / 255) * weight;
+              sum[0] += data[i] * alpha;
+              sum[1] += data[i + 1] * alpha;
+              sum[2] += data[i + 2] * alpha;
+              sum[3] += alpha;
+            }
+          }
+        }
+      }
+      if (sum[3] <= 0) continue;
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 3; c++) out[o + c] = Math.round(sum[c] / sum[3]);
+      out[o + 3] = Math.round((sum[3] / (SAMPLES * SAMPLES)) * 255);
+    }
+  }
+  const png = await sharp(out, { raw: { width, height, channels: 4 } }).png().toBuffer();
+  return { data: png, left, top, width, height };
+}
 
 // Used by the AI Mockup post-compositor (artwork onto Gemini's
 // photorealistic garment) and by the internal template renderer in engines/
@@ -29,6 +99,8 @@ export async function compositeArtworkOntoBase(
   // bare geometric composite. Defaulted ON deliberately: both callers put artwork onto a
   // photograph of real fabric, and both looked like stickers without it.
   shading: FabricShadingOptions | null = DEFAULT_FABRIC_SHADING,
+  // False when `artwork` is an already prepared layer that must not be trimmed.
+  trim = true,
 ): Promise<Buffer> {
   // Trim to the artwork's own visible content FIRST, before anything below
   // reads its dimensions -- so resolved.width/height (the user's configured
@@ -36,7 +108,7 @@ export async function compositeArtworkOntoBase(
   // canvas around it. Errors here (e.g. a fully-transparent upload) are
   // already an actionable RendererError -- let them propagate as-is rather
   // than being swallowed into the generic message in the catch block below.
-  const trimmedArtwork = await trimToVisibleBounds(artwork);
+  const trimmedArtwork = trim ? await trimToVisibleBounds(artwork) : artwork;
 
   let resizedArtwork: Buffer;
   try {
@@ -75,6 +147,21 @@ export async function compositeArtworkOntoBase(
   // come from. Skipped when the placement is not fully on the base image
   // (nothing to sample -- see canSampleShadingRegion) or when shading is
   // switched off, in which case this is the original flat composite.
+  // An angled back photo: clip the flat print to its frame and map it onto the
+  // shirt's print surface BEFORE shading, so the folds line up where the ink
+  // actually lands.
+  if (resolved.surface && resolved.clip) {
+    const warped = await warpToSurface(resizedArtwork, { left, top }, resolved.clip, resolved.surface);
+    if (!warped) return sharp(baseImage).png({ compressionLevel: 9 }).toBuffer();
+    return compositeArtworkOntoBase(
+      baseImage,
+      warped.data,
+      { left: warped.left, top: warped.top, width: warped.width, height: warped.height, rotation: 0 },
+      shading === DEFAULT_FABRIC_SHADING ? BACK_SURFACE_FABRIC_SHADING : shading,
+      false,
+    );
+  }
+
   let printLayer = resizedArtwork;
   if (shading && shading.strength > 0) {
     const baseMeta = await sharp(baseImage).metadata();
@@ -134,6 +221,48 @@ export async function compositeArtworkOntoBase(
   } catch {
     throw new RendererError("Failed to composite artwork onto garment image.", 500);
   }
+}
+
+// The garment crop is sent to Gemini on white, and Gemini may redraw the
+// shirt, an arm or the hair a few pixels slimmer than the photo. The template
+// alpha keeps the photo's silhouette, so that white background then shows as
+// white slivers along dark edges. Starting from the transparent background,
+// this walks inwards through pixels that are bright in the generated image but
+// clearly darker in the photo, and puts the photo's own pixels back. Interior
+// highlights are never reached, and white-on-white edges are left alone.
+export async function removeWhiteSpill(image: Buffer, template: Buffer): Promise<Buffer> {
+  const meta = await sharp(template).metadata();
+  if (!meta.hasAlpha) return image;
+  const width = meta.width ?? 0;
+  const height = meta.height ?? 0;
+  const gen = await sharp(image).resize(width, height, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const ref = await sharp(template).ensureAlpha().raw().toBuffer();
+  const total = width * height;
+  const luma = (d: Buffer, o: number) => 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+  const isSpill = (i: number) =>
+    Math.min(gen[i * 3], gen[i * 3 + 1], gen[i * 3 + 2]) > 110 && luma(gen, i * 3) - luma(ref, i * 4) > 45;
+
+  const seen = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let tail = 0;
+  for (let i = 0; i < total; i++) {
+    if (ref[i * 4 + 3] < 128) {
+      seen[i] = 1;
+      queue[tail++] = i;
+    }
+  }
+  const out = Buffer.from(gen);
+  for (let head = 0; head < tail; head++) {
+    const i = queue[head];
+    const x = i % width;
+    for (const n of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+      if (n < 0 || n >= total || seen[n] || !isSpill(n)) continue;
+      seen[n] = 1;
+      queue[tail++] = n;
+      ref.copy(out, n * 3, n * 4, n * 4 + 3);
+    }
+  }
+  return sharp(out, { raw: { width, height, channels: 3 } }).png().toBuffer();
 }
 
 // The model/garment template photos have transparent backgrounds (~30% of

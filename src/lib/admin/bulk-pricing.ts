@@ -7,12 +7,12 @@ const MAX_PERCENT = 500;
 const MIN_PERCENT = -90;
 const MAX_FIXED = 1000;
 
-export function validateBulkAdjustment(mode: BulkMode, amount: number): string | null {
+export function validateBulkAdjustment(mode: BulkMode, amount: number, maxFixed = MAX_FIXED, unit = "USD"): string | null {
   if (!Number.isFinite(amount) || amount === 0) return "Enter an amount other than zero.";
   if (mode === "percent" && (amount < MIN_PERCENT || amount > MAX_PERCENT)) {
     return `Percent change must be between ${MIN_PERCENT}% and +${MAX_PERCENT}%.`;
   }
-  if (mode === "fixed" && Math.abs(amount) > MAX_FIXED) return `Fixed change can't exceed ${MAX_FIXED} USD either way.`;
+  if (mode === "fixed" && Math.abs(amount) > maxFixed) return `Fixed change can't exceed ${maxFixed} ${unit} either way.`;
   return null;
 }
 

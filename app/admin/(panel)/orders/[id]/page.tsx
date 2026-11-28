@@ -142,8 +142,8 @@ export default async function AdminOrderDetailsPage({
       // Multi-artwork orders: every artwork with its placement and position, as frozen at checkout.
       layers: orderArtworkLayers(item.preview),
       mockupCards: [
-        { id: ids.aiMockupId, title: "AI mockup — front", note: "AI-enhanced preview shown to the customer." },
-        { id: ids.backAiMockupId, title: "AI mockup — back", note: "AI-enhanced preview shown to the customer." },
+        { id: ids.aiMockupId, title: "Mockup — front", note: "The front preview shown to the customer." },
+        { id: ids.backAiMockupId, title: "Mockup — back", note: "The back preview shown to the customer." },
       ].filter((card): card is { id: string; title: string; note: string } => Boolean(card.id)),
     };
   });
@@ -210,7 +210,7 @@ export default async function AdminOrderDetailsPage({
           </div>
         </Card>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <section className="space-y-6">
             <Card title="Order items" subtitle={isNewOrder ? "Item prices are shown in USD, the canonical pricing currency." : undefined}>
               <div className="space-y-4">
@@ -218,23 +218,34 @@ export default async function AdminOrderDetailsPage({
                   order.items.map((item) => {
                     const extras = orderItemExtras(item.preview);
                     const itemMockups = resolveOrderMockupIds(item.preview, order.build?.draft);
-                    // Best picture of what was ordered: the uploaded artwork, else the
-                    // saved AI artwork, else the AI mockup of the garment.
-                    const thumb = item.asset?.url
-                      ? { src: item.asset.url, alt: item.asset.fileName }
-                      : extras.savedArtworkId
-                        ? { src: `/api/artworks/${extras.savedArtworkId}/file`, alt: "Saved artwork" }
-                        : itemMockups.aiMockupId
-                          ? { src: `/api/mockups/${itemMockups.aiMockupId}/file`, alt: "AI mockup" }
-                          : null;
+                    // The ordered garment, front and back. Without mockups (older orders): the uploaded
+                    // artwork, else the saved artwork.
+                    const mockupViews = [
+                      { label: "Front", id: itemMockups.aiMockupId },
+                      { label: "Back", id: itemMockups.backAiMockupId },
+                    ].flatMap((view) => (view.id ? [{ label: view.label, src: `/api/mockups/${view.id}/file`, alt: `Mockup ${view.label.toLowerCase()}` }] : []));
+                    const thumbs = mockupViews.length
+                      ? mockupViews
+                      : item.asset?.url
+                        ? [{ label: "Artwork", src: item.asset.url, alt: item.asset.fileName }]
+                        : extras.savedArtworkId
+                          ? [{ label: "Artwork", src: `/api/artworks/${extras.savedArtworkId}/file`, alt: "Saved artwork" }]
+                          : [];
                     return (
                     <div key={item.id} className="rounded-2xl border border-admin-border p-5">
                       <div className="flex flex-col gap-5 sm:flex-row">
-                        <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl bg-admin-canvas text-xs text-admin-faint">
-                          {thumb ? (
-                            <img src={thumb.src} alt={thumb.alt} className="h-full w-full rounded-2xl object-contain" />
+                        <div className="flex shrink-0 flex-wrap gap-3">
+                          {thumbs.length ? (
+                            thumbs.map((thumb) => (
+                              <a key={thumb.src} href={thumb.src} target="_blank" rel="noreferrer" className="block text-center">
+                                <span className="flex h-36 w-28 items-center justify-center rounded-2xl bg-admin-canvas">
+                                  <img src={thumb.src} alt={thumb.alt} className="h-full w-full rounded-2xl object-contain" />
+                                </span>
+                                <span className="mt-1 block text-xs font-semibold uppercase tracking-wide text-admin-faint">{thumb.label}</span>
+                              </a>
+                            ))
                           ) : (
-                            "No artwork"
+                            <span className="flex h-36 w-28 items-center justify-center rounded-2xl bg-admin-canvas text-xs text-admin-faint">No artwork</span>
                           )}
                         </div>
 

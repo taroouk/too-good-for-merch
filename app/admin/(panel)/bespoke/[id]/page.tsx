@@ -100,7 +100,7 @@ export default async function AdminBespokeDetailPage({
           </div>
         </Card>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <section className="space-y-6">
             <Card title="Design snapshot" subtitle="Captured at submission — never changes.">
               <div className="flex flex-col gap-5 sm:flex-row">

@@ -28,7 +28,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       <div className="mx-auto max-w-5xl">
         <PageHeader eyebrow="System" title="Team" subtitle="Who can sign in to this dashboard. Every change here is recorded in the audit log." />
 
-        <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <Card padded={false} title={`Admins (${admins.length})`} subtitle={`${activeAdmins} active`}>
             {admins.length ? (
               <div className="divide-y divide-admin-border">

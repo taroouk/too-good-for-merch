@@ -9,6 +9,7 @@ import { SharpMockupRenderer } from "../engines/sharp-renderer";
 import { loadTemplateBuffer } from "../templates";
 import { resolvePlacement } from "../transform";
 import { trimToVisibleBounds } from "../garment-bbox";
+import { applyHomography, homography, surfaceInFrame, type Quad } from "../print-surface";
 import { runSuite } from "./test-harness";
 
 const N = 400;
@@ -28,7 +29,13 @@ async function renderOnBlack(artwork: Buffer) {
   const out = await new SharpMockupRenderer().render({ artwork, template, product: "FITTED", color: "BLACK", placement: "FULL_FRONT", transform, dpi: 150, outputScale: 1 });
   const k = out.width / t.width!;
   const raw = await sharp(out.data).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const at = (tx: number, ty: number) => {
+  const at = (flatX: number, flatY: number) => {
+    // Points are given on the flat print; a leaning photo turns the print with the body (print-surface.ts).
+    let [tx, ty] = [flatX, flatY];
+    if (resolved.surface && resolved.clip) {
+      const corners: Quad = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      [tx, ty] = applyHomography(homography(surfaceInFrame(corners, resolved.clip), surfaceInFrame(resolved.surface, resolved.clip)), flatX, flatY);
+    }
     const x = Math.round(tx * k), y = Math.round(ty * k);
     const i = (y * raw.info.width + x) * 4;
     return [raw.data[i], raw.data[i + 1], raw.data[i + 2], raw.data[i + 3]];
