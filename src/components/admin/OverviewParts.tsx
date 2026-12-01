@@ -14,13 +14,13 @@ const DELTA_DARK: Record<Delta["kind"], string> = {
   down: "bg-red-400/20 text-red-300",
   flat: "bg-white/10 text-white/60",
   new: "bg-blue-400/20 text-blue-300",
-  none: "bg-white/10 text-white/50",
+  none: "bg-white/10 text-white/60",
 };
 
 export function DeltaChip({ delta, dark = false }: { delta: Delta; dark?: boolean }) {
   const arrow = delta.kind === "up" ? "↑ " : delta.kind === "down" ? "↓ " : "";
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${(dark ? DELTA_DARK : DELTA_CLASS)[delta.kind]}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${(dark ? DELTA_DARK : DELTA_CLASS)[delta.kind]}`}>
       {arrow}
       {delta.label}
     </span>
@@ -48,7 +48,7 @@ export function KpiCard({
         {delta ? <DeltaChip delta={delta} dark={dark} /> : null}
       </div>
       <p className="mt-3 truncate text-2xl font-semibold tracking-tight sm:text-[28px]">{value}</p>
-      {hint ? <p className={`mt-2 text-xs leading-5 ${dark ? "text-white/45" : "text-admin-faint"}`}>{hint}</p> : null}
+      {hint ? <p className={`mt-2 text-xs leading-5 ${dark ? "text-white/60" : "text-admin-faint"}`}>{hint}</p> : null}
     </div>
   );
 }

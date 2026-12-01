@@ -29,6 +29,9 @@ E2E_BASE_URL=http://localhost:3101 E2E_TEST_PASSWORD=<seeded test password> npx 
 **Production-mode run** (needed for anything where `next dev` and a production build differ, e.g. redacted server-action errors):
 use `-- node scripts/isolation/prod-start.mjs 3102` as the command and run `tests/upload-validation.spec.ts` with `E2E_BASE_URL=http://localhost:3102`.
 
+**Gemini preview mode:** the default preview does not call Gemini, so some tests in `gemini-failures.spec.ts` are skipped by default. To run
+them, start the app with `--env NEXT_PUBLIC_MOCKUP_BASE=gemini` and run `E2E_MOCKUP_BASE=gemini npx playwright test gemini-failures`.
+
 ## Coverage map
 | Area | Spec |
 |---|---|

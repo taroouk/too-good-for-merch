@@ -61,9 +61,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/40">Account</p>
-            <h1 className="mt-2 text-4xl font-semibold">My Orders</h1>
-            <p className="mt-2 text-sm text-black/50">
+            <p className="text-2xs font-semibold uppercase tracking-[0.2em] text-black/60">Account</p>
+            <h1 className="mt-2 ui-page-title font-semibold">My Orders</h1>
+            <p className="mt-2 text-base text-black/60">
               {orders.length ? `${orders.length} order${orders.length === 1 ? "" : "s"} · Track your orders and deliveries.` : "Everything you order will show up here."}
             </p>
           </div>
@@ -87,7 +87,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   aria-current={active ? "page" : undefined}
                   className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "bg-black text-white" : "bg-white text-black/60 hover:text-black"}`}
                 >
-                  {f.label} <span className={active ? "text-white/60" : "text-black/35"}>{count}</span>
+                  {f.label} <span className={active ? "text-white/60" : "text-black/60"}>{count}</span>
                 </Link>
               );
             })}
@@ -112,7 +112,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 imageAlt="Your design"
                 title={first ? `${first.quantity} × ${titleCase(first.product)}${order.items.length > 1 ? ` + ${order.items.length - 1} more` : ""}` : "Order"}
                 price={formatMinorPrice(order.totalCents, order.currency)}
-                badge={<span className={`rounded-full px-3 py-1 text-[11px] font-semibold ${TONE_CLASS[status.tone]}`}>{status.label}</span>}
+                badge={<span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONE_CLASS[status.tone]}`}>{status.label}</span>}
                 details={[
                   ["Order", order.orderNumber],
                   ["Placed", order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })],
@@ -154,11 +154,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           {!orders.length ? (
             <div className="rounded-3xl bg-white p-12 text-center">
               <p className="text-lg font-semibold">No orders yet</p>
-              <p className="mt-2 text-sm text-black/50">Design your first T-shirt and it will appear here.</p>
+              <p className="mt-2 text-sm text-black/60">Design your first T-shirt and it will appear here.</p>
               <Link href="/studio" className={`${PAGE_BUTTON_CLASS} mt-6`}>Open Studio</Link>
             </div>
           ) : !visible.length ? (
-            <div className="rounded-3xl bg-white p-10 text-center text-sm text-black/50">
+            <div className="rounded-3xl bg-white p-10 text-center text-sm text-black/60">
               No orders in this view. <Link href="/orders" className="font-semibold text-black underline">Show all orders</Link>
             </div>
           ) : null}

@@ -45,7 +45,7 @@ export default async function AdminLegalPage({ searchParams }: { searchParams: P
                 actions={
                   <div className="flex items-center gap-3">
                     {placeholders.length > 0 ? <Badge tone="warning">{placeholders.length} to fill in</Badge> : <Badge tone="success">No placeholders</Badge>}
-                    <Link href={`/legal/${page.slug}`} target="_blank" className="text-xs font-semibold underline">View page ↗</Link>
+                    <Link href={`/legal/${page.slug}`} target="_blank" className="text-sm font-semibold underline">View page ↗</Link>
                   </div>
                 }
               >

@@ -172,7 +172,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   <input name="taxRate" type="number" min="0" max="100" step="0.01" defaultValue={taxRate} required className="h-11 w-full rounded-xl border border-admin-border-strong px-4 outline-none focus:border-admin-ink" />
                 </FieldLabel>
               </div>
-              <p className="-mt-2 text-[11px] leading-4 text-admin-faint">Internal reconciliation code for payment retries. Paymob currently charges in EGP only — keep this as EGP.</p>
+              <p className="-mt-2 text-xs leading-4 text-admin-faint">Internal reconciliation code for payment retries. Paymob currently charges in EGP only — keep this as EGP.</p>
               <FieldLabel label={`Flat shipping (${PRICING_CURRENCY})`}>
                 <input name="shipping" type="number" min="0" step="0.01" defaultValue={shipping} required className="h-11 w-full rounded-xl border border-admin-border-strong px-4 outline-none focus:border-admin-ink" />
               </FieldLabel>
@@ -186,7 +186,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <div key={item.envVar} className="flex items-center justify-between gap-3 rounded-xl bg-admin-canvas p-4">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-admin-ink">{item.label}</p>
-                    <p className="mt-1 break-all font-mono text-[10px] text-admin-faint">{item.envVar}</p>
+                    <p className="mt-1 break-all font-mono text-2xs text-admin-faint">{item.envVar}</p>
                   </div>
                   <div className="shrink-0">
                     <Badge tone={item.configured ? "success" : item.required ? "danger" : "neutral"}>

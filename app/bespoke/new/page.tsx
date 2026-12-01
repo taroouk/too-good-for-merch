@@ -128,8 +128,8 @@ function BespokeNewContent() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f5f4f0] px-4">
         <section className="w-full max-w-md rounded-2xl bg-white p-7 text-center shadow-sm">
-          <h1 className="text-2xl font-semibold">Request unavailable</h1>
-          <p className="mt-2 text-sm text-black/55">{error ?? "No build was selected."}</p>
+          <h1 className="ui-page-title font-semibold">Request unavailable</h1>
+          <p className="mt-2 text-base text-black/60">{error ?? "No build was selected."}</p>
           <a href="/studio" className="mt-6 inline-flex rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white">
             Back to Studio
           </a>
@@ -144,9 +144,9 @@ function BespokeNewContent() {
     <main className="min-h-screen bg-[#f5f4f0] px-4 py-10 text-black">
       <div className="mx-auto grid max-w-6xl gap-7 lg:grid-cols-[1fr_380px]">
         <section className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/35">Bespoke request</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Request a tailored quote</h1>
-          <p className="mt-2 text-sm text-black/50">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/60">Bespoke request</p>
+          <h1 className="mt-2 ui-page-title font-semibold">Request a tailored quote</h1>
+          <p className="mt-2 text-base text-black/60">
             No payment is taken now. Send us your details and our team will review the design and
             get back to you with a bespoke quote.
           </p>
@@ -205,15 +205,15 @@ function BespokeNewContent() {
             >
               {submitting ? "Submitting request..." : "Submit bespoke request"}
             </button>
-            <p className="text-center text-xs text-black/40">
+            <p className="text-center text-xs text-black/60">
               You will not be charged. This creates a request only.
             </p>
           </form>
         </section>
 
         <aside className="h-fit rounded-2xl bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/35">Your design</p>
-          <h2 className="mt-2 text-xl font-semibold">{info.build.name ?? "Studio build"}</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/60">Your design</p>
+          <h2 className="mt-2 text-lg font-semibold">{info.build.name ?? "Studio build"}</h2>
 
           {info.artworkUrl ? (
             <div className="mt-4 flex h-48 items-center justify-center overflow-hidden rounded-xl bg-[#efece6]">
@@ -238,7 +238,7 @@ function BespokeNewContent() {
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <span className="text-black/45">{k}</span>
+      <span className="text-black/60">{k}</span>
       <strong className="text-right">{v}</strong>
     </div>
   );

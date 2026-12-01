@@ -56,7 +56,7 @@ export default function MobileNav({
             <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
-                  <p className="px-4 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-white/30">{group.label}</p>
+                  <p className="px-4 pb-2 text-2xs font-bold uppercase tracking-[.16em] text-white/60">{group.label}</p>
                   <div className="space-y-1">
                     {group.items.map(({ href, label, icon: Icon }) => {
                       const active = isNavItemActive(pathname, href);

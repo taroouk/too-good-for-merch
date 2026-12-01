@@ -130,7 +130,7 @@ export default async function UsersPage({
                       <Td><Badge tone={user.blockedAt ? "danger" : "success"}>{user.blockedAt ? "Blocked" : "Active"}</Badge></Td>
                       <Td align="right">
                         <div className="flex items-center justify-end gap-3">
-                          <Link href={`/admin/users/${user.id}`} className="text-xs font-semibold text-admin-ink underline">View orders</Link>
+                          <Link href={`/admin/users/${user.id}`} className="text-sm font-semibold text-admin-ink underline">View orders</Link>
                           {user.role !== "ADMIN" ? (
                             <form action={toggleUserBlockedAction}>
                               <input type="hidden" name="userId" value={user.id} />
@@ -168,7 +168,7 @@ export default async function UsersPage({
                       <span className="font-semibold text-admin-ink">{userSpendLabel(user.id)}</span>
                     </div>
                     <div className="mt-3 flex items-center gap-3">
-                      <Link href={`/admin/users/${user.id}`} className="text-xs font-semibold text-admin-ink underline">View orders</Link>
+                      <Link href={`/admin/users/${user.id}`} className="text-sm font-semibold text-admin-ink underline">View orders</Link>
                       {user.role !== "ADMIN" ? (
                         <form action={toggleUserBlockedAction}>
                           <input type="hidden" name="userId" value={user.id} />

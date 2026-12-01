@@ -145,7 +145,7 @@ export default function BulkPriceAdjust({
         {shown.length ? (
           <div className="max-h-[520px] overflow-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="sticky top-0 bg-white text-[11px] uppercase tracking-wide text-admin-faint shadow-[0_1px_0_0_var(--admin-border,#e5e7eb)]">
+              <thead className="sticky top-0 bg-white text-xs uppercase tracking-wide text-admin-faint shadow-[0_1px_0_0_var(--admin-border,#e5e7eb)]">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Item</th>
                   <th className="px-4 py-2.5 font-semibold">Range</th>

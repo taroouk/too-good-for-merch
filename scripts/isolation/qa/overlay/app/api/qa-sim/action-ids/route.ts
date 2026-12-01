@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   if (process.env.TGFM_FAKE_QA !== "1") return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const candidates = [path.join(process.cwd(), ".next/server/server-reference-manifest.json"), path.join(process.cwd(), "app/.next/server/server-reference-manifest.json")];
+  // `next dev` (Next 16) writes under .next/dev/, a production build under .next/.
+  const candidates = [path.join(process.cwd(), ".next/dev/server/server-reference-manifest.json"), path.join(process.cwd(), ".next/server/server-reference-manifest.json"), path.join(process.cwd(), "app/.next/server/server-reference-manifest.json")];
   const file = candidates.find((c) => fs.existsSync(c));
   if (!file) return NextResponse.json({ error: "manifest not found" }, { status: 500 });
   const manifest = JSON.parse(fs.readFileSync(file, "utf8")) as { node: Record<string, { exportedName?: string; filename?: string }> };

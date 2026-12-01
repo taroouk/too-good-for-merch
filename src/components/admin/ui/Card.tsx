@@ -24,8 +24,8 @@ export default function Card({
       {title ? (
         <div className="flex items-start justify-between gap-4 border-b border-admin-border px-5 py-4 sm:px-6">
           <div>
-            <h2 className="font-semibold text-admin-ink">{title}</h2>
-            {subtitle ? <p className="mt-1 text-xs text-admin-faint">{subtitle}</p> : null}
+            <h2 className="text-lg font-semibold text-admin-ink">{title}</h2>
+            {subtitle ? <p className="mt-1 text-sm text-admin-faint">{subtitle}</p> : null}
           </div>
           {actions ? <div className="shrink-0">{actions}</div> : null}
         </div>

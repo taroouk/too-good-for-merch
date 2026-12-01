@@ -8,6 +8,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontSize: {
+        // 12px floor, same value as --fs-2xs in app/globals.css
+        "2xs": ["0.75rem", { lineHeight: "1rem" }],
+      },
       colors: {
         studio: {
           bg: "#f5f5f3",
@@ -19,8 +23,8 @@ const config: Config = {
           surface: "#ffffff",
           border: "rgba(17,24,39,0.08)",
           "border-strong": "rgba(17,24,39,0.14)",
-          muted: "rgba(17,24,39,0.5)",
-          faint: "rgba(17,24,39,0.35)",
+          muted: "rgba(17,24,39,0.68)",
+          faint: "rgba(17,24,39,0.62)",
         },
       },
     },

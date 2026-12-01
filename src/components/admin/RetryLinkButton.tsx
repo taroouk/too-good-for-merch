@@ -18,7 +18,7 @@ export default function RetryLinkButton() {
     <button
       type="submit"
       disabled={pending}
-      className="text-xs font-semibold underline disabled:cursor-not-allowed disabled:opacity-50"
+      className="text-sm font-semibold underline disabled:cursor-not-allowed disabled:opacity-50"
     >
       {pending ? "Generating..." : "Generate retry link"}
     </button>

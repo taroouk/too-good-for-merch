@@ -12,7 +12,7 @@ function MenuOptions({ email, onNavigate }: { email: string; onNavigate: () => v
   return (
     <div role="menu" aria-label="Account">
       <div className="px-4 pb-3 pt-3.5">
-        <p className="text-[10px] font-bold uppercase tracking-[.14em] text-admin-faint">Signed in as</p>
+        <p className="text-2xs font-bold uppercase tracking-[.14em] text-admin-faint">Signed in as</p>
         <p className="mt-1 truncate text-sm font-semibold text-admin-ink" title={email}>{email}</p>
       </div>
       <div className="border-t border-admin-border p-1.5">

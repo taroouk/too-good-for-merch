@@ -49,9 +49,9 @@ export default async function WishlistPage({ searchParams }: { searchParams: Pro
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/40">Account</p>
-            <h1 className="mt-2 text-4xl font-semibold">Your Wishlist</h1>
-            <p className="mt-2 text-sm text-black/50">{items.length ? `${items.length} saved design${items.length === 1 ? "" : "s"}` : "Designs you save appear here."}</p>
+            <p className="text-2xs font-semibold uppercase tracking-[0.2em] text-black/60">Account</p>
+            <h1 className="mt-2 ui-page-title font-semibold">Your Wishlist</h1>
+            <p className="mt-2 text-base text-black/60">{items.length ? `${items.length} saved design${items.length === 1 ? "" : "s"}` : "Designs you save appear here."}</p>
           </div>
           <Link href="/studio" className={PAGE_BUTTON_CLASS}>
             Open Studio
@@ -69,7 +69,7 @@ export default async function WishlistPage({ searchParams }: { searchParams: Pro
         {items.length === 0 ? (
           <div className="mt-10 rounded-2xl bg-white p-12 text-center shadow-sm">
             <p className="text-lg font-semibold">Your Wishlist is empty</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-black/50">
+            <p className="mx-auto mt-2 max-w-sm text-sm text-black/60">
               Designs you save in the Studio will appear here.
             </p>
             <Link href="/studio" className={`${PAGE_BUTTON_CLASS} mt-6`}>

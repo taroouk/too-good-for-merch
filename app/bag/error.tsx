@@ -6,8 +6,8 @@ export default function BagError({ reset }: { error: Error & { digest?: string }
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f3f1ed] px-4 text-black">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
-        <h1 className="text-2xl font-semibold">Couldn&apos;t load your bag</h1>
-        <p className="mt-2 text-sm text-black/55">Something went wrong on our side. Your items are safe — please try again.</p>
+        <h1 className="ui-page-title font-semibold">Couldn&apos;t load your bag</h1>
+        <p className="mt-2 text-sm text-black/60">Something went wrong on our side. Your items are safe — please try again.</p>
         <div className="mt-6 flex justify-center gap-3">
           <button type="button" onClick={() => reset()} className="rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white">
             Try again

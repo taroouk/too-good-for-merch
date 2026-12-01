@@ -45,8 +45,8 @@ export default function AdminLoginClient({ callbackUrl, denied }: { callbackUrl:
     <main className="flex min-h-screen items-center justify-center bg-admin-canvas px-4 py-10 text-admin-ink">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[.22em] text-admin-faint">Too Good For Merch</p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">Admin sign in</h1>
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-admin-faint">Too Good For Merch</p>
+          <h1 className="mt-3 ui-page-title font-semibold">Admin sign in</h1>
           <p className="mt-2 text-sm text-admin-muted">Restricted area. Authorized staff only.</p>
         </div>
 
@@ -55,7 +55,7 @@ export default function AdminLoginClient({ callbackUrl, denied }: { callbackUrl:
             <div role="alert" className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
               <p className="font-semibold">This account doesn&apos;t have admin access.</p>
               <p className="mt-1 text-xs leading-5">Sign out and use an admin account, or ask an existing admin to add you.</p>
-              <button type="button" onClick={() => signOut({ callbackUrl: "/admin/login" })} className="mt-3 text-xs font-semibold underline">
+              <button type="button" onClick={() => signOut({ callbackUrl: "/admin/login" })} className="mt-3 text-sm font-semibold underline">
                 Sign out
               </button>
             </div>
@@ -87,7 +87,7 @@ export default function AdminLoginClient({ callbackUrl, denied }: { callbackUrl:
             </label>
 
             {error ? (
-              <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+              <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
                 {error}
               </p>
             ) : null}
@@ -99,7 +99,7 @@ export default function AdminLoginClient({ callbackUrl, denied }: { callbackUrl:
             >
               {loading ? "Signing in…" : "Sign in"}
             </button>
-            <a href="/forgot-password" className="block text-center text-xs font-semibold text-admin-muted underline">
+            <a href="/forgot-password" className="block text-center text-sm font-semibold text-admin-muted underline">
               Forgot password?
             </a>
           </form>

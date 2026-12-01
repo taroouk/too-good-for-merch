@@ -11,7 +11,7 @@ export function Table({ minWidth = 900, children }: { minWidth?: number; childre
 }
 
 export function Thead({ children }: { children: ReactNode }) {
-  return <thead className="bg-admin-canvas text-[11px] uppercase tracking-wider text-admin-faint">{children}</thead>;
+  return <thead className="bg-admin-canvas text-xs uppercase tracking-wider text-admin-faint">{children}</thead>;
 }
 
 export function Tbody({ children }: { children: ReactNode }) {

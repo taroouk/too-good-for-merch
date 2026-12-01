@@ -97,10 +97,10 @@ test.describe("admin actions", () => {
     // Forged jump PAID -> COMPLETED (the form only offers In production / Cancelled)
     await page.goto(href);
     const forged = (await page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])').elementHandle())!;
-    await forged.evaluate((f: HTMLFormElement) => { (f.elements.namedItem("status") as HTMLInputElement).value = "COMPLETED"; });
     const posted = page.waitForResponse((r) => r.request().method() === "POST" && !new URL(r.url()).pathname.startsWith("/api/"), { timeout: 15_000 });
-    await forged.evaluate((f: HTMLFormElement) => f.requestSubmit());
-    await posted;
+    // Forge and submit in ONE step: in between two steps the page can re-render and put the real value back, which submits the allowed move.
+    await forged.evaluate((f: HTMLFormElement) => { (f.elements.namedItem("status") as HTMLInputElement).value = "COMPLETED"; f.requestSubmit(); });
+    expect((await posted).request().postData() ?? "", "the forged value is what was sent").toContain("COMPLETED");
     await expect(alertText(page)).toContainText(/not allowed/i, { timeout: 20_000 });
     await page.goto(href);
     await expect(page.locator("body"), "still PAID: no jump happened").not.toContainText(/Move to Shipped/i);

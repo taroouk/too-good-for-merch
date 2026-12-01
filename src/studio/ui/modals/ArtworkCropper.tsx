@@ -299,7 +299,7 @@ export default function ArtworkCropper({
         {loadError ? (
           <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-red-600">{loadError}</p>
         ) : !image || !ready || !natural ? (
-          <p className="absolute inset-0 flex items-center justify-center text-xs uppercase tracking-[.18em] text-black/45">Loading…</p>
+          <p className="absolute inset-0 flex items-center justify-center text-xs uppercase tracking-[.18em] text-black/60">Loading…</p>
         ) : (
           <>
             {/* The whole picture, faded: what is outside the window. */}
@@ -351,14 +351,14 @@ export default function ArtworkCropper({
 
       <aside className="flex w-full shrink-0 flex-col gap-5 overflow-y-auto bg-white p-5 md:w-[340px] md:p-7">
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-[.2em]">Crop</h2>
-          <p className="mt-2 text-xs leading-5 text-black/55">Drag the picture to reposition it. Drag the corners or edges to choose what to keep. Your original is never lost.</p>
+          <h2 className="text-xl font-bold uppercase tracking-[.16em]">Crop</h2>
+          <p className="mt-2 text-sm leading-6 text-black/60">Drag the picture to reposition it. Drag the corners or edges to choose what to keep. Your original is never lost.</p>
         </div>
 
         <div>
           <div className="flex items-baseline justify-between">
-            <label htmlFor="crop-rotate" className="text-[11px] font-semibold uppercase tracking-[.18em] text-black/60">Rotate</label>
-            <span className="text-xs tabular-nums text-black/55">{rotation}°</span>
+            <label htmlFor="crop-rotate" className="text-xs font-semibold uppercase tracking-[.18em] text-black/60">Rotate</label>
+            <span className="text-xs tabular-nums text-black/60">{rotation}°</span>
           </div>
           <input
             id="crop-rotate"
@@ -375,8 +375,8 @@ export default function ArtworkCropper({
 
         <div>
           <div className="flex items-baseline justify-between">
-            <label htmlFor="crop-zoom" className="text-[11px] font-semibold uppercase tracking-[.18em] text-black/60">Zoom</label>
-            <span className="text-xs tabular-nums text-black/55">{Math.round(zoom * 100)}%</span>
+            <label htmlFor="crop-zoom" className="text-xs font-semibold uppercase tracking-[.18em] text-black/60">Zoom</label>
+            <span className="text-xs tabular-nums text-black/60">{Math.round(zoom * 100)}%</span>
           </div>
           <input
             id="crop-zoom"
@@ -399,15 +399,15 @@ export default function ArtworkCropper({
             onClick={() => void done()}
             disabled={!ready || working}
             aria-busy={working}
-            className="h-12 w-full bg-black text-xs font-semibold uppercase tracking-[.2em] text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+            className="h-12 w-full bg-black text-sm font-semibold uppercase tracking-[.2em] text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
             {working ? "Applying…" : "Done"}
           </button>
           <div className="grid grid-cols-2 gap-3">
-            <button type="button" onClick={resetAll} disabled={!ready || working} className="h-11 border border-black/20 text-xs font-semibold uppercase tracking-[.16em] transition hover:border-black disabled:opacity-50">
+            <button type="button" onClick={resetAll} disabled={!ready || working} className="h-11 border border-black/20 text-sm font-semibold uppercase tracking-[.16em] transition hover:border-black disabled:opacity-50">
               Reset
             </button>
-            <button type="button" onClick={onCancel} disabled={working} className="h-11 border border-black/20 text-xs font-semibold uppercase tracking-[.16em] transition hover:border-black disabled:opacity-50">
+            <button type="button" onClick={onCancel} disabled={working} className="h-11 border border-black/20 text-sm font-semibold uppercase tracking-[.16em] transition hover:border-black disabled:opacity-50">
               Cancel
             </button>
           </div>

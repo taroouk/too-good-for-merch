@@ -127,7 +127,7 @@ export default async function AdminOrdersPage({
                   <Link
                     key={item}
                     href={`/admin/orders?status=${item}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-                    className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold capitalize ${filter === item ? "bg-admin-ink text-white" : "bg-black/5 text-admin-muted"}`}
+                    className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold capitalize ${filter === item ? "bg-admin-ink text-white" : "bg-black/5 text-admin-muted"}`}
                   >
                     {item}
                   </Link>
@@ -153,7 +153,7 @@ export default async function AdminOrdersPage({
               </Label>
               <button className={buttonClass({ variant: "outline", size: "sm" })}>Apply</button>
               {from || to || minTotal || maxTotal ? (
-                <Link href={`/admin/orders?status=${filter}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="text-xs font-semibold text-admin-faint underline">
+                <Link href={`/admin/orders?status=${filter}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="text-sm font-semibold text-admin-faint underline">
                   Clear date/amount filters
                 </Link>
               ) : null}

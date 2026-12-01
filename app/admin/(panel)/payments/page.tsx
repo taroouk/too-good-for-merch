@@ -173,7 +173,7 @@ export default async function PaymentsPage({
                 <Input type="date" name="to" defaultValue={to} className="w-auto" />
               </div>
               <button className={buttonClass({ variant: "outline", size: "sm" })}>Filter</button>
-              {hasActiveFilters ? <Link href="/admin/payments" className="flex h-9 items-center px-2 text-xs font-semibold text-admin-faint underline">Clear</Link> : null}
+              {hasActiveFilters ? <Link href="/admin/payments" className="flex h-9 items-center px-2 text-sm font-semibold text-admin-faint underline">Clear</Link> : null}
             </div>
           </form>
         </Card>

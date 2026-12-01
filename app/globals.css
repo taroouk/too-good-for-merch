@@ -19,6 +19,29 @@
   --studio-faint: rgba(5, 5, 5, 0.06);
   --studio-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --studio-radius: 14px;
+
+  /* ===== Design system: type scale (one size per role) ===== */
+  --fs-2xs: 0.75rem;     /* 12px: smallest text allowed anywhere */
+  --fs-xs: 0.75rem;      /* 12px: eyebrows, badges, captions */
+  --fs-sm: 0.875rem;     /* 14px: secondary text, tables, errors */
+  --fs-md: 0.875rem;     /* 14px: desktop inputs */
+  --fs-base: 1rem;       /* 16px: body, descriptions, touch inputs */
+  --fs-lg: 1.125rem;     /* 18px: sub-headings and card titles */
+  --fs-popup-title: 1.25rem; /* 20px: every popup heading */
+  --fs-button: 0.875rem; /* 14px: every button */
+  --fw-button: 700;
+  --fs-page-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); /* 28-36px: every page H1 */
+  --lh-tight: 1.15;
+  --lh-body: 1.6;
+  --tracking-label: 0.18em;
+  --tracking-title: 0.16em;
+
+  /* ===== Design system: text colours (AA on white and #f5f5f3) ===== */
+  --text-secondary: rgba(0, 0, 0, 0.64);
+  --text-tertiary: rgba(0, 0, 0, 0.6);
+
+  /* ===== Design system: controls ===== */
+  --control-h: 2.75rem;  /* 44px */
 }
 
 *{
@@ -282,7 +305,7 @@ h6,
   font-family: var(--font-league, system-ui);
   font-weight: 700;
   letter-spacing: -0.02em;
-  font-size: 40px;
+  font-size: var(--fs-page-title);
   line-height: 1.05;
 }
 
@@ -566,7 +589,7 @@ h6,
 .studio-preview-kicker,
 .studio-bespoke-kicker,
 .studio-modal-kicker {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.34em;
@@ -621,7 +644,7 @@ h6,
 .studio-eyebrow,
 .studio-right-label {
   margin-bottom: 0 !important;
-  font-size: 8.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 800 !important;
   letter-spacing: 0.26em !important;
   text-transform: uppercase;
@@ -630,7 +653,7 @@ h6,
 
 .studio-control-caption {
   margin-top: 4px !important;
-  font-size: 8.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300;
   line-height: 1.35 !important;
   letter-spacing: 0.035em !important;
@@ -660,7 +683,7 @@ h6,
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  font-size: 8.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 600;
   letter-spacing: 0.19em !important;
   text-transform: uppercase;
@@ -765,7 +788,7 @@ h6,
   justify-content: center;
   border: 1px solid rgba(0,0,0,0.24);
   border-radius: 999px;
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   line-height: 1;
   color: var(--studio-muted);
 }
@@ -815,7 +838,7 @@ h6,
 
 .studio-fabric-name {
   display: block;
-  font-size: 7px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700;
   letter-spacing: 0.22em !important;
   text-transform: uppercase;
@@ -837,7 +860,7 @@ h6,
   overflow: hidden !important;
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
-  font-size: 8.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300;
   line-height: 1.2 !important;
   letter-spacing: 0.02em;
@@ -904,7 +927,7 @@ h6,
 
 .studio-fabric-option-name {
   display: block;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.17em;
   text-transform: uppercase;
@@ -914,7 +937,7 @@ h6,
 .studio-fabric-option-desc {
   display: block;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   line-height: 1.35;
   color: var(--studio-muted);
 }
@@ -931,7 +954,7 @@ h6,
   border-radius: var(--studio-radius) !important;
   background: #000000;
   color: #ffffff;
-  font-size: 8.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700;
   letter-spacing: 0.18em !important;
   text-transform: uppercase;
@@ -956,7 +979,7 @@ h6,
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1204,7 +1227,7 @@ h6,
   max-width: 165px !important;
   text-align: right;
   padding-top: 4px !important;
-  font-size: 7px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300;
   line-height: 1.35 !important;
   letter-spacing: 0.07em !important;
@@ -1244,7 +1267,7 @@ h6,
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300;
   line-height: 1;
   transition: background 180ms ease;
@@ -1261,7 +1284,7 @@ h6,
   border-right: 1px solid rgba(0,0,0,0.14);
   outline: none;
   text-align: center;
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500;
   appearance: textfield;
 }
@@ -1276,7 +1299,7 @@ h6,
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 6.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700;
   letter-spacing: 0.16em !important;
   text-transform: uppercase;
@@ -1296,7 +1319,7 @@ h6,
   border: 1px solid rgba(0,0,0,0.22);
   border-radius: var(--studio-radius);
   background: #ffffff;
-  font-size: 8px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 600;
   letter-spacing: 0.13em !important;
   color: #000000;
@@ -1329,7 +1352,7 @@ h6,
 
 .studio-summary-label,
 .studio-summary-count {
-  font-size: 6.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700;
   letter-spacing: 0.16em !important;
   text-transform: uppercase;
@@ -1361,7 +1384,7 @@ h6,
   width: 100%;
   min-height: 34px !important;
   border-radius: var(--studio-radius);
-  font-size: 7px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.1em !important;
@@ -1412,7 +1435,7 @@ h6,
 }
 
 .studio-info-title {
-  font-size: 8px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 800;
   letter-spacing: 0.24em !important;
   text-transform: uppercase;
@@ -1421,7 +1444,7 @@ h6,
 .studio-product-info p {
   margin: 0;
   max-width: 260px !important;
-  font-size: 9px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300;
   line-height: 1.5 !important;
   letter-spacing: 0.02em;
@@ -1522,9 +1545,9 @@ h6,
 .studio-custom-request-title {
   margin: 17px 0 0;
   text-align: center;
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--tracking-title);
   text-transform: uppercase;
   color: #000000;
 }
@@ -1533,11 +1556,11 @@ h6,
   margin: 26px auto 0;
   max-width: 326px;
   text-align: center;
-  font-size: 12px;
-  font-weight: 300;
-  line-height: 1.72;
-  letter-spacing: 0.035em;
-  color: rgba(0,0,0,0.62);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  letter-spacing: 0;
+  color: var(--text-secondary);
 }
 
 .studio-auth-modal {
@@ -1559,9 +1582,9 @@ h6,
 .studio-auth-title {
   margin: 15px 0 0;
   text-align: center;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: var(--tracking-title);
   text-transform: uppercase;
   color: #000000;
 }
@@ -1570,11 +1593,11 @@ h6,
   margin: 17px auto 0;
   max-width: 286px;
   text-align: center;
-  font-size: 11px;
-  font-weight: 300;
-  line-height: 1.62;
-  letter-spacing: 0.035em;
-  color: rgba(0,0,0,0.62);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  letter-spacing: 0;
+  color: var(--text-secondary);
 }
 
 .studio-auth-tabs {
@@ -1588,13 +1611,13 @@ h6,
 }
 
 .studio-auth-tab {
-  height: 34px;
+  height: 38px;
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: rgba(0,0,0,0.58);
-  font-size: 8px;
-  font-weight: 900;
+  color: var(--text-tertiary);
+  font-size: var(--fs-xs);
+  font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   transition: background 180ms ease, color 180ms ease;
@@ -1617,21 +1640,21 @@ h6,
 }
 
 .studio-auth-label {
-  font-size: 7px;
-  font-weight: 900;
-  letter-spacing: 0.22em;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: #000000;
 }
 
 .studio-auth-input {
-  height: 40px;
+  height: var(--control-h);
   width: 100%;
   border: 1px solid rgba(0,0,0,0.28);
   border-radius: 10px;
   background: #ffffff;
   padding: 0 13px;
-  font-size: 12px;
+  font-size: var(--fs-md);
   letter-spacing: 0;
   color: #000000;
   transition: border-color 160ms ease, box-shadow 160ms ease;
@@ -1645,13 +1668,13 @@ h6,
 
 .studio-auth-hint,
 .studio-auth-error {
-  font-size: 10px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   letter-spacing: 0.02em;
 }
 
 .studio-auth-hint {
-  color: rgba(0,0,0,0.52);
+  color: var(--text-tertiary);
 }
 
 .studio-auth-error {
@@ -1659,13 +1682,13 @@ h6,
 }
 
 .studio-auth-submit {
-  height: 40px;
+  height: var(--control-h);
   border: 1px solid #000000;
   border-radius: 10px;
   background: #000000;
   color: #ffffff;
-  font-size: 8px;
-  font-weight: 900;
+  font-size: var(--fs-xs);
+  font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   transition: background 180ms ease, color 180ms ease, opacity 160ms ease;
@@ -1684,9 +1707,9 @@ h6,
 .studio-auth-footer {
   margin-top: 17px;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
-  color: rgba(0,0,0,0.62);
+  color: var(--text-secondary);
 }
 
 .studio-auth-inline-button {
@@ -1704,7 +1727,7 @@ h6,
 .studio-modal-secondary-button {
   width: 100%;
   border-radius: var(--studio-radius);
-  font-size: 8px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1712,7 +1735,7 @@ h6,
 
 .studio-modal-primary-button {
   margin-top: 31px;
-  height: 40px;
+  height: var(--control-h);
   border: 1px solid #000000;
   background: #000000;
   color: #ffffff;
@@ -1874,7 +1897,7 @@ h6,
 }
 
 .studio-bespoke-label {
-  font-size: 7px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -2013,7 +2036,7 @@ h6,
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: rgba(0, 0, 0, 0.7);
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   line-height: 1;
   /* 18px visual size is still below the 44px touch-target guideline on a
      thumbnail this small; padding-based hit-slop keeps the icon compact
@@ -2033,7 +2056,7 @@ h6,
   justify-content: center;
   border-style: dashed;
   color: rgba(0,0,0,0.52);
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2078,7 +2101,7 @@ h6,
 .studio-artwork-reset-button {
   height: 34px;
   padding: 0 14px;
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   white-space: nowrap;
 }
 
@@ -2124,7 +2147,7 @@ h6,
   border-radius: 10px;
   background: #000000;
   color: #ffffff;
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -2142,7 +2165,7 @@ h6,
   background: rgba(254,242,242,0.86);
   padding: 8px 10px;
   color: #991b1b;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   line-height: 1.35;
 }
 
@@ -2153,7 +2176,7 @@ h6,
   border-radius: 12px;
   background: #ffffff;
   color: #000000;
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -2217,7 +2240,7 @@ h6,
   padding: 0 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   color: rgba(0,0,0,0.62);
 }
 
@@ -2235,7 +2258,7 @@ h6,
   border-radius: 10px;
   background: #ffffff;
   color: rgba(0,0,0,0.42);
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -2249,7 +2272,7 @@ h6,
   border-radius: 12px;
   background: #000000;
   color: #ffffff;
-  font-size: 8px;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -2367,7 +2390,7 @@ h6,
   }
 
   .studio-product-info p {
-    font-size: 7px !important;
+    font-size: var(--fs-2xs) !important;
   }
 }
 
@@ -2878,7 +2901,7 @@ h6,
 
 .studio-control-caption {
   margin-top: 5px !important;
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300 !important;
   line-height: 1.25 !important;
   letter-spacing: 0 !important;
@@ -2965,7 +2988,7 @@ h6,
 }
 
 .studio-fabric-name {
-  font-size: 9px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 600 !important;
   letter-spacing: 0.16em !important;
   color: rgba(0, 0, 0, 0.55) !important;
@@ -2981,7 +3004,7 @@ h6,
 
 .studio-fabric-desc {
   margin-top: 3px !important;
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300 !important;
   line-height: 1.2 !important;
   letter-spacing: 0 !important;
@@ -2994,7 +3017,7 @@ h6,
   border: 1px solid #000000 !important;
   background: #000000 !important;
   color: #ffffff !important;
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700 !important;
   letter-spacing: 0.16em !important;
   text-transform: uppercase !important;
@@ -3103,7 +3126,7 @@ h6,
   margin: 0 !important;
   max-width: none !important;
   text-align: left !important;
-  font-size: 9px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 300 !important;
   line-height: 1.2 !important;
   letter-spacing: 0 !important;
@@ -3180,7 +3203,7 @@ h6,
   border-radius: 0 !important;
   border: 1px solid rgba(0, 0, 0, 0.16) !important;
   background: transparent !important;
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500 !important;
   letter-spacing: 0 !important;
   color: #222222 !important;
@@ -3207,7 +3230,7 @@ h6,
 }
 
 .studio-summary-label {
-  font-size: 9px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500 !important;
   line-height: 1 !important;
   letter-spacing: 0 !important;
@@ -3234,7 +3257,7 @@ h6,
 .studio-wishlist-button {
   min-height: 40px !important;
   border-radius: 12px !important;
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500 !important;
   line-height: 1 !important;
   letter-spacing: 0 !important;
@@ -3397,7 +3420,7 @@ h6,
 }
 
 .studio-shipping-note {
-  font-size: 7px !important;
+  font-size: var(--fs-2xs) !important;
   line-height: 1.25 !important;
   max-width: 170px !important;
 }
@@ -3405,7 +3428,7 @@ h6,
 .studio-right-label,
 .studio-info-title,
 .studio-summary-label {
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 700 !important;
   line-height: 1 !important;
   letter-spacing: 0.22em !important;
@@ -3423,17 +3446,17 @@ h6,
 
 .studio-quantity-button,
 .studio-quantity-input {
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   line-height: 1 !important;
 }
 
 .studio-size-guide-link {
-  font-size: 8px !important;
+  font-size: var(--fs-2xs) !important;
 }
 
 .studio-size-button {
   height: 32px !important;
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   line-height: 1 !important;
   letter-spacing: 0 !important;
 }
@@ -3444,7 +3467,7 @@ h6,
 }
 
 .studio-summary-value {
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500 !important;
   line-height: 1.2 !important;
   letter-spacing: 0 !important;
@@ -3453,14 +3476,14 @@ h6,
 .studio-add-button,
 .studio-wishlist-button {
   min-height: 34px !important;
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500 !important;
   line-height: 1 !important;
   letter-spacing: 0 !important;
 }
 
 .studio-product-info p {
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   line-height: 1.45 !important;
   max-width: 248px !important;
 }
@@ -3500,7 +3523,7 @@ h6,
 
   .studio-quantity-button,
   .studio-quantity-input {
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
   }
 }
 
@@ -5091,7 +5114,7 @@ body {
   .studio-right-label,
   .studio-info-title,
   .studio-summary-label {
-    font-size: 10px !important;
+    font-size: var(--fs-2xs) !important;
     font-weight: 600 !important;
     letter-spacing: 0.2em !important;
   }
@@ -5099,7 +5122,7 @@ body {
   .studio-product-button,
   .studio-build-button {
     min-height: 48px !important;
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
     letter-spacing: 0.18em !important;
   }
 
@@ -5118,14 +5141,14 @@ body {
 
   .studio-size-button {
     min-height: 40px !important;
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
     letter-spacing: 0.12em !important;
   }
 
   .studio-add-button,
   .studio-wishlist-button {
     min-height: 48px !important;
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
     letter-spacing: 0.16em !important;
   }
 
@@ -5152,7 +5175,7 @@ body {
   }
 
   .studio-shipping-note {
-    font-size: 9px !important;
+    font-size: var(--fs-2xs) !important;
     letter-spacing: 0.14em !important;
     text-transform: uppercase !important;
   }
@@ -5198,7 +5221,7 @@ body {
     margin-top: 10px !important;
     width: 100% !important;
     max-width: none !important;
-    font-size: 10px !important;
+    font-size: var(--fs-2xs) !important;
     font-weight: 400 !important;
     line-height: 1.4 !important;
     letter-spacing: 0.08em !important;
@@ -5228,7 +5251,7 @@ body {
   }
 
   .studio-size-guide-link {
-    font-size: 9.5px !important;
+    font-size: var(--fs-2xs) !important;
     font-weight: 500 !important;
     letter-spacing: 0.1em !important;
     color: rgba(5, 5, 5, 0.55) !important;
@@ -5239,7 +5262,7 @@ body {
   /* 11. Product info: quiet uppercase heading over readable body copy
          running the full width of the column. */
   .studio-info-title {
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
     font-weight: 700 !important;
     letter-spacing: 0.2em !important;
     color: #050505 !important;
@@ -5307,7 +5330,7 @@ body {
   .studio-right-label,
   .studio-info-title,
   .studio-summary-label {
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
   }
 
   /* --- Right column: dividers --- */
@@ -5345,7 +5368,7 @@ body {
 
   .studio-shipping-note {
     margin-top: 18px !important;
-    font-size: 8.5px !important;
+    font-size: var(--fs-2xs) !important;
     letter-spacing: 0.05em !important;
   }
 
@@ -5519,7 +5542,7 @@ body {
 }
 
 .studio-fabric-name {
-  font-size: 10.5px !important;
+  font-size: var(--fs-2xs) !important;
 }
 
 .studio-fabric-gsm {
@@ -5527,7 +5550,7 @@ body {
 }
 
 .studio-fabric-desc {
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   line-height: 1.25 !important;
 }
 
@@ -5604,7 +5627,7 @@ body {
   margin-top: 18px !important;
   width: 100% !important;
   max-width: none !important;
-  font-size: 8.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
   letter-spacing: 0.05em !important;
@@ -5697,7 +5720,7 @@ body {
 }
 
 .studio-size-guide-link {
-  font-size: 9.5px !important;
+  font-size: var(--fs-2xs) !important;
   font-weight: 500 !important;
   letter-spacing: 0.1em !important;
   color: rgba(5, 5, 5, 0.55) !important;
@@ -5715,7 +5738,7 @@ body {
 .studio-wishlist-button {
   min-height: 46px !important;
   border-radius: 4px !important;
-  font-size: 11px !important;
+  font-size: var(--fs-2xs) !important;
   letter-spacing: 0.16em !important;
 }
 
@@ -5815,7 +5838,7 @@ body {
 
 .studio-shipping-note {
   margin-top: 6px !important;
-  font-size: 10.5px !important;
+  font-size: var(--fs-2xs) !important;
   letter-spacing: 0.01em !important;
   line-height: 1.4 !important;
 }
@@ -5884,7 +5907,7 @@ body {
 }
 
 .studio-size-guide-link {
-  font-size: 9px !important;
+  font-size: var(--fs-2xs) !important;
 }
 
 /* Selection summary: 72.7 tall, grey #EFEFEF, 18/17 padding. */
@@ -5903,7 +5926,7 @@ body {
 .studio-wishlist-button {
   min-height: 46px !important;
   height: 46px !important;
-  font-size: 10px !important;
+  font-size: var(--fs-2xs) !important;
   letter-spacing: 0.1em !important;
 }
 
@@ -5948,7 +5971,7 @@ body {
    design's). */
 .studio-shipping-note {
   padding-top: 0 !important;
-  font-size: 9.6px !important;
+  font-size: var(--fs-2xs) !important;
 }
 
 /* ============================================================
@@ -6031,7 +6054,7 @@ body {
 }
 
 .studio-shipping-note {
-  font-size: 10.4px !important;
+  font-size: var(--fs-2xs) !important;
   letter-spacing: 0.034em !important;
 }
 
@@ -6070,7 +6093,7 @@ body {
    than the section labels -- 108.3px, not the 111px of a 12-char
    label -- so it gets its own values rather than the shared ones. */
 .studio-right-panel .studio-summary-label {
-  font-size: 10.2px !important;
+  font-size: var(--fs-2xs) !important;
   letter-spacing: 0.06em !important;
 }
 
@@ -6294,7 +6317,7 @@ body {
 }
 
 .studio-shipping-note {
-  font-size: 10.87px !important;
+  font-size: var(--fs-2xs) !important;
   letter-spacing: 0.0302em !important;
   color: #848484 !important;
 }
@@ -6323,7 +6346,7 @@ body {
 }
 
 .studio-right-panel .studio-summary-label {
-  font-size: 11.46px !important;
+  font-size: var(--fs-2xs) !important;
   line-height: 12.2px !important;
   letter-spacing: -0.0123em !important;
   color: #474747 !important;
@@ -6998,7 +7021,7 @@ body {
     background: #fff !important;
   }
   .studio-bespoke-modal .studio-bespoke-kicker {
-    font-size: 11px !important;
+    font-size: var(--fs-2xs) !important;
     letter-spacing: 0.2em !important;
     color: #777 !important;
     line-height: 1.2 !important;
@@ -7782,7 +7805,7 @@ body {
   object-fit: contain;
 }
 .studio-bespoke-modal .studio-selected-artwork-placement {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #666;
@@ -7984,7 +8007,7 @@ body {
   border-radius: 8px;
   background: #fff;
   color: #000;
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -8000,7 +8023,7 @@ body {
 }
 .studio-bespoke-fit-note {
   margin: -6px 0 0;
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   color: #6b6b6b;
 }
 @media (max-width: 1024px), (max-width: 932px) and (max-height: 560px) {
@@ -8107,9 +8130,9 @@ body {
 
 .tgfm-dialog-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-lg);
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--tracking-title);
   text-transform: uppercase;
   color: #000;
 }
@@ -8117,9 +8140,9 @@ body {
 .tgfm-dialog-message {
   margin: 14px 0 0;
   white-space: pre-line;
-  font-size: 13px;
-  line-height: 1.65;
-  color: rgba(0, 0, 0, 0.64);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
 }
 
 .tgfm-dialog-actions {
@@ -8130,12 +8153,12 @@ body {
 }
 
 .tgfm-dialog-button {
-  min-height: 42px;
+  min-height: var(--control-h);
   min-width: 104px;
   padding: 0 20px;
   border: 1px solid #000;
   border-radius: var(--studio-radius, 12px);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -8270,7 +8293,7 @@ body {
 /* Transparent vs opaque artwork note (informational; the image is never altered). */
 .studio-artwork-kind {
   margin: 10px 0 0;
-  font-size: 11px;
+  font-size: var(--fs-2xs);
   line-height: 1.45;
   color: rgba(0, 0, 0, 0.55);
 }
@@ -8302,7 +8325,7 @@ body {
   border-top: 1px solid #e6e6e6;
   border-radius: 0 0 5px 5px;
   background: rgba(255, 255, 255, 0.94);
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #111;
@@ -8316,7 +8339,7 @@ body {
 .studio-bespoke-modal .studio-sa { margin-top: 18px; }
 .studio-bespoke-modal .studio-sa-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .studio-bespoke-modal .studio-sa-count {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #111;
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.12em; color: #111;
   padding: 3px 10px; border: 1px solid rgba(0,0,0,0.14); border-radius: 999px; background: #fff;
 }
 .studio-bespoke-modal .studio-sa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -8346,10 +8369,10 @@ body {
 .studio-bespoke-modal .studio-sa-remove:hover { background: #000; }
 .studio-bespoke-modal .studio-sa-chip {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 4px; text-align: center; pointer-events: none;
-  font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,0.82);
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,0.82);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.studio-bespoke-modal .studio-sa-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: rgba(0,0,0,0.5); }
+.studio-bespoke-modal .studio-sa-hint { margin: 10px 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--text-tertiary); }
 
 /* Selected Artwork: same side padding as the colour picker on the stacked (tablet/phone) layout */
 @media (max-width: 1024px), (max-width: 932px) and (max-height: 560px) {
@@ -8357,7 +8380,8 @@ body {
 }
 
 @media (max-width: 480px) {
-  .studio-bespoke-modal .studio-sa-chip { font-size: 7px; letter-spacing: 0.04em; padding: 5px 2px; }
+  .studio-bespoke-modal .studio-sa-chip { font-size: var(--fs-2xs); line-height: 1.15; letter-spacing: 0; padding: 4px 2px; white-space: normal; }
+  .studio-bespoke-modal .studio-sa-thumb { padding-bottom: 34px; }
 }
 
 /* Preview status: shown above the price while the mockup is created (or if it failed). */
@@ -8382,7 +8406,7 @@ body {
 .studio-mockup-status-error .studio-mockup-status-title { letter-spacing: 0.04em; text-transform: none; font-weight: 600; color: #8a1c1c; }
 .studio-mockup-retry {
   margin-top: 8px; padding: 7px 14px; border: 0; border-radius: 999px; background: #000; color: #fff; cursor: pointer;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
 }
 @keyframes studio-mockup-spin { to { transform: rotate(360deg); } }
 @keyframes studio-mockup-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
@@ -8395,4 +8419,137 @@ body {
 .studio-preview-stage .studio-model-image {
   transform: none !important;
   object-position: center !important;
+}
+
+/* ===== Design system: shared primitives ===== */
+.ui-page-title {
+  font-size: var(--fs-page-title);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+/* Visible keyboard focus everywhere. :where() has zero specificity, so any component focus style still wins. */
+:where(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* 16px fields on touch screens: readable, and iOS Safari no longer zooms the page on focus. */
+@media (max-width: 1024px) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: var(--fs-base) !important;
+  }
+}
+
+/* AA contrast for the last three light greys (declared last so they win over the earlier calibration passes). */
+.studio-builder-shell .studio-shipping-note { color: #6b6b6b !important; }
+.studio-modal-kicker { color: var(--text-tertiary) !important; }
+.studio-bespoke-modal .studio-sa-empty-plus { color: rgba(0, 0, 0, 0.46); }
+
+/* =====================================================================
+   Design system: one size per role (site-wide, Hero excluded).
+   Declared last on purpose: the Studio carries several older calibration
+   passes with !important, and this layer is the single place that wins.
+   ===================================================================== */
+
+/* Page titles */
+.studio-title,
+.studio-builder-shell .studio-title,
+.authTitle {
+  font-size: var(--fs-page-title) !important;
+}
+
+/* Popup headings */
+.studio-custom-request-title,
+.studio-auth-title,
+.tgfm-dialog-title,
+.studio-bespoke-modal .studio-bespoke-title {
+  font-size: var(--fs-popup-title) !important;
+  line-height: 1.25 !important;
+}
+
+/* Popup body copy */
+.studio-custom-request-copy,
+.studio-auth-copy,
+.tgfm-dialog-message,
+.studio-builder-shell .studio-product-info p {
+  font-size: var(--fs-base) !important;
+}
+
+/* Section labels (Studio columns and Build popup) */
+.studio-builder-shell .studio-eyebrow,
+.studio-builder-shell .studio-left-panel .studio-eyebrow,
+.studio-builder-shell .studio-right-panel .studio-info-title,
+.studio-builder-shell .studio-right-panel .studio-summary-label,
+.studio-bespoke-modal .studio-bespoke-label,
+.studio-bespoke-modal .studio-bespoke-placement-area .studio-bespoke-label,
+.studio-bespoke-modal .studio-bespoke-uploads .studio-bespoke-label,
+.studio-bespoke-modal .studio-artwork-tools .studio-bespoke-label,
+.studio-bespoke-modal .studio-selected-artworks .studio-bespoke-label {
+  font-size: var(--fs-sm) !important;
+}
+
+/* Secondary text */
+.studio-builder-shell .studio-shipping-note,
+.studio-builder-shell .studio-fabric-desc,
+.studio-builder-shell .studio-size-guide-link,
+.studio-bespoke-modal .studio-sa-hint,
+.studio-bespoke-fit-note,
+.studio-auth-footer,
+.studio-auth-error,
+.studio-auth-hint {
+  font-size: var(--fs-sm) !important;
+}
+
+/* Every button: same size and weight */
+.studio-builder-shell .studio-product-button,
+.studio-builder-shell .studio-build-button,
+.studio-builder-shell .studio-add-button,
+.studio-builder-shell .studio-wishlist-button,
+.studio-builder-shell .studio-buy-button,
+.studio-builder-shell .studio-size-button,
+.studio-modal-primary-button,
+.studio-modal-secondary-button,
+.studio-auth-tab,
+.studio-auth-submit,
+.tgfm-dialog-button,
+.studio-bespoke-fit-button,
+.studio-bespoke-modal .studio-bespoke-upload-button,
+.studio-bespoke-modal .studio-bespoke-save-button,
+.studio-bespoke-modal .studio-artwork-reset-button,
+.studio-bespoke-modal .studio-selected-artworks-add,
+.studio-mockup-retry,
+.authShell .btn,
+.authPage .btn {
+  font-size: var(--fs-button) !important;
+  font-weight: var(--fw-button) !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* Auth pages: labels and secondary links */
+.labelText,
+.link {
+  font-size: var(--fs-sm);
+}
+
+.studio-builder-shell .studio-right-label,
+.studio-builder-shell .studio-control-caption {
+  font-size: var(--fs-sm) !important;
+}
+.studio-builder-shell .studio-summary-value {
+  font-size: var(--fs-base) !important;
+}
+/* One close-button glyph size in every popup */
+.studio-modal-close,
+.studio-bespoke-modal .studio-modal-close {
+  font-size: 26px !important;
+}
+/* One weight for every popup heading */
+.studio-custom-request-title,
+.studio-auth-title,
+.tgfm-dialog-title,
+.studio-bespoke-modal .studio-bespoke-title {
+  font-weight: 700 !important;
 }

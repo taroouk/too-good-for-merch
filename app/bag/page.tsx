@@ -115,9 +115,9 @@ export default async function BagPage() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/40">Account</p>
-            <h1 className="mt-2 text-4xl font-semibold">Your Bag</h1>
-            {rows.length ? <p className="mt-2 text-sm text-black/50">{rows.length} item{rows.length === 1 ? "" : "s"} · One checkout for everything in your bag</p> : null}
+            <p className="text-2xs font-semibold uppercase tracking-[0.2em] text-black/60">Account</p>
+            <h1 className="mt-2 ui-page-title font-semibold">Your Bag</h1>
+            {rows.length ? <p className="mt-2 text-base text-black/60">{rows.length} item{rows.length === 1 ? "" : "s"} · One checkout for everything in your bag</p> : null}
           </div>
           <Link href="/studio" className={PAGE_BUTTON_CLASS}>
             Open Studio
@@ -129,7 +129,7 @@ export default async function BagPage() {
         {rows.length === 0 ? (
           <div className="mt-10 rounded-2xl bg-white p-12 text-center shadow-sm">
             <p className="text-lg font-semibold">Your Bag is empty</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-black/50">
+            <p className="mx-auto mt-2 max-w-sm text-sm text-black/60">
               Press “Add to Bag” on a design in the Studio and it will show up here, ready to check out.
             </p>
             <Link href="/studio" className={`${PAGE_BUTTON_CLASS} mt-6`}>
@@ -181,7 +181,7 @@ export default async function BagPage() {
         {rows.length && cartTotal ? (
           <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-sm" aria-label="Bag total">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/40">Bag total</p>
+              <p className="text-2xs font-semibold uppercase tracking-[0.2em] text-black/60">Bag total</p>
               {"text" in cartTotal ? (
                 <p className="mt-1 text-2xl font-semibold">{cartTotal.text}</p>
               ) : (

@@ -47,8 +47,8 @@ export default async function BespokeListPage() {
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-black/40">Account</p>
-            <h1 className="mt-2 text-4xl font-semibold">Bespoke Requests</h1>
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-black/60">Account</p>
+            <h1 className="mt-2 ui-page-title font-semibold">Bespoke Requests</h1>
           </div>
           <Link href="/studio" className="rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white">
             Open Studio
@@ -68,16 +68,16 @@ export default async function BespokeListPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/api/artworks/${r.artworkId}/file`} alt="" className="h-full w-full object-contain" />
                 ) : (
-                  <span className="text-[10px] text-black/40">No art</span>
+                  <span className="text-2xs text-black/60">No art</span>
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <strong>{r.requestNumber}</strong>
-                <p className="mt-1 text-sm text-black/45">
+                <p className="mt-1 text-sm text-black/60">
                   {r.createdAt.toLocaleDateString("en-GB")}
                   {r.quoteUsdCents != null ? ` · Quote ${money(r.quoteUsdCents, display)}` : ""}
                 </p>
-                {r.quoteNote ? <p className="mt-1 text-sm text-black/55">{r.quoteNote}</p> : null}
+                {r.quoteNote ? <p className="mt-1 text-sm text-black/60">{r.quoteNote}</p> : null}
               </div>
               <span className="rounded-full bg-black/5 px-3 py-1 text-xs font-semibold">
                 {STATUS_LABEL[r.status] ?? r.status}
@@ -85,7 +85,7 @@ export default async function BespokeListPage() {
             </div>
           ))}
           {!requests.length ? (
-            <div className="rounded-2xl bg-white p-10 text-center text-black/50">
+            <div className="rounded-2xl bg-white p-10 text-center text-black/60">
               No bespoke requests yet. Build a custom piece in the Studio and submit it for a quote.
             </div>
           ) : null}

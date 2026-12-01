@@ -562,7 +562,7 @@ export default function BespokeModal({
                   <button
                     type="button"
                     onClick={onPlaceStaged}
-                    className="h-8 shrink-0 whitespace-nowrap rounded-lg border border-black bg-black px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    className="h-8 shrink-0 whitespace-nowrap rounded-lg border border-black bg-black px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                   >
                     Place it
                   </button>
@@ -570,7 +570,7 @@ export default function BespokeModal({
                     type="button"
                     onClick={onCancelStaged}
                     aria-label="Close"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[18px] leading-none text-black/50 transition hover:bg-black/5 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-black"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[18px] leading-none text-black/60 transition hover:bg-black/5 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-black"
                   >
                     ×
                   </button>

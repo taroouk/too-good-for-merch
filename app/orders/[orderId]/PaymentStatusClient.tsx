@@ -128,7 +128,7 @@ export default function PaymentStatusClient({
         <button
           onClick={retry}
           disabled={retrying || (needsConsent !== null && !consentTicked)}
-          className="mt-4 h-12 w-full rounded-xl bg-black font-semibold text-white disabled:opacity-50"
+          className="mt-4 h-12 w-full rounded-xl bg-black text-sm font-semibold text-white disabled:opacity-50"
         >
           {retrying ? "Creating secure link..." : "Try card payment again"}
         </button>

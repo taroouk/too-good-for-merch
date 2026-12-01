@@ -105,12 +105,12 @@ export default function PriceGridEditor({
         <table className="w-full border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
-              <th className="sticky left-0 top-0 z-20 min-w-[88px] border-b border-r sm:min-w-[110px] border-admin-border bg-admin-canvas px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-admin-faint">
+              <th className="sticky left-0 top-0 z-20 min-w-[88px] border-b border-r sm:min-w-[110px] border-admin-border bg-admin-canvas px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-admin-faint">
                 Quantity
               </th>
               {meta.map((column) => (
                 <th key={`${column.product}|${column.fabric}`} className="sticky top-0 z-10 min-w-[136px] border-b border-admin-border bg-admin-canvas px-3 py-3 text-left align-bottom sm:min-w-[150px]">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-admin-faint">{column.product}</span>
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-admin-faint">{column.product}</span>
                   <span className="block text-sm font-semibold text-admin-ink">{column.title}</span>
                   <span className="block text-xs font-normal text-admin-faint">{column.subtitle}{column.hidden ? " · hidden" : ""}</span>
                 </th>
@@ -122,7 +122,7 @@ export default function PriceGridEditor({
               <tr key={row.minQty}>
                 <th scope="row" className="sticky left-0 z-10 border-b border-r border-admin-border bg-white px-3 py-2 text-left text-sm font-semibold text-admin-ink">
                   {row.minQty}–{row.maxQty}
-                  <span className="block text-[11px] font-normal text-admin-faint">pieces</span>
+                  <span className="block text-xs font-normal text-admin-faint">pieces</span>
                 </th>
                 {columns.map((column) => {
                   const cell = column.cells[rowIndex];
@@ -161,7 +161,7 @@ export default function PriceGridEditor({
                           bad ? "border-red-400" : isChanged ? "border-amber-400 bg-white" : "border-admin-border-strong bg-white"
                         } ${cell.source === "default" && !isChanged ? "text-admin-muted" : "font-semibold text-admin-ink"}`}
                       />
-                      <div className="mt-1 flex items-center justify-between gap-2 px-0.5 text-[11px]">
+                      <div className="mt-1 flex items-center justify-between gap-2 px-0.5 text-xs">
                         <span
                           className={
                             status === "Custom" ? "font-semibold text-emerald-700" : status === "Edited" || status === "Back to default" ? "font-semibold text-amber-700" : status === "Not priced" ? "text-red-600" : "text-admin-faint"
@@ -171,7 +171,7 @@ export default function PriceGridEditor({
                         </span>
                         {other ? <span className="tabular-nums text-admin-faint">{other}</span> : null}
                       </div>
-                      {rounded != null ? <p className="px-0.5 text-[11px] font-semibold text-amber-700">Customers will see EGP {rounded}</p> : null}
+                      {rounded != null ? <p className="px-0.5 text-xs font-semibold text-amber-700">Customers will see EGP {rounded}</p> : null}
                     </td>
                   );
                 })}

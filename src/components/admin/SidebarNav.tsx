@@ -39,7 +39,7 @@ export default function SidebarNav({
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed ? (
-              <p className="px-4 pb-2 text-[10px] font-bold uppercase tracking-[.16em] text-white/30">{group.label}</p>
+              <p className="px-4 pb-2 text-2xs font-bold uppercase tracking-[.16em] text-white/60">{group.label}</p>
             ) : null}
             <div className="space-y-1">
               {group.items.map(({ href, label, icon: Icon }) => {
@@ -71,7 +71,7 @@ export default function SidebarNav({
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold text-white/45 hover:bg-white/5 hover:text-white/80"
+          className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-white/60 hover:bg-white/5 hover:text-white/80"
         >
           <ChevronLeftIcon className={`h-3.5 w-3.5 transition ${collapsed ? "rotate-180" : ""}`} />
           {!collapsed ? "Collapse" : null}

@@ -88,7 +88,7 @@ export default async function AdminBespokeDetailPage({
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm text-admin-faint">Submitted {formatDateTime(request.createdAt)}</p>
-              <h1 className="mt-1 text-3xl font-semibold text-admin-ink">{request.requestNumber}</h1>
+              <h1 className="mt-1 ui-page-title font-semibold text-admin-ink">{request.requestNumber}</h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-admin-muted">
                 No payment was taken. Review the design, contact the customer, and record a tailored
                 quote — saving a quote also unlocks the pay-later checkout on the customer&apos;s build.

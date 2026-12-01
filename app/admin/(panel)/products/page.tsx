@@ -93,7 +93,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <input name="name" defaultValue={productCopy[product.key].name} required minLength={2} maxLength={60} aria-label={`${product.key} name`} className={fieldClass} />
                 <input name="tagline" defaultValue={productCopy[product.key].tagline} required minLength={2} maxLength={30} aria-label={`${product.key} tagline`} className={fieldClass} />
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-[10px] text-admin-faint">{product.key}</p>
+                  <p className="font-mono text-2xs text-admin-faint">{product.key}</p>
                   <button className={buttonClass({ variant: "outline", size: "sm" })}>Save</button>
                 </div>
               </form>
@@ -101,7 +101,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             <div className="rounded-xl border border-dashed border-admin-border-strong p-4">
               <p className="font-semibold text-admin-ink">Bespoke</p>
               <p className="mt-1 text-xs text-admin-faint">Custom garment, routed to a tailored quote instead of the pricing table.</p>
-              <p className="mt-2 font-mono text-[10px] text-admin-faint">CUSTOM</p>
+              <p className="mt-2 font-mono text-2xs text-admin-faint">CUSTOM</p>
             </div>
           </div>
         </Card>
@@ -118,7 +118,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     </p>
                     <p className="mt-1 text-xs font-medium text-admin-muted">{fabric.gsm}</p>
                     <p className="mt-1 text-xs text-admin-faint">{fabric.desc}</p>
-                    <p className="mt-1 font-mono text-[10px] text-admin-faint">{fabric.key}</p>
+                    <p className="mt-1 font-mono text-2xs text-admin-faint">{fabric.key}</p>
                   </div>
                   {fabric.id ? (
                     <div className="flex shrink-0 flex-wrap items-start gap-2">
@@ -182,7 +182,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           className="mt-6"
           padded={false}
           title="Placements"
-          actions={<Link href="/admin/pricing" className="text-xs font-semibold text-admin-faint hover:text-admin-ink">Edit placement prices →</Link>}
+          actions={<Link href="/admin/pricing" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">Edit placement prices →</Link>}
         >
           <TableCardSwitch
             minWidth={520}

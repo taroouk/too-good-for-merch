@@ -28,7 +28,7 @@ function FlashInner() {
   return (
     <div role="alert" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-xl items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 shadow-xl">
       <p className="min-w-0 flex-1 font-medium">{message}</p>
-      <button type="button" onClick={() => setMessage(null)} className="shrink-0 text-xs font-semibold underline" aria-label="Dismiss error">
+      <button type="button" onClick={() => setMessage(null)} className="shrink-0 text-sm font-semibold underline" aria-label="Dismiss error">
         Dismiss
       </button>
     </div>

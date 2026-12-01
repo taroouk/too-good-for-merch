@@ -13,11 +13,11 @@ const TONE_CLASSES: Record<StatTone, string> = {
 
 const HINT_OPACITY: Record<StatTone, string> = {
   default: "text-admin-faint",
-  dark: "text-white/45",
-  success: "text-emerald-900/50",
-  warning: "text-amber-900/50",
-  danger: "text-red-900/50",
-  info: "text-blue-900/50",
+  dark: "text-white/60",
+  success: "text-emerald-900/70",
+  warning: "text-amber-900/70",
+  danger: "text-red-900/70",
+  info: "text-blue-900/70",
 };
 
 export default function StatCard({

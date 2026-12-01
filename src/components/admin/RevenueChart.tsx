@@ -19,7 +19,7 @@ export default function RevenueChart({ data, currency }: { data: Array<{ label: 
           {points.map((point) => <circle key={`${point.label}-${point.x}`} cx={point.x} cy={point.y} r="4" fill="white" stroke="#111827" strokeWidth="3"><title>{`${point.label}: ${currency} ${(point.value / 100).toFixed(2)}`}</title></circle>)}
         </svg>
       </div>
-      <div className="mt-1 flex justify-between text-[10px] font-medium text-black/35">{points.filter((_, index) => index % Math.ceil(points.length / 6) === 0 || index === points.length - 1).map((point) => <span key={point.label}>{point.label}</span>)}</div>
+      <div className="mt-1 flex justify-between text-2xs font-medium text-black/60">{points.filter((_, index) => index % Math.ceil(points.length / 6) === 0 || index === points.length - 1).map((point) => <span key={point.label}>{point.label}</span>)}</div>
     </div>
   );
 }

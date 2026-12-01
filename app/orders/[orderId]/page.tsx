@@ -34,7 +34,7 @@ const dateOnly = (date: Date) => date.toLocaleDateString("en-GB", { day: "2-digi
 function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`rounded-3xl bg-white p-6 shadow-sm sm:p-7 print:shadow-none print:ring-1 print:ring-black/10 ${className}`}>
-      <h2 className="text-xs font-semibold uppercase tracking-[.18em] text-black/40">{title}</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-[.18em] text-black/60">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -77,16 +77,16 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
       <div className="mx-auto max-w-5xl">
         <div className="-mt-2 mb-2 print:hidden"><AccountNav /></div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <Link href="/orders" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-black/55 hover:text-black">← My Orders</Link>
+          <Link href="/orders" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-black/60 hover:text-black">← My Orders</Link>
           <PrintButton />
         </div>
 
         <header className="mt-5 rounded-3xl bg-white p-6 shadow-sm sm:p-8 print:shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[.18em] text-black/40">Order</p>
-              <h1 className="mt-1 text-3xl font-semibold">{order.orderNumber}</h1>
-              <p className="mt-2 text-sm text-black/55">
+              <p className="text-xs font-semibold uppercase tracking-[.18em] text-black/60">Order</p>
+              <h1 className="mt-1 ui-page-title font-semibold">{order.orderNumber}</h1>
+              <p className="mt-2 text-base text-black/60">
                 Placed {dateTime(order.createdAt)} · {itemCount} item{itemCount === 1 ? "" : "s"}
               </p>
             </div>
@@ -101,14 +101,14 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                   <span
                     aria-hidden="true"
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      step.state === "done" ? "bg-black text-white" : step.state === "current" ? "border-2 border-black bg-white text-black" : "border border-black/15 bg-white text-black/25"
+                      step.state === "done" ? "bg-black text-white" : step.state === "current" ? "border-2 border-black bg-white text-black" : "border border-black/15 bg-white text-black/60"
                     }`}
                   >
                     {step.state === "done" ? "✓" : ""}
                   </span>
                   <div className="sm:mt-2">
-                    <p className={`text-sm font-semibold ${step.state === "upcoming" ? "text-black/35" : "text-black"}`}>{step.label}</p>
-                    <p className="text-xs text-black/45">{step.at ? dateOnly(step.at) : step.state === "current" ? "In progress" : ""}</p>
+                    <p className={`text-sm font-semibold ${step.state === "upcoming" ? "text-black/60" : "text-black"}`}>{step.label}</p>
+                    <p className="text-xs text-black/60">{step.at ? dateOnly(step.at) : step.state === "current" ? "In progress" : ""}</p>
                   </div>
                 </li>
               ))}
@@ -118,7 +118,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
 
         {needsPayment ? (
           <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8 print:hidden">
-            <h2 className="text-xs font-semibold uppercase tracking-[.18em] text-black/40">Payment</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-[.18em] text-black/60">Payment</h2>
             <PaymentStatusClient
               orderId={order.id}
               initialStatus={order.paymentStatus}
@@ -131,7 +131,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
 
         {order.shippedAt && order.carrier ? (
           <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8 print:shadow-none print:ring-1 print:ring-black/10">
-            <h2 className="text-xs font-semibold uppercase tracking-[.18em] text-black/40">
+            <h2 className="text-sm font-semibold uppercase tracking-[.18em] text-black/60">
               {order.status === "COMPLETED" ? "Delivered" : "Shipped"} · {dateOnly(order.shippedAt)}
             </h2>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -140,7 +140,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                 {order.trackingNumber ? <span className="ml-2 font-mono text-black/70">{order.trackingNumber}</span> : null}
               </p>
               {order.trackingUrl ? (
-                <a href={order.trackingUrl} target="_blank" rel="noreferrer noopener" className="rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-white print:hidden">
+                <a href={order.trackingUrl} target="_blank" rel="noreferrer noopener" className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white print:hidden">
                   Track your parcel
                 </a>
               ) : null}
@@ -178,7 +178,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                           <figure key={view.src} className="text-center">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={view.src} alt={`Your design: ${view.label.toLowerCase()}`} className="h-28 w-28 rounded-2xl bg-[#efece6] object-contain" />
-                            <figcaption className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-black/45">{view.label}</figcaption>
+                            <figcaption className="mt-1 text-2xs font-semibold uppercase tracking-[0.18em] text-black/60">{view.label}</figcaption>
                           </figure>
                         ))
                       ) : (
@@ -188,17 +188,17 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                     <div className="min-w-0 flex-1 text-sm">
                       <p className="text-base font-semibold">{titleCase(item.product)} T-shirt</p>
                       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-black/65">
-                        <dt className="text-black/40">Fabric</dt><dd>{titleCase(item.fabric)}</dd>
-                        <dt className="text-black/40">Colour</dt><dd>{titleCase(item.color)}</dd>
-                        {extras.size ? (<><dt className="text-black/40">Size</dt><dd>{extras.size}</dd></>) : null}
-                        <dt className="text-black/40">Quantity</dt><dd>{item.quantity}</dd>
-                        {positions.length ? (<><dt className="text-black/40">Print</dt><dd>{positions.join(", ")}</dd></>) : null}
-                        {extras.notes ? (<><dt className="text-black/40">Your notes</dt><dd className="whitespace-pre-line">{extras.notes}</dd></>) : null}
+                        <dt className="text-black/60">Fabric</dt><dd>{titleCase(item.fabric)}</dd>
+                        <dt className="text-black/60">Colour</dt><dd>{titleCase(item.color)}</dd>
+                        {extras.size ? (<><dt className="text-black/60">Size</dt><dd>{extras.size}</dd></>) : null}
+                        <dt className="text-black/60">Quantity</dt><dd>{item.quantity}</dd>
+                        {positions.length ? (<><dt className="text-black/60">Print</dt><dd>{positions.join(", ")}</dd></>) : null}
+                        {extras.notes ? (<><dt className="text-black/60">Your notes</dt><dd className="whitespace-pre-line">{extras.notes}</dd></>) : null}
                       </dl>
                     </div>
                     <div className="shrink-0 text-sm sm:text-right">
                       <p className="font-semibold">{formatMinorPrice(money.totalCents, itemCurrency)}</p>
-                      {item.quantity > 1 ? <p className="text-xs text-black/45">{formatMinorPrice(money.unitCents, itemCurrency)} each</p> : null}
+                      {item.quantity > 1 ? <p className="text-xs text-black/60">{formatMinorPrice(money.unitCents, itemCurrency)} each</p> : null}
                     </div>
                   </article>
                 );
@@ -209,9 +209,9 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
           <div className="space-y-6">
             <Card title="Order summary">
               <dl className="space-y-2 text-sm">
-                <div className="flex justify-between"><dt className="text-black/55">Items subtotal</dt><dd>{formatMinorPrice(breakdown.subtotalCents, order.currency)}</dd></div>
+                <div className="flex justify-between"><dt className="text-black/60">Items subtotal</dt><dd>{formatMinorPrice(breakdown.subtotalCents, order.currency)}</dd></div>
                 {breakdown.surchargeCents !== 0 ? (
-                  <div className="flex justify-between"><dt className="text-black/55">Shipping &amp; tax</dt><dd>{formatMinorPrice(breakdown.surchargeCents, order.currency)}</dd></div>
+                  <div className="flex justify-between"><dt className="text-black/60">Shipping &amp; tax</dt><dd>{formatMinorPrice(breakdown.surchargeCents, order.currency)}</dd></div>
                 ) : null}
                 <div className="flex justify-between border-t border-black/10 pt-3 text-base"><dt className="font-semibold">Total {order.paymentStatus === "PAID" ? "paid" : "charged"}</dt><dd className="font-semibold">{formatMinorPrice(order.totalCents, order.currency)}</dd></div>
               </dl>
@@ -219,14 +219,14 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
 
             <Card title="Payment">
               <dl className="space-y-2 text-sm">
-                <div className="flex justify-between gap-4"><dt className="text-black/55">Status</dt><dd className="font-medium">{order.paymentStatus === "PAID" ? "Paid" : order.paymentStatus === "REFUNDED" ? "Refunded" : order.paymentStatus === "FAILED" ? "Failed" : "Payment pending"}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-black/60">Status</dt><dd className="font-medium">{order.paymentStatus === "PAID" ? "Paid" : order.paymentStatus === "REFUNDED" ? "Refunded" : order.paymentStatus === "FAILED" ? "Failed" : "Payment pending"}</dd></div>
                 {order.paymentStatus === "PAID" || order.paymentStatus === "REFUNDED" ? (
                   <>
-                    <div className="flex justify-between gap-4"><dt className="text-black/55">Method</dt><dd>{paymentMethodLabel(order.paymentMethod)}</dd></div>
-                    {order.paidAt ? <div className="flex justify-between gap-4"><dt className="text-black/55">Paid on</dt><dd>{dateTime(order.paidAt)}</dd></div> : null}
+                    <div className="flex justify-between gap-4"><dt className="text-black/60">Method</dt><dd>{paymentMethodLabel(order.paymentMethod)}</dd></div>
+                    {order.paidAt ? <div className="flex justify-between gap-4"><dt className="text-black/60">Paid on</dt><dd>{dateTime(order.paidAt)}</dd></div> : null}
                   </>
                 ) : null}
-                {order.refundedAt ? <div className="flex justify-between gap-4"><dt className="text-black/55">Refunded on</dt><dd>{dateTime(order.refundedAt)}</dd></div> : null}
+                {order.refundedAt ? <div className="flex justify-between gap-4"><dt className="text-black/60">Refunded on</dt><dd>{dateTime(order.refundedAt)}</dd></div> : null}
               </dl>
             </Card>
 
@@ -239,7 +239,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                   {order.customerEmail ? <p>{order.customerEmail}</p> : null}
                 </div>
               ) : (
-                <p className="text-sm text-black/50">No delivery address was recorded for this order.</p>
+                <p className="text-sm text-black/60">No delivery address was recorded for this order.</p>
               )}
             </Card>
 

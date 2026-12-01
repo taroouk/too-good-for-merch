@@ -187,13 +187,13 @@ export default async function AdminArtworksPage({
                       <a href={`/api/artworks/${artwork.id}/file`} target="_blank" rel="noreferrer" className="relative block aspect-square min-w-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={`/api/artworks/${artwork.id}/file`} alt="Customer artwork" loading="lazy" className="h-full w-full object-contain" />
-                        {backById.has(artwork.id) ? <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 text-[10px] font-semibold uppercase text-admin-ink">Front</span> : null}
+                        {backById.has(artwork.id) ? <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 text-2xs font-semibold uppercase text-admin-ink">Front</span> : null}
                       </a>
                       {backById.has(artwork.id) ? (
                         <a href={`/api/mockups/${backById.get(artwork.id)}/file`} target="_blank" rel="noreferrer" className="relative block aspect-square min-w-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={`/api/mockups/${backById.get(artwork.id)}/file`} alt="Customer artwork, back" loading="lazy" className="h-full w-full object-contain" />
-                          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 text-[10px] font-semibold uppercase text-admin-ink">Back</span>
+                          <span className="absolute bottom-1 left-1 rounded bg-white/90 px-1.5 text-2xs font-semibold uppercase text-admin-ink">Back</span>
                         </a>
                       ) : null}
                     </div>

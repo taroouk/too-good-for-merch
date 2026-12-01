@@ -7,8 +7,13 @@ import { buildIdFromUrl, buildInfo, createUserAndLogin, gotoStudioPage, openDesi
 test.describe("Gemini mockup generation (local stub)", () => {
   test.beforeEach(async () => { await stub.reset(); });
 
+  // The default preview is printed on the model photo and never calls Gemini. The tests marked with this need the server started with
+  // NEXT_PUBLIC_MOCKUP_BASE=gemini AND this run with E2E_MOCKUP_BASE=gemini (see e2e/README.md).
+  const needsGeminiBase = () => test.skip(process.env.E2E_MOCKUP_BASE !== "gemini", "Gemini preview base is off (the default)");
+
   for (const [mode, label] of [["http500", "Gemini answers 500"], ["noimage", "Gemini answers without an image"], ["badimage", "Gemini returns bytes that are not an image"], ["http429", "Gemini answers 429 (quota)"]] as const) {
     test(`${label}: a friendly error, no mockup is stored, nothing stands in for it, and a retry succeeds`, async ({ page }) => {
+      needsGeminiBase();
       await createUserAndLogin(page, uniqueEmail("gf"));
       await openDesigner(page);
       await uploadAndPlace(page);
@@ -33,6 +38,7 @@ test.describe("Gemini mockup generation (local stub)", () => {
   }
 
   test("a slow Gemini response shows progress and still succeeds", async ({ page }) => {
+    needsGeminiBase();
     await createUserAndLogin(page, uniqueEmail("gs"));
     await openDesigner(page);
     await uploadAndPlace(page);
@@ -92,6 +98,7 @@ test.describe("Gemini mockup generation (local stub)", () => {
   });
 
   test("concurrent generation requests: all are admitted or limited cleanly, each admitted one calls Gemini exactly once, nothing 500s", async ({ page }) => {
+    needsGeminiBase();
     await createUserAndLogin(page, uniqueEmail("gc"));
     await openDesigner(page);
     await uploadAndPlace(page);

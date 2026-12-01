@@ -197,7 +197,7 @@ export default async function AdminOrderDetailsPage({
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm text-admin-faint">Created {formatDateTime(order.createdAt)}</p>
-              <h1 className="mt-1 text-3xl font-semibold text-admin-ink">{order.orderNumber}</h1>
+              <h1 className="mt-1 ui-page-title font-semibold text-admin-ink">{order.orderNumber}</h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-admin-muted">
                 Manage this order&apos;s production workflow, payment state, customer details, artwork, items, and internal notes.
               </p>
@@ -336,7 +336,7 @@ export default async function AdminOrderDetailsPage({
                             Offset x {layer.x.toFixed(3)}, y {layer.y.toFixed(3)} · scale {layer.scale.toFixed(2)} · rotation {layer.rotation.toFixed(1)}°
                           </p>
                           {asset?.url ? (
-                            <a href={asset.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-semibold text-admin-ink underline">
+                            <a href={asset.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-admin-ink underline">
                               Open file
                             </a>
                           ) : null}
@@ -605,7 +605,7 @@ export default async function AdminOrderDetailsPage({
                       <p className="mt-1 break-all font-semibold text-admin-ink">{order.trackingNumber ?? "—"}</p>
                     </div>
                     {order.trackingUrl ? (
-                      <a href={order.trackingUrl} target="_blank" rel="noreferrer" className="block break-all text-xs font-semibold underline">{order.trackingUrl}</a>
+                      <a href={order.trackingUrl} target="_blank" rel="noreferrer" className="block break-all text-sm font-semibold underline">{order.trackingUrl}</a>
                     ) : null}
                     {order.status === OrderStatus.SHIPPED ? (
                       <DetailsPopover className="rounded-xl border border-admin-border p-3">

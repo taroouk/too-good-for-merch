@@ -20,7 +20,7 @@ export default function OrderSides({ items }: { items: Array<{ id: string; previ
     <span className="mt-2 flex flex-wrap items-end gap-2">
       {shown.map((view) => (
         <span key={view.key} className="block text-center">
-          <span className="flex h-14 w-11 items-center justify-center overflow-hidden rounded-md bg-admin-canvas text-[10px] text-admin-faint">
+          <span className="flex h-14 w-11 items-center justify-center overflow-hidden rounded-md bg-admin-canvas text-2xs text-admin-faint">
             {view.id ? (
               // eslint-disable-next-line @next/next/no-img-element -- auth-gated API image
               <img src={`/api/mockups/${view.id}/file`} alt={`${view.label} preview`} loading="lazy" className="h-full w-full object-contain" />
@@ -28,7 +28,7 @@ export default function OrderSides({ items }: { items: Array<{ id: string; previ
               "—"
             )}
           </span>
-          <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-admin-faint">{view.label}</span>
+          <span className="mt-0.5 block text-2xs font-semibold uppercase tracking-wide text-admin-faint">{view.label}</span>
         </span>
       ))}
       {views.length > shown.length ? <span className="pb-4 text-xs text-admin-faint">+{views.length - shown.length}</span> : null}

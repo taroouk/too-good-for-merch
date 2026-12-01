@@ -20,7 +20,7 @@ const b64 = png.toString("base64");
 const readBody = (req) => new Promise((res) => { const c = []; req.on("data", (d) => c.push(d)); req.on("end", () => res(Buffer.concat(c))); });
 const json = (res, status, obj) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); };
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (req.method === "POST" && url.pathname === "/__mode") { mode = JSON.parse((await readBody(req)).toString()).mode; return json(res, 200, { mode }); }
   if (req.method === "POST" && url.pathname === "/__reset") { mode = "ok"; stats.calls = 0; stats.rejectedNoKey = 0; stats.modes = []; return json(res, 200, { ok: true }); }
@@ -37,4 +37,9 @@ http.createServer(async (req, res) => {
     return json(res, 200, { output_image: { data: b64, mime_type: "image/png" } });
   }
   json(res, 404, { error: "stub: no such route" });
-}).listen(port, "127.0.0.1", () => console.log(`gemini-stub listening on 127.0.0.1:${port}`));
+});
+// Node closes an idle keep-alive connection after 5 s. Under load the app can reuse one just as it is closed (write ECONNRESET), which
+// is a fault of this stand-in, so idle connections are kept well past the length of a test.
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 125_000;
+server.listen(port, "127.0.0.1", () => console.log(`gemini-stub listening on 127.0.0.1:${port}`));

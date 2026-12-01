@@ -48,9 +48,9 @@ export default async function CustomerDetails({
 
         <div className="flex flex-col justify-between gap-4 rounded-2xl bg-admin-ink p-6 text-white sm:flex-row sm:items-start">
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-[.18em] text-white/40">Customer</p>
-            <h1 className="mt-2 break-all text-2xl font-semibold">{user.email ?? "No email"}</h1>
-            <p className="mt-2 text-sm text-white/50">{user.phone ?? "No phone"} · joined {user.createdAt.toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
+            <p className="text-xs uppercase tracking-[.18em] text-white/60">Customer</p>
+            <h1 className="mt-2 break-all ui-page-title font-semibold">{user.email ?? "No email"}</h1>
+            <p className="mt-2 text-sm text-white/60">{user.phone ?? "No phone"} · joined {user.createdAt.toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge tone={user.blockedAt ? "danger" : "success"}>{user.blockedAt ? "Blocked" : "Active"}</Badge>
               {user.role === "ADMIN" ? <Badge tone="info">Admin</Badge> : null}

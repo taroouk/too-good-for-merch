@@ -52,9 +52,9 @@ export default async function BespokeSubmittedPage({
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-700">
           ✓
         </div>
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[.18em] text-black/40">Request received</p>
-        <h1 className="mt-2 text-3xl font-semibold">We&apos;ll be in touch</h1>
-        <p className="mt-3 text-sm leading-6 text-black/55">
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[.18em] text-black/60">Request received</p>
+        <h1 className="mt-2 ui-page-title font-semibold">We&apos;ll be in touch</h1>
+        <p className="mt-3 text-base leading-6 text-black/60">
           Thanks — your bespoke request <strong>{request.requestNumber}</strong> has been received.
           Our team will review the design and contact you at{" "}
           <strong>{request.customerEmail}</strong> or <strong>{request.customerPhone}</strong> with a
@@ -96,7 +96,7 @@ export default async function BespokeSubmittedPage({
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-black/40">{k}</dt>
+      <dt className="text-black/60">{k}</dt>
       <dd className="font-medium text-black">{v}</dd>
     </div>
   );

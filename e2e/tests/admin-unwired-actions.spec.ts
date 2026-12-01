@@ -52,7 +52,14 @@ test.describe("admin actions that no page calls yet", () => {
   };
   const store = async (req: APIRequestContext, body: object = {}) => (await (await req.post("/api/qa-sim/store-state", { data: body })).json()) as { setting: { displayCurrency: string; usdToEgpRate: number | null } | null; audits: number };
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, browser }) => {
+    // `next dev` lists a Server Action in the manifest only once a page that imports its file has been compiled, so open those pages first
+    // (as the admin, in a separate context: `page` below stays an ordinary customer).
+    const warm = await browser.newContext({ baseURL: process.env.E2E_BASE_URL });
+    const adminPage = await warm.newPage();
+    await adminLoginApi(adminPage);
+    for (const path of ["/admin/payments", "/admin/bespoke/warm-up"]) await adminPage.goto(path);
+    await warm.close();
     ids = (await (await page.request.get("/api/qa-sim/action-ids")).json()).ids;
     // a customer with two projects: one Bespoke (CUSTOM) and one ordinary
     await createUserAndLogin(page, uniqueEmail("quote"));

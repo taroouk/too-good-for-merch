@@ -61,8 +61,8 @@
   }
   
   .h1 {
-    font-size: clamp(42px, 5vw, 64px);
-    line-height: .92;
+    font-size: var(--fs-page-title);
+    line-height: 1.15;
     letter-spacing: -0.04em;
     margin: 0 0 18px 0;
     font-weight: 800;
@@ -176,7 +176,7 @@
   
   .studioTitle {
     margin: 0;
-    font-size: clamp(40px, 4.6vw, 64px);
+    font-size: var(--fs-page-title);
     letter-spacing: -0.05em;
     line-height: .95;
     font-weight: 800;

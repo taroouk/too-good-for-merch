@@ -96,7 +96,7 @@ export default async function AdminProjectsPage({
             </div>
             <div className="flex gap-2">
               {FILTERS.map((item) => (
-                <Link key={item} href={pageHref("/admin/projects", { q, status: item === "all" ? undefined : item }, 1)} className={`rounded-lg px-3 py-2 text-xs font-semibold capitalize ${filter === item ? "bg-admin-ink text-white" : "bg-black/5 text-admin-muted"}`}>
+                <Link key={item} href={pageHref("/admin/projects", { q, status: item === "all" ? undefined : item }, 1)} className={`rounded-lg px-3 py-2 text-sm font-semibold capitalize ${filter === item ? "bg-admin-ink text-white" : "bg-black/5 text-admin-muted"}`}>
                   {item}
                 </Link>
               ))}
@@ -123,7 +123,7 @@ export default async function AdminProjectsPage({
                     <tr key={build.id}>
                       <Td>
                         <p className="font-semibold text-admin-ink">{build.name ?? "Untitled project"}</p>
-                        <p className="mt-1 font-mono text-[10px] text-admin-faint">{build.id}</p>
+                        <p className="mt-1 font-mono text-2xs text-admin-faint">{build.id}</p>
                       </Td>
                       <Td>{owner(build)}</Td>
                       <Td className="text-xs text-admin-muted">{spec(build)}{build.draft ? ` · ×${build.draft.quantity}` : ""}</Td>

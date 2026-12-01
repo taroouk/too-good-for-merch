@@ -8,6 +8,17 @@ const shot = async (page: Page, name: string) => {
   if (dir) await page.screenshot({ path: `${dir}/${name}-${test.info().project.name}.png` });
 };
 
+// This test changes prices and the exchange rate that every later spec relies on, so whatever it found is put back (pass or fail).
+let pricingBefore: unknown;
+test.beforeEach(async ({ request }) => {
+  const res = await request.post("/api/qa-sim/pricing-snapshot", { data: {} });
+  expect(res.ok()).toBeTruthy();
+  pricingBefore = await res.json();
+});
+test.afterEach(async ({ request }) => {
+  expect((await request.post("/api/qa-sim/pricing-snapshot", { data: { restore: pricingBefore } })).ok()).toBeTruthy();
+});
+
 test("pricing in EGP and USD: what is typed is what the customer pays", async ({ page }) => {
   test.setTimeout(180_000);
   await adminLoginApi(page);

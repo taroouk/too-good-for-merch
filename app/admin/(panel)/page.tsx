@@ -162,11 +162,11 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               {alerts.slice(0, 4).map((alert) => (
                 <li key={alert.message} className="flex items-center justify-between gap-4 rounded-xl bg-white/70 px-4 py-2.5">
                   <p className="min-w-0 text-sm text-amber-950">{alert.message}</p>
-                  <Link href={alert.href} className="shrink-0 text-xs font-semibold text-amber-900 underline">{alert.cta}</Link>
+                  <Link href={alert.href} className="shrink-0 text-sm font-semibold text-amber-900 underline">{alert.cta}</Link>
                 </li>
               ))}
             </ul>
-            {alerts.length > 4 ? <Link href="/admin/system" className="mt-3 inline-block text-xs font-semibold text-amber-900 underline">+{alerts.length - 4} more in System health</Link> : null}
+            {alerts.length > 4 ? <Link href="/admin/system" className="mt-3 inline-block text-sm font-semibold text-amber-900 underline">+{alerts.length - 4} more in System health</Link> : null}
           </section>
         ) : null}
 
@@ -189,7 +189,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 key={p.key}
                 href={`/admin?period=${p.key}`}
                 aria-current={period === p.key ? "page" : undefined}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${period === p.key ? "bg-white text-admin-ink shadow-sm" : "text-admin-faint hover:text-admin-ink"}`}
+                className={`rounded-lg px-3.5 py-2 text-sm font-semibold ${period === p.key ? "bg-white text-admin-ink shadow-sm" : "text-admin-faint hover:text-admin-ink"}`}
               >
                 {p.label}
               </Link>
@@ -239,7 +239,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
         {/* 3. Activity */}
         <section className="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-          <Card title="Recent orders" actions={<Link href="/admin/orders" className="text-xs font-semibold text-admin-faint hover:text-admin-ink">View all →</Link>}>
+          <Card title="Recent orders" actions={<Link href="/admin/orders" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">View all →</Link>}>
             {recentOrders.length > 0 ? (
               <div className="divide-y divide-admin-border">
                 {recentOrders.map((order) => (
@@ -260,7 +260,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             )}
           </Card>
 
-          <Card title="Top sellers" subtitle={`Units sold, last ${periodLabel}`} actions={<Link href="/admin/products" className="text-xs font-semibold text-admin-faint hover:text-admin-ink">Products →</Link>}>
+          <Card title="Top sellers" subtitle={`Units sold, last ${periodLabel}`} actions={<Link href="/admin/products" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">Products →</Link>}>
             {topProducts.length > 0 ? (
               <ol className="space-y-4">
                 {topProducts.map((row, index) => {
@@ -281,7 +281,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             )}
           </Card>
 
-          <Card title="Recent payments" className="lg:col-span-2 xl:col-span-1" actions={<Link href="/admin/payments" className="text-xs font-semibold text-admin-faint hover:text-admin-ink">View all →</Link>}>
+          <Card title="Recent payments" className="lg:col-span-2 xl:col-span-1" actions={<Link href="/admin/payments" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">View all →</Link>}>
             {recentPayments.length > 0 ? (
               <div className="divide-y divide-admin-border">
                 {recentPayments.map((attempt) => (
@@ -292,7 +292,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold tabular-nums text-admin-ink">{money(attempt.amountCents, attempt.currency)}</p>
-                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-admin-faint">{attempt.status}</p>
+                      <p className="mt-0.5 text-2xs font-bold uppercase tracking-wide text-admin-faint">{attempt.status}</p>
                     </div>
                   </Link>
                 ))}
@@ -308,7 +308,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <Card
             title="Store health"
             subtitle={healthy ? "Everything is running normally." : "Some checks need a look."}
-            actions={<Link href="/admin/system" className="text-xs font-semibold text-admin-faint hover:text-admin-ink">System health →</Link>}
+            actions={<Link href="/admin/system" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">System health →</Link>}
           >
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {keyChecks.map((check) => (

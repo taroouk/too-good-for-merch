@@ -406,6 +406,8 @@ export default function BuilderClient({
   const mockupRequestIdRef = useRef<{ front: number; back: number }>({ front: 0, back: 0 });
   const [mockupError, setMockupError] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  // True while the sign-in dialog is open because the server refused a session the browser still holds.
+  const refusedSessionRef = useRef(false);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -809,7 +811,10 @@ export default function BuilderClient({
   }, [buildId, editingBagItem, router, selectedSize]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !showAuthModal) return;
+    // "Signed in" closes the dialog -- but not while it is the refused session that makes the browser look signed in. Then only a new
+    // sign-in from the dialog (handleAuthSubmit) or the customer closing it does. The old session is deliberately NOT signed out here:
+    // requests still in flight would run as a guest and move the customer to a new, empty project.
+    if (status !== "authenticated" || !showAuthModal || refusedSessionRef.current) return;
 
     setShowAuthModal(false);
     setAuthPassword("");
@@ -1551,6 +1556,7 @@ export default function BuilderClient({
       if (!result) throw new Error("Unknown error.");
       if (result.error) throw new Error(authMode === "signup" ? SIGNUP_SIGNIN_FAILED_MESSAGE : "Invalid email or password.");
 
+      refusedSessionRef.current = false;
       setShowAuthModal(false);
       setAuthPassword("");
       if (checkoutAfterAuth) {
@@ -1839,6 +1845,7 @@ export default function BuilderClient({
   }
 
   function closeAuthModal() {
+    refusedSessionRef.current = false;
     setShowAuthModal(false);
     setCheckoutAfterAuth(false);
     buyNowAfterAuthRef.current = false;
@@ -2226,6 +2233,9 @@ export default function BuilderClient({
       });
       const ai = await aiRes.json().catch(() => null);
       if (aiRes.status === 401) {
+        // The browser can still hold a session the server no longer accepts (account removed or blocked, another database). Without this
+        // the sign-in dialog closes itself at once and Save leads nowhere, for ever.
+        refusedSessionRef.current = status === "authenticated";
         requestAuth("login");
         setMockupError(typeof ai?.error === "string" ? ai.error : SIGN_IN_FOR_PREVIEW_MESSAGE);
         return false;

@@ -338,8 +338,8 @@ function CheckoutContent() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f5f4f0] px-4">
         <section className="w-full max-w-md rounded-2xl bg-white p-7 text-center shadow-sm">
-          <h1 className="text-2xl font-semibold">Checkout unavailable</h1>
-          <p className="mt-2 text-sm text-black/55">{error ?? "No build was selected."}</p>
+          <h1 className="ui-page-title font-semibold">Checkout unavailable</h1>
+          <p className="mt-2 text-sm text-black/60">{error ?? "No build was selected."}</p>
           <a href="/studio" className="mt-6 inline-flex rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white">
             Back to Studio
           </a>
@@ -380,8 +380,8 @@ function CheckoutContent() {
     <main className="min-h-screen bg-[#f5f4f0] px-3 pb-10 pt-16 text-black sm:px-4 sm:py-10">
       <div className="mx-auto grid max-w-6xl gap-5 sm:gap-7 lg:grid-cols-[1fr_380px]">
         <section className="min-w-0 rounded-2xl bg-white p-5 shadow-sm sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/35">Secure checkout</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Complete your order</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/60">Secure checkout</p>
+          <h1 className="mt-2 ui-page-title font-semibold">Complete your order</h1>
 
           {/* Phones and tablets: the full summary sits below the form, so
               show what's being bought and the total up front. */}
@@ -394,7 +394,7 @@ function CheckoutContent() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-tight">{item.displayName}</p>
-                    <p className="truncate text-xs text-black/50">{titleCase(item.color)} · Size {item.size} · Qty {item.quantity}</p>
+                    <p className="truncate text-xs text-black/60">{titleCase(item.color)} · Size {item.size} · Qty {item.quantity}</p>
                   </div>
                   <p className="shrink-0 text-sm font-semibold">{money(item.linePaymentCents, totals?.paymentCurrency ?? "EGP")}</p>
                 </li>
@@ -407,7 +407,7 @@ function CheckoutContent() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold leading-tight">{productName}</p>
-              <p className="truncate text-xs text-black/50">
+              <p className="truncate text-xs text-black/60">
                 {titleCase(draft.color)} · Size {size} · Qty {draft.quantity}
               </p>
             </div>
@@ -426,9 +426,9 @@ function CheckoutContent() {
           ) : null}
 
           <form onSubmit={submit} className="mt-7">
-            <fieldset disabled={detailsLocked} className="space-y-8">
+            <fieldset disabled={detailsLocked} className="min-w-0 space-y-8">
               <div className="space-y-4">
-                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/45">Contact</h2>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/60">Contact</h2>
                 <label className="block text-sm font-medium">
                   Full name
                   <input
@@ -439,7 +439,7 @@ function CheckoutContent() {
                     className={inputClass}
                   />
                 </label>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
                   <label className="block text-sm font-medium">
                     Email
                     <input
@@ -457,7 +457,7 @@ function CheckoutContent() {
                       <div className="relative flex shrink-0 items-center gap-1.5 border-r border-black/10 bg-black/[0.02] pl-3 pr-2 font-normal">
                         <span aria-hidden>{countryFlag(phoneCountry)}</span>
                         <span aria-hidden>+{selectedPhoneCountry?.dial}</span>
-                        <svg aria-hidden viewBox="0 0 12 12" className="h-3 w-3 text-black/40">
+                        <svg aria-hidden viewBox="0 0 12 12" className="h-3 w-3 text-black/60">
                           <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
                         </svg>
                         <select
@@ -491,7 +491,7 @@ function CheckoutContent() {
               </div>
 
               <div className="space-y-4">
-                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/45">Delivery address</h2>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/60">Delivery address</h2>
                 <label className="block text-sm font-medium">
                   Country
                   <select
@@ -520,7 +520,7 @@ function CheckoutContent() {
                   />
                 </label>
                 <label className="block text-sm font-medium">
-                  Apartment, floor, etc. <span className="font-normal text-black/40">(optional)</span>
+                  Apartment, floor, etc. <span className="font-normal text-black/60">(optional)</span>
                   <input
                     value={addressLine2}
                     onChange={(event) => setAddressLine2(event.target.value)}
@@ -528,7 +528,7 @@ function CheckoutContent() {
                     className={inputClass}
                   />
                 </label>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
                   <label className="block text-sm font-medium">
                     City
                     <input
@@ -540,7 +540,7 @@ function CheckoutContent() {
                     />
                   </label>
                   <label className="block text-sm font-medium">
-                    State / region <span className="font-normal text-black/40">(optional)</span>
+                    State / region <span className="font-normal text-black/60">(optional)</span>
                     <input
                       value={addressRegion}
                       onChange={(event) => setAddressRegion(event.target.value)}
@@ -549,7 +549,7 @@ function CheckoutContent() {
                     />
                   </label>
                   <label className="block text-sm font-medium">
-                    Postal code <span className="font-normal text-black/40">(optional)</span>
+                    Postal code <span className="font-normal text-black/60">(optional)</span>
                     <input
                       value={addressPostalCode}
                       onChange={(event) => setAddressPostalCode(event.target.value)}
@@ -565,7 +565,7 @@ function CheckoutContent() {
                   enabled as a second option. */}
               {quote.walletEnabled ? (
                 <div className="space-y-3">
-                  <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/45">Pay with</h2>
+                  <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/60">Pay with</h2>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {(["CARD", "WALLET"] as const).map((item) => (
                       <label
@@ -642,7 +642,7 @@ function CheckoutContent() {
           {cardFrameUrl ? (
             <div className="mt-8 border-t border-black/10 pt-8">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/45">Card details</h2>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-black/60">Card details</h2>
                 <button
                   type="button"
                   onClick={() => setCardFrameUrl(null)}
@@ -666,7 +666,7 @@ function CheckoutContent() {
                   className="block h-[680px] w-full"
                 />
               </div>
-              <p className="mt-3 text-xs text-black/45">
+              <p className="mt-3 text-xs text-black/60">
                 Card details are entered on Paymob&apos;s secure form and never touch our servers.
               </p>
             </div>
@@ -674,7 +674,7 @@ function CheckoutContent() {
         </section>
 
         <aside className="h-fit rounded-2xl bg-white p-6 shadow-sm lg:sticky lg:top-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/35">Order summary</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black/60">Order summary</p>
           {cartItems ? (
             <ul className="mt-4 space-y-4" aria-label="Items in your order">
               {cartItems.map((item) => (
@@ -683,11 +683,11 @@ function CheckoutContent() {
                     <Thumbs views={item.previews} fallback={item.thumbnailUrl} alt={item.displayName} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-semibold leading-tight">{item.displayName}</h2>
-                    <p className="mt-1 text-sm text-black/45">
+                    <h2 className="text-lg font-semibold leading-tight">{item.displayName}</h2>
+                    <p className="mt-1 text-sm text-black/60">
                       {titleCase(item.product)} · {titleCase(item.color)} · Size {item.size}
                     </p>
-                    <p className="text-sm text-black/45">{titleCase(item.fabric)} · Qty {item.quantity}</p>
+                    <p className="text-sm text-black/60">{titleCase(item.fabric)} · Qty {item.quantity}</p>
                   </div>
                   <p className="shrink-0 text-sm font-semibold">{money(item.linePaymentCents, totals?.paymentCurrency ?? "EGP")}</p>
                 </li>
@@ -701,18 +701,18 @@ function CheckoutContent() {
             </div>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold leading-tight">{productName}</h2>
-              <p className="mt-1 text-sm text-black/45">
+              <p className="mt-1 text-sm text-black/60">
                 {titleCase(draft.product)} · {titleCase(draft.color)} · Size {size}
               </p>
             </div>
           </div>
           <div className="mt-5 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
-              <span className="text-black/45">Fabric</span>
+              <span className="text-black/60">Fabric</span>
               <strong>{titleCase(draft.fabric)}</strong>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-black/45">Quantity</span>
+              <span className="text-black/60">Quantity</span>
               <strong>{draft.quantity}</strong>
             </div>
           </div>
@@ -722,17 +722,17 @@ function CheckoutContent() {
             {breakdown && totals ? (
               <>
                 <div className="flex justify-between gap-4">
-                  <span className="text-black/45">Subtotal</span>
+                  <span className="text-black/60">Subtotal</span>
                   <span>{money(breakdown.subtotal, totals.paymentCurrency)}</span>
                 </div>
                 {breakdown.tax > 0 ? (
                   <div className="flex justify-between gap-4">
-                    <span className="text-black/45">Tax</span>
+                    <span className="text-black/60">Tax</span>
                     <span>{money(breakdown.tax, totals.paymentCurrency)}</span>
                   </div>
                 ) : null}
                 <div className="flex justify-between gap-4">
-                  <span className="text-black/45">Shipping</span>
+                  <span className="text-black/60">Shipping</span>
                   <span>{breakdown.shipping > 0 ? money(breakdown.shipping, totals.paymentCurrency) : "Free"}</span>
                 </div>
                 <div className="flex justify-between border-t border-black/10 pt-3 text-lg font-semibold">

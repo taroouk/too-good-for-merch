@@ -32,7 +32,7 @@ export default async function PricesCurrencyPanel() {
       className="mt-6"
       title="Prices & currency"
       subtitle="What customers pay right now. Change a price or the currency and it applies everywhere immediately — the builder, bag, checkout and quotes."
-      actions={<a href="/admin/pricing" className="text-xs font-semibold text-admin-faint hover:text-admin-ink">Full pricing tools →</a>}
+      actions={<a href="/admin/pricing" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">Full pricing tools →</a>}
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl bg-admin-canvas p-4">

@@ -123,7 +123,7 @@ export default async function AuditLogPage({
               <Input type="date" name="to" defaultValue={to} className="h-9 w-auto" />
             </div>
             <button className={buttonClass({ variant: "outline", size: "sm" })}>Filter</button>
-            {hasFilters ? <Link href="/admin/audit" className="flex h-9 items-center px-2 text-xs font-semibold text-admin-faint underline">Clear</Link> : null}
+            {hasFilters ? <Link href="/admin/audit" className="flex h-9 items-center px-2 text-sm font-semibold text-admin-faint underline">Clear</Link> : null}
           </form>
         </Card>
 

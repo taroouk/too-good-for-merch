@@ -34,7 +34,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
       back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
     },
     BLACK: {
-      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
+      front: { xPct: 0.22, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
       back: { xPct: 0.49, yPct: 0.363, widthPct: 0.34, heightPct: 0.235 },
     },
     CUSTOM: {
@@ -62,7 +62,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
       back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
     },
     BLACK: {
-      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
+      front: { xPct: 0.22, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
       back: { xPct: 0.49, yPct: 0.363, widthPct: 0.34, heightPct: 0.235 },
     },
     CUSTOM: {

@@ -38,7 +38,7 @@ export default async function SystemHealthPage() {
                   <p className="mt-1 text-sm text-admin-muted">{check.detail}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  {check.href && check.level !== "ok" ? <Link href={check.href} className="text-xs font-semibold text-admin-ink underline">Open</Link> : null}
+                  {check.href && check.level !== "ok" ? <Link href={check.href} className="text-sm font-semibold text-admin-ink underline">Open</Link> : null}
                   <Badge tone={LEVEL_TONE[check.level]}>{LEVEL_LABEL[check.level]}</Badge>
                 </div>
               </li>
