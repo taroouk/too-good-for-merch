@@ -105,9 +105,9 @@ export function getPlacementFrameAspect(placement: PlacementType, product?: Prod
   if (placement === "CENTER_FRONT") return 17 / 38;
   return 1;
 }
-// Owner-drawn print area for the Oversized White back (7 Dec 2026): a tall rectangle between the shoulder blades,
-// not the square Full Back frame. Fractions of the 971 x 1390 photo; aspect = frame height / width in pixels.
-const TALL_BACK_FRAME = { xPct: 0.392, yPct: 0.406, widthPct: 0.298, heightPct: 0.369, aspect: (0.369 * 1390) / (0.298 * 971) };
+// Owner-drawn print area for the Oversized White back (7 Dec 2026): the frame the owner marked on the flat tee in the popup (7 Dec 2026, 80% of the body width,
+// near-square there), carried to the photo by the same garment-relative mapping. Fractions of the 971 x 1390 photo; aspect = frame height / width in pixels.
+const TALL_BACK_FRAME = { xPct: 0.345, yPct: 0.433, widthPct: 0.36, aspect: 1 };
 function isTallBackFrame(product: ProductType | null | undefined, color: GarmentColor | null | undefined, placement: PlacementType): boolean {
   return product === "OVERSIZED" && (color === "WHITE" || color === "CUSTOM") && placement === "FULL_BACK";
 }
@@ -205,8 +205,8 @@ export function getPlacementBox(
   placement: PlacementType,
 ): PlacementBox {
   if (isTallBackFrame(product, color, placement)) {
-    const { xPct, yPct, widthPct, heightPct } = TALL_BACK_FRAME;
-    return { xPct, yPct, widthPct, heightPct };
+    const { xPct, yPct, widthPct } = TALL_BACK_FRAME;
+    return { xPct, yPct, widthPct };
   }
   const torso = TORSO_PLACEMENTS[placement];
   if (torso) {
