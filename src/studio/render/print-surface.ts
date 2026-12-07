@@ -69,8 +69,7 @@ function leaningSurface(product: ProductType, color: GarmentColor, placement: Pl
 // ever needs them again, but no longer used for rendering.
 export function getPrintSurface(product: ProductType, color: GarmentColor, placement: PlacementType): Quad | null {
   if (getPlacementSide(placement) === "front") return leaningSurface(product, color, placement);
-  // Owner request (7 Dec 2026): the Oversized White back print turns into the body at the model's angle.
-  if (product === "OVERSIZED" && color === "WHITE") return getAngledBackSurface(product, color, placement);
+  // The Oversized White back print is shown straight on too (7 Dec 2026): it lands exactly in the frame chosen in the popup.
   return null;
 }
 
