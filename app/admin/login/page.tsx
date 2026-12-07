@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getAdminUser } from "src/lib/admin/auth";
+import { getStaffUser } from "src/lib/admin/auth";
 import { safeAdminPath } from "src/lib/admin/action-url";
 import AdminLoginClient from "./AdminLoginClient";
 
@@ -13,6 +13,6 @@ export default async function AdminLoginPage({
   const query = await searchParams;
   const callbackUrl = safeAdminPath(query.callbackUrl, "/admin");
   // Already a valid admin -> straight in.
-  if (await getAdminUser()) redirect(callbackUrl);
+  if (await getStaffUser()) redirect(callbackUrl);
   return <AdminLoginClient callbackUrl={callbackUrl} denied={query.denied === "1"} />;
 }

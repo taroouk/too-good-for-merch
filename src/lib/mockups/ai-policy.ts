@@ -30,8 +30,14 @@ export function parseAiMockupCaps(env: Record<string, string | undefined>) {
   };
 }
 
-// Only an active, signed-in user (per the database: see actor-logic) may spend Gemini credit.
-export function aiMockupSignInGate(actor: MockupActor): { ok: true } | { ok: false; status: 401; message: string } {
+// Only an active, signed-in user (per the database: see actor-logic) may spend Gemini credit. The free photo preview
+// (the default, no Gemini call) is also open to guests, so guest checkout works (Fix List 5.7); the route still checks
+// that the guest owns the design (guest-build cookie) and rate-limits per IP.
+export function aiMockupSignInGate(
+  actor: MockupActor,
+  options: { paid: boolean } = { paid: true },
+): { ok: true } | { ok: false; status: 401; message: string } {
   if (actor.userId) return { ok: true };
+  if (!options.paid) return { ok: true };
   return { ok: false, status: 401, message: AI_MOCKUP_SIGN_IN_MESSAGE };
 }

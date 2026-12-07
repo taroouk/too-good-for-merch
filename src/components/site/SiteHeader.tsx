@@ -26,15 +26,12 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Bag badge: fetched when signed in, refreshed on navigation and whenever
-  // the Builder says it added something ("tgfm:bag-changed").
+  // Bag badge: fetched for everyone (guests can shop too, Fix List 5.1/5.7), refreshed on navigation and whenever
+  // the Builder says it added something ("tgfm:bag-changed"). /api/bag/count answers 0 when there is no shopper.
   const [bagCount, setBagCount] = useState(0);
-  const authedForBag = status === "authenticated";
+  const authedForBag = status !== "loading";
   useEffect(() => {
-    if (!authedForBag) {
-      setBagCount(0);
-      return;
-    }
+    if (!authedForBag) return;
     let cancelled = false;
     const load = () => {
       fetch("/api/bag/count", { cache: "no-store" })
@@ -50,7 +47,7 @@ export default function SiteHeader() {
       cancelled = true;
       window.removeEventListener("tgfm:bag-changed", load);
     };
-  }, [authedForBag, pathname]);
+  }, [authedForBag, status, pathname]);
 
   // Navigating (or the header disappearing) always closes the menu.
   useEffect(() => {
@@ -89,10 +86,10 @@ export default function SiteHeader() {
       className="siteBagLink"
       onClick={onClick}
       aria-current={model.bagLink.active ? "page" : undefined}
-      aria-label={authenticated ? `My bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}` : "My bag"}
+      aria-label={`My bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}
     >
       MY BAG
-      {authenticated ? <span className={`siteBagCount${bagCount === 0 ? " isEmpty" : ""}`} aria-hidden="true">{bagCount > 99 ? "99+" : bagCount}</span> : null}
+      <span className={`siteBagCount${bagCount === 0 ? " isEmpty" : ""}`} aria-hidden="true">{bagCount > 99 ? "99+" : bagCount}</span>
     </Link>
   );
 

@@ -18,6 +18,7 @@ import {
 import { getArtwork, validateMockupData } from "src/lib/storage";
 import { upsertMockupForDraft } from "src/db/mockup";
 import { PLACEMENTS, type PlacementKey } from "src/pricing/placements";
+import { getGuestShopperId } from "src/lib/auth/guest-shopper";
 import {
   normalizeArtworkLayers,
   sideFingerprint,
@@ -458,15 +459,15 @@ export async function POST(req: Request) {
 
     // M8: this route spends Gemini credit, and Gemini is the only way a mockup is made, so it is for signed-in customers only:
     // a guest gets 401 (the Studio asks them to sign in). There is no other mockup route and no fallback.
-    const gate = aiMockupSignInGate(actor);
-    if (!gate.ok) return apiError(gate.message, gate.status);
-
     // Photo previews cost no Gemini credit and refresh on their own after each design change, so they get their own,
     // wider limit; the daily AI cost caps below only apply when Gemini is really called.
     const useGemini = usesGeminiBase();
+    // Gemini (paid) stays signed-in only; the free photo preview also serves guests for their own design (Fix List 5.7).
+    const gate = aiMockupSignInGate(actor, { paid: useGemini });
+    if (!gate.ok) return apiError(gate.message, gate.status);
     const limit = useGemini
       ? await rateLimit(req, `mockups:ai:${actor.userId}`, 20, 10 * 60 * 1000)
-      : await rateLimit(req, `mockups:photo:${actor.userId}`, 120, 10 * 60 * 1000);
+      : await rateLimit(req, `mockups:photo:${actor.userId ?? "guest"}`, 120, 10 * 60 * 1000);
     if (!limit.ok) {
       return apiError("Too many AI mockup requests. Please try again later.", 429, rateLimitHeaders(limit));
     }
@@ -533,8 +534,11 @@ export async function POST(req: Request) {
       return apiError("Artwork asset not found.", 404);
     }
 
+    // A guest's design that was added to the bag is copied onto their guest-shopper account (signed cookie), so a guest is
+    // checked as that account. Only in free photo mode: Gemini (paid) needs a real sign-in (checked above).
+    const accessUserId = actor.userId ?? (useGemini ? null : await getGuestShopperId());
     const allowed =
-      actor.isAdmin || (await canAccessBuild(actor.userId, assets[0].build));
+      actor.isAdmin || (await canAccessBuild(accessUserId, assets[0].build));
     if (!allowed) {
       return apiError("Forbidden.", 403);
     }

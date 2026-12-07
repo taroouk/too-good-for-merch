@@ -2,22 +2,24 @@ import { useEscapeToClose } from "src/studio/ui/modals/useEscapeToClose";
 import { isBackdropClick } from "src/studio/ui/modals/modal-a11y";
 import { useModalDialog } from "src/studio/ui/modals/useModalDialog";
 
+// Size chart shown in the Studio (Fix List 1.6). Chest is measured flat, side to side.
+// PENDING FACTORY CONFIRMATION: these figures come from the Fix List and are marked there as
+// examples; replace them here (the only place they live) once the factory confirms.
+export const SIZE_CHART: ReadonlyArray<{ size: string; chestCm: number; lengthCm: number }> = [
+  { size: "S", chestCm: 51, lengthCm: 68 },
+  { size: "M", chestCm: 54, lengthCm: 70 },
+  { size: "L", chestCm: 57, lengthCm: 72 },
+  { size: "XL", chestCm: 60, lengthCm: 74 },
+];
+
+export const SIZE_GUIDE_MODEL_NOTE = "Model is 5'8\" and wears size S.";
+
 type SizeGuideModalProps = {
   modelNote: string;
-  whatsappUrl: string;
   onClose: () => void;
 };
 
-// Opened by the "Size Guide" control in BuilderClient, which previously had
-// no click handler. Reuses the existing custom-request modal styling and
-// only restates information the studio already exposes (the size scale, the
-// two fits, the model reference) plus a link to the existing support
-// channel for exact measurements -- no new layout or invented size chart.
-export default function SizeGuideModal({
-  modelNote,
-  whatsappUrl,
-  onClose,
-}: SizeGuideModalProps) {
+export default function SizeGuideModal({ modelNote, onClose }: SizeGuideModalProps) {
   useEscapeToClose(onClose);
   const panelRef = useModalDialog<HTMLDivElement>(true);
 
@@ -36,52 +38,33 @@ export default function SizeGuideModal({
         aria-labelledby="size-guide-modal-title"
         tabIndex={-1}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="studio-modal-close"
-          aria-label="Close size guide"
-        >
+        <button type="button" onClick={onClose} className="studio-modal-close" aria-label="Close size guide">
           ×
         </button>
 
         <div className="studio-modal-scroll">
-          <div className="studio-modal-kicker">TGFM Sizing</div>
-
           <h2 id="size-guide-modal-title" className="studio-custom-request-title">Size Guide</h2>
 
-          <p className="studio-custom-request-copy">
-            Sizes run standard unisex S, M, L and XL &mdash; choose your usual
-            t-shirt size. Fitted is a closer, true-to-body cut; Oversized is a
-            relaxed, boxier cut that sits looser with a longer body.
-          </p>
+          <table className="studio-size-table">
+            <thead>
+              <tr>
+                <th scope="col">Size</th>
+                <th scope="col">Chest (cm)</th>
+                <th scope="col">Length (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SIZE_CHART.map((row) => (
+                <tr key={row.size}>
+                  <th scope="row">{row.size}</th>
+                  <td>{row.chestCm}</td>
+                  <td>{row.lengthCm}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-          <p className="studio-custom-request-copy">{modelNote}</p>
-
-          <p className="studio-custom-request-copy">
-            For exact garment measurements (chest, body length, sleeve) on a
-            specific fit and fabric, message us and we&apos;ll send the full
-            spec.
-          </p>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (whatsappUrl) window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-              onClose();
-            }}
-            className="studio-modal-primary-button"
-          >
-            Request Measurements
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="studio-modal-secondary-button"
-          >
-            Go Back
-          </button>
+          <p className="studio-custom-request-copy" style={{ marginTop: 14 }}>{modelNote}</p>
         </div>
       </div>
     </div>

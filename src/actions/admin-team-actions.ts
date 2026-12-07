@@ -9,7 +9,7 @@ import { prisma } from "src/lib/prisma";
 
 const RETURN_TO = "/admin/team";
 
-async function changeRole(actorId: string, targetId: string, nextRole: "ADMIN" | "USER") {
+async function changeRole(actorId: string, targetId: string, nextRole: "ADMIN" | "USER" | "OPERATIONS") {
   // Serializable so two admins demoting each other at the same moment can't
   // both pass the "at least one other active admin" check.
   return prisma.$transaction(
@@ -30,7 +30,7 @@ async function changeRole(actorId: string, targetId: string, nextRole: "ADMIN" |
       await tx.adminAuditLog.create({
         data: {
           adminId: actorId,
-          action: nextRole === "ADMIN" ? "ADMIN_PROMOTED" : "ADMIN_DEMOTED",
+          action: nextRole === "ADMIN" ? "ADMIN_PROMOTED" : nextRole === "OPERATIONS" ? "OPERATIONS_ADDED" : target.role === "OPERATIONS" ? "OPERATIONS_REMOVED" : "ADMIN_DEMOTED",
           previousValue: target.role,
           newValue: nextRole,
           metadata: { userId: targetId, email: target.email } as Prisma.InputJsonValue,
@@ -64,6 +64,21 @@ export async function demoteAdminAction(formData: FormData) {
     const label = await changeRole(admin.id, userId, "USER");
     revalidatePath(RETURN_TO);
     revalidatePath("/admin/users");
-    return `${label} is no longer an admin.`;
+    return `${label} no longer has dashboard access.`;
+  });
+}
+
+// Fix List 7.10: give someone the operations-team menu (Orders, Customers, Prices only).
+export async function addToOperationsByEmailAction(formData: FormData) {
+  const admin = await requireAdmin();
+  return runAdminAction(RETURN_TO, async () => {
+    const email = formString(formData, "email", 254).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AdminActionError("Enter a valid email address.");
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+    if (!user) throw new AdminActionError("No account exists with that email. They need to register first.");
+    const label = await changeRole(admin.id, user.id, "OPERATIONS");
+    revalidatePath(RETURN_TO);
+    revalidatePath("/admin/users");
+    return `${label} is now in the operations team.`;
   });
 }

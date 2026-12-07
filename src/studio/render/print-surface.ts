@@ -31,8 +31,8 @@ const OVERSIZED_BLACK: Quad = [[0.005, 0], [1, 0.03], [0.983, 0.99], [0.012, 1]]
 // logo drops and a right chest logo rises with the shoulder line. `aspect` is
 // the photo's width / height. Re-read whenever one of these photos is replaced.
 const FRONT_LEAN: Partial<Record<ProductType, Partial<Record<GarmentColor, { degrees: number; aspect: number }>>>> = {
-  FITTED: { BLACK: { degrees: -5.5, aspect: 919 / 1649 } },
-  OVERSIZED: { BLACK: { degrees: -6.5, aspect: 803 / 1416 } },
+  FITTED: { BLACK: { degrees: -5.5, aspect: 971 / 1390 } },
+  OVERSIZED: { BLACK: { degrees: -6.5, aspect: 971 / 1390 } },
 };
 
 export function getFrontLeanDegrees(product: ProductType, color: GarmentColor): number {
@@ -61,8 +61,16 @@ function leaningSurface(product: ProductType, color: GarmentColor, placement: Pl
   }) as Quad;
 }
 
+// Fix List 3.1: back prints are shown straight on -- the art sits flat in its
+// frame on the back instead of being turned away with the angled photo. The
+// per-photo back surfaces are kept (getAngledBackSurface) in case a back photo
+// ever needs them again, but no longer used for rendering.
 export function getPrintSurface(product: ProductType, color: GarmentColor, placement: PlacementType): Quad | null {
   if (getPlacementSide(placement) === "front") return leaningSurface(product, color, placement);
+  return null;
+}
+
+export function getAngledBackSurface(product: ProductType, color: GarmentColor, placement: PlacementType): Quad | null {
   if (placement !== "FULL_BACK" && placement !== "CENTER_BACK") return null;
   if (product === "OVERSIZED") return color === "BLACK" ? OVERSIZED_BLACK : OVERSIZED_WHITE;
   return color === "BLACK" ? FITTED_BLACK : FITTED_WHITE;

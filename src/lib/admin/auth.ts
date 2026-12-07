@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "src/auth";
 import { prisma } from "src/lib/prisma";
-import { isAdminAccessAllowed } from "src/lib/admin/access";
+import { isAdminAccessAllowed, isStaffAccessAllowed } from "src/lib/admin/access";
 
 // The JWT's `role` claim is only as fresh as the session token, so a user
 // demoted from ADMIN or blocked after login would otherwise keep working
@@ -54,4 +54,30 @@ export async function requireAdmin() {
     redirect(session?.user?.id ? "/admin/login?denied=1" : "/admin/login");
   }
   return admin;
+}
+
+// Fix List 7.10: ADMIN or OPERATIONS (not blocked), checked against the database like getAdminUser. Only the areas
+// listed in staff-areas.ts use this; everything else keeps requireAdmin (ADMIN only).
+export async function getStaffUser() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true, email: true, role: true, blockedAt: true },
+  });
+  if (!user || !isStaffAccessAllowed(user)) return null;
+  return { ...session.user, id: user.id, email: user.email, role: user.role };
+}
+
+export async function isStaffSession(): Promise<boolean> {
+  return (await getStaffUser()) != null;
+}
+
+export async function requireStaff() {
+  const staff = await getStaffUser();
+  if (!staff) {
+    const session = await auth();
+    redirect(session?.user?.id ? "/admin/login?denied=1" : "/admin/login");
+  }
+  return staff;
 }

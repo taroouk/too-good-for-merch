@@ -210,9 +210,12 @@ export async function runAll() {
         const inBar = [...m.left, ...(m.studio ? [m.studio] : []), m.bagLink].map((l) => l.href);
         for (const item of m.accountItems) assert.ok(!inBar.includes(item.href), `${item.href} duplicated in the bar on ${path}`);
       }
-      assert.equal(buildNavModel("/login", false).authLink?.label, "Create account");
-      assert.equal(buildNavModel("/register", false).authLink?.label, "Login");
-      assert.equal(buildNavModel("/forgot-password", false).authLink?.label, "Login");
+      // Fix List 0.1 / 0.4: no second Login / Create account link in the header on the auth pages
+      for (const path of ["/login", "/register", "/forgot-password", "/reset-password"]) {
+        assert.equal(buildNavModel(path, false).authLink, null);
+        assert.equal(buildNavModel(path, false).showLogin, false);
+      }
+      assert.equal(buildNavModel("/", false).showLogin, true);
       // a signed-in visitor on an auth page still gets the normal LOGOUT slot
       assert.equal(buildNavModel("/login", true).showLogin, false);
       assert.equal(buildNavModel("/login", false).showLogin, false);

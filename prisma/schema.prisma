@@ -10,6 +10,9 @@ datasource db {
 model User {
   id           String          @id @default(cuid())
   email        String?         @unique
+  name          String?
+  image         String?
+  emailVerified DateTime?
   createdAt    DateTime        @default(now())
   phone        String?         @unique
   updatedAt    DateTime        @updatedAt
@@ -215,6 +218,7 @@ model Order {
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
   userId               String?
+  displayNumber        Int              @unique @default(autoincrement())
   buildId              String?
   currency             String           @default("EGP")
   customerEmail        String?
@@ -228,6 +232,15 @@ model Order {
   shippingAddressLine1 String?
   shippingAddressLine2 String?
   shippingPostalCode   String?
+  // Checkout extras (Fix List 5.5c/5.5g): optional company, and a billing address only when it differs from delivery.
+  shippingCompany       String?
+  billingSameAsShipping Boolean @default(true)
+  billingCountry        String?
+  billingAddressLine1   String?
+  billingAddressLine2   String?
+  billingCity           String?
+  billingRegion         String?
+  billingPostalCode     String?
   orderNumber          String           @unique
   paymentStatus        PaymentStatus    @default(UNPAID)
   paymentMethod        PaymentMethod?
@@ -321,6 +334,13 @@ model Account {
   type              String
   provider          String
   providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
   user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
@@ -573,6 +593,10 @@ model StoreSetting {
   // conversion checkout charges), so the page and the payment agree. Falls
   // back to USD while no valid rate is set -- see src/pricing/display.ts.
   displayCurrency String @default("USD")
+  // Delivery estimate in working days from the order date (production + shipping), shown as a date range at checkout
+  // ("Arrives 10 to 14 Dec", Fix List 5.5f). Defaults are the store's existing "ships in 3-5 business days" promise.
+  deliveryMinDays Int @default(3)
+  deliveryMaxDays Int @default(5)
   updatedAt     DateTime @updatedAt
 }
 
@@ -669,6 +693,7 @@ enum FabricType {
 enum Role {
   ADMIN
   USER
+  OPERATIONS
 }
 
 enum BuildStatus {
@@ -746,4 +771,19 @@ enum BespokeRequestStatus {
   ACCEPTED
   DECLINED
   CLOSED
+}
+
+// Large artwork uploads arrive in pieces (Fix List 4.2): a hosted function only accepts ~4.5 MB per request, so the
+// browser sends the file as ordered chunks, which the upload action joins and deletes. Rows older than an hour are junk.
+model UploadChunk {
+  id        String   @id @default(cuid())
+  uploadId  String
+  buildId   String
+  index     Int
+  total     Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@unique([uploadId, index])
+  @@index([createdAt])
 }

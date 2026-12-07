@@ -11,6 +11,7 @@ import {
 import { CUSTOMER_PLACEMENTS, customerPlacementLabel, type PlacementKey } from "src/pricing/placements";
 import BulkPriceAdjust from "src/components/admin/BulkPriceAdjust";
 import ExchangeRateCard from "src/components/admin/ExchangeRateCard";
+import { getStaffUser } from "src/lib/admin/auth";
 import PlacementPrices from "src/components/admin/PlacementPrices";
 import { updateExchangeRateAction } from "src/actions/admin-system-actions";
 import { bulkPriceRows } from "src/lib/admin/price-grid";
@@ -57,6 +58,8 @@ function EditRuleForm({ rule }: { rule: { id: string; product: string; fabric: s
 
 export default async function AdminPricingPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const query = await searchParams;
+  // The exchange rate is ADMIN only; the operations team (Fix List 7.10) edits prices only.
+  const isAdmin = (await getStaffUser())?.role === "ADMIN";
   const fabricCatalog = await getFabricCatalog();
   const display = await getStoreDisplay();
   const grid = await getPriceGridData();
@@ -108,7 +111,7 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
         </section>
 
         <Card className="mt-6" title="Currency" subtitle="The exchange rate customers are charged at, and a converter.">
-          <ExchangeRateCard key={rate ?? "unset"} action={updateExchangeRateAction} rate={rate} examples={examples} />
+          {isAdmin ? <ExchangeRateCard key={rate ?? "unset"} action={updateExchangeRateAction} rate={rate} examples={examples} /> : null}
         </Card>
 
         <Card className="mt-6" title="Price list" subtitle="What customers pay per piece right now, for every product, fabric and quantity. Click a price to change it, edit as many as you like, then save once.">

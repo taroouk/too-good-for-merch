@@ -1,3 +1,4 @@
+import { getStaffUser } from "src/lib/admin/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { toggleUserBlockedAction } from "src/actions/admin-system-actions";
@@ -22,6 +23,8 @@ export default async function UsersPage({
   searchParams: Promise<{ q?: string; notice?: string; page?: string }>;
 }) {
   const query = await searchParams;
+  // Blocking accounts is ADMIN only; the operations team just looks customers up (Fix List 7.10).
+  const isAdmin = (await getStaffUser())?.role === "ADMIN";
   const q = (query.q ?? "").trim().slice(0, 120);
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const where = q
@@ -131,7 +134,7 @@ export default async function UsersPage({
                       <Td align="right">
                         <div className="flex items-center justify-end gap-3">
                           <Link href={`/admin/users/${user.id}`} className="text-sm font-semibold text-admin-ink underline">View orders</Link>
-                          {user.role !== "ADMIN" ? (
+                          {isAdmin && user.role !== "ADMIN" ? (
                             <form action={toggleUserBlockedAction}>
                               <input type="hidden" name="userId" value={user.id} />
                               <input type="hidden" name="block" value={user.blockedAt ? "false" : "true"} />
@@ -169,7 +172,7 @@ export default async function UsersPage({
                     </div>
                     <div className="mt-3 flex items-center gap-3">
                       <Link href={`/admin/users/${user.id}`} className="text-sm font-semibold text-admin-ink underline">View orders</Link>
-                      {user.role !== "ADMIN" ? (
+                      {isAdmin && user.role !== "ADMIN" ? (
                         <form action={toggleUserBlockedAction}>
                           <input type="hidden" name="userId" value={user.id} />
                           <input type="hidden" name="block" value={user.blockedAt ? "false" : "true"} />

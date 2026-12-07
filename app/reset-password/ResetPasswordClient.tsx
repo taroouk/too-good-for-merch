@@ -46,7 +46,6 @@ export default function ResetPasswordClient() {
       <section className="authCard">
         <div className="authGrid">
           <div className="leftPane">
-            <div className="kicker">Too Good For Merch</div>
             <h1 className="h1">NEW PASSWORD</h1>
             <p className="p">Choose a new password for {email || "your account"}. Use at least 8 characters.</p>
           </div>

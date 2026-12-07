@@ -176,6 +176,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <FieldLabel label={`Flat shipping (${PRICING_CURRENCY})`}>
                 <input name="shipping" type="number" min="0" step="0.01" defaultValue={shipping} required className="h-11 w-full rounded-xl border border-admin-border-strong px-4 outline-none focus:border-admin-ink" />
               </FieldLabel>
+              <div className="grid grid-cols-2 gap-3">
+                <FieldLabel label="Delivery: earliest (working days)">
+                  <input name="deliveryMinDays" type="number" min="0" max="90" step="1" defaultValue={settings?.deliveryMinDays ?? 3} required className="h-11 w-full rounded-xl border border-admin-border-strong px-4 outline-none focus:border-admin-ink" />
+                </FieldLabel>
+                <FieldLabel label="Delivery: latest (working days)">
+                  <input name="deliveryMaxDays" type="number" min="0" max="90" step="1" defaultValue={settings?.deliveryMaxDays ?? 5} required className="h-11 w-full rounded-xl border border-admin-border-strong px-4 outline-none focus:border-admin-ink" />
+                </FieldLabel>
+              </div>
+              <p className="-mt-2 text-xs leading-4 text-admin-faint">Shown at checkout as a date range, e.g. “Arrives 10 to 14 Dec”. Fridays and Saturdays are not counted.</p>
               <button className={buttonClass({ className: "w-full" })}>Save settings</button>
             </form>
           </Card>

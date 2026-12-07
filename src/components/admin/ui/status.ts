@@ -9,11 +9,11 @@ export function paymentStatusTone(status: PaymentStatus): BadgeTone {
 }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  NEW: "Pending",
+  NEW: "Not paid",
   PAID: "Paid",
-  IN_PRODUCTION: "Processing",
+  IN_PRODUCTION: "In production",
   SHIPPED: "Shipped",
-  COMPLETED: "Completed",
+  COMPLETED: "Delivered",
   CANCELLED: "Cancelled",
 };
 

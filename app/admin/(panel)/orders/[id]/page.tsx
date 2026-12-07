@@ -33,7 +33,21 @@ import Badge from "src/components/admin/ui/Badge";
 import EmptyState from "src/components/admin/ui/EmptyState";
 import ConfirmSubmitButton from "src/components/admin/ui/ConfirmSubmitButton";
 import { buttonClass } from "src/components/admin/ui/Button";
-import { ORDER_STATUS_LABELS, orderStatusTone, paymentStatusTone } from "src/components/admin/ui/status";
+import { paymentStatusTone } from "src/components/admin/ui/status";
+import { getFabricCatalog } from "src/lib/catalog";
+import { getStaffUser } from "src/lib/admin/auth";
+import DownloadAllButton, { type DownloadFile } from "src/components/admin/DownloadAllButton";
+import { fileDownloadUrl, fileViewUrl, safeDownloadName } from "src/lib/admin/file-links";
+import {
+  FULFILMENT_STEPS,
+  adminNextStep,
+  adminOrderState,
+  fulfilmentStepIndex,
+  plainAuditAction,
+  plainValue,
+  readableItemName,
+  shortOrderNumber,
+} from "src/lib/admin/order-state";
 
 type AdminOrderDetailsPageProps = {
   params: Promise<{
@@ -62,7 +76,7 @@ function placementsText(placements: unknown): string {
     );
 
     if (validPlacements.length > 0) {
-      return validPlacements.join(", ");
+      return validPlacements.map((placement) => placementLabel(placement as Parameters<typeof placementLabel>[0])).join(", ");
     }
   }
 
@@ -168,11 +182,42 @@ export default async function AdminOrderDetailsPage({
   const duplicateNotice = adminReviewNotice(order, duplicateEntry, duplicateDerived);
   const usdSurcharges = orderUsdSurcharges(order.items[0]?.preview); // order-level tax/shipping live on the first item
 
+  const fabrics = await getFabricCatalog();
+  // Money actions (refund, mark paid by hand) are ADMIN only; the operations team does not see them (Fix List 7.10).
+  const isAdmin = (await getStaffUser())?.role === "ADMIN";
+  const number = shortOrderNumber(order);
+  const stateInput = { status: order.status as OrderStatusKey, paymentStatus: order.paymentStatus, displayNumber: order.displayNumber, orderNumber: order.orderNumber };
+  const state = adminOrderState(stateInput);
+  const nextStep = adminNextStep(stateInput);
+  const stepIndex = fulfilmentStepIndex(stateInput);
+  const orderPath = `/admin/orders/${order.id}`;
+  // Fix List 7.5: every print file of the order, with a clear name, for Download / Download all.
+  const printFiles: DownloadFile[] = itemProduction.flatMap((entry, index) =>
+    entry.layers.flatMap((layer) => {
+      const asset = printLayerAssetById.get(layer.assetId);
+      if (!asset?.url) return [];
+      const ext = asset.fileName.includes(".") ? asset.fileName.slice(asset.fileName.lastIndexOf(".")) : "";
+      return [{ url: fileDownloadUrl(asset.url), name: safeDownloadName(`${number}-item${index + 1}-${placementLabel(layer.placement)}${ext}`) }];
+    }),
+  );
+  // Fix List 7.6: the timeline shows every change, in plain words: who, what, when.
+  const timeline = [
+    { key: "created", what: "Order placed", detail: "", who: order.customerName ?? "Customer", when: order.createdAt },
+    ...(order.paidAt ? [{ key: "paid", what: "Payment received", detail: "", who: order.paymobTransactionId ? "Paymob" : "Recorded by hand", when: order.paidAt }] : []),
+    ...order.auditLogs.map((log) => ({
+      key: log.id,
+      what: plainAuditAction(log.action),
+      detail: log.previousValue && log.newValue ? `${plainValue(log.previousValue)} → ${plainValue(log.newValue)}` : log.newValue ? plainValue(log.newValue) : "",
+      who: log.admin?.email ?? "Team",
+      when: log.createdAt,
+    })),
+  ].sort((a, b) => b.when.getTime() - a.when.getTime());
+
   return (
     <main className="px-4 py-10">
       <AdminToast message={query.notice} />
       <div className="mx-auto max-w-7xl">
-        <Breadcrumbs items={[{ label: "Orders", href: "/admin/orders" }, { label: order.orderNumber }]} />
+        <Breadcrumbs items={[{ label: "Orders", href: "/admin/orders" }, { label: number }]} />
         {duplicateNotice ? (
           <div role="alert" className={`mt-5 rounded-2xl border p-5 text-sm ${duplicateNotice.unresolved ? "border-amber-300 bg-amber-50 text-amber-900" : "border-black/10 bg-white text-admin-ink"}`}>
             <p className="font-semibold">
@@ -197,17 +242,47 @@ export default async function AdminOrderDetailsPage({
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm text-admin-faint">Created {formatDateTime(order.createdAt)}</p>
-              <h1 className="mt-1 ui-page-title font-semibold text-admin-ink">{order.orderNumber}</h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-admin-muted">
-                Manage this order&apos;s production workflow, payment state, customer details, artwork, items, and internal notes.
-              </p>
+              <h1 className="mt-1 ui-page-title font-semibold text-admin-ink">Order {number}</h1>
+              <p className="mt-1 text-xs text-admin-faint">Payment reference {order.orderNumber}</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Badge tone={orderStatusTone(order.status)}>{ORDER_STATUS_LABELS[order.status]}</Badge>
-              <Badge tone={paymentStatusTone(order.paymentStatus)}>Payment {order.paymentStatus}</Badge>
+              <Badge tone={state.tone}>{state.word}</Badge>
             </div>
           </div>
+
+          {/* Fix List 7.6: big step buttons. Done steps get a tick; the next step is the black button. */}
+          {stepIndex >= 0 ? (
+            <ol className="mt-6 grid gap-2 sm:grid-cols-4" aria-label="Order steps">
+              {FULFILMENT_STEPS.map((step, i) => {
+                const done = i <= stepIndex;
+                const isNext = i === stepIndex + 1 && nextStep;
+                return (
+                  <li key={step.key}>
+                    {isNext && nextStep?.kind === "status" ? (
+                      <form action={updateOrderStatusAction}>
+                        <input type="hidden" name="id" value={order.id} />
+                        <input type="hidden" name="status" value={nextStep.to} />
+                        <button type="submit" className="flex h-14 w-full items-center justify-center rounded-xl bg-black text-sm font-semibold uppercase tracking-wide text-white">
+                          {step.label}
+                        </button>
+                      </form>
+                    ) : isNext && nextStep?.kind === "ship" ? (
+                      <a href="#shipping" className="flex h-14 w-full items-center justify-center rounded-xl bg-black text-sm font-semibold uppercase tracking-wide text-white">
+                        {step.label}
+                      </a>
+                    ) : (
+                      <span className={`flex h-14 w-full items-center justify-center rounded-xl border text-sm font-semibold uppercase tracking-wide ${done ? "border-black text-admin-ink" : "border-admin-border text-admin-faint"}`}>
+                        {done ? "✓ " : ""}{step.label}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="mt-5 text-sm text-admin-muted">{state.word === "Not paid" ? "Waiting for the customer to pay. Production starts after payment." : `This order is ${state.word.toLowerCase()}.`}</p>
+          )}
         </Card>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -237,7 +312,7 @@ export default async function AdminOrderDetailsPage({
                         <div className="flex shrink-0 flex-wrap gap-3">
                           {thumbs.length ? (
                             thumbs.map((thumb) => (
-                              <a key={thumb.src} href={thumb.src} target="_blank" rel="noreferrer" className="block text-center">
+                              <a key={thumb.src} href={fileViewUrl(thumb.src, `${number}-${thumb.label}`, orderPath)} className="block text-center">
                                 <span className="flex h-36 w-28 items-center justify-center rounded-2xl bg-admin-canvas">
                                   <img src={thumb.src} alt={thumb.alt} className="h-full w-full rounded-2xl object-contain" />
                                 </span>
@@ -252,8 +327,7 @@ export default async function AdminOrderDetailsPage({
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-col justify-between gap-3 sm:flex-row">
                             <div>
-                              <p className="text-lg font-semibold text-admin-ink">Custom T-Shirt</p>
-                              <p className="mt-1 text-sm text-admin-muted">{item.product} · {item.fabric} · {item.color}</p>
+                              <p className="text-lg font-semibold text-admin-ink">{readableItemName(item, fabrics)}</p>
                             </div>
                             <p className="text-xl font-semibold text-admin-ink">{money(item.totalCents, itemCurrency)}</p>
                           </div>
@@ -278,13 +352,15 @@ export default async function AdminOrderDetailsPage({
                             <div>
                               <p className="text-xs uppercase tracking-wide text-admin-faint">Artwork</p>
                               {item.asset?.url ? (
-                                <a href={item.asset.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex font-semibold text-admin-ink underline">
-                                  Open file
-                                </a>
+                                <span className="mt-1 flex flex-wrap gap-2">
+                                  <Link href={fileViewUrl(item.asset.url, item.asset.fileName, orderPath)} className={buttonClass({ variant: "outline", size: "sm" })}>View</Link>
+                                  <a href={fileDownloadUrl(item.asset.url)} download={safeDownloadName(item.asset.fileName)} className={buttonClass({ size: "sm" })}>Download</a>
+                                </span>
                               ) : extras.savedArtworkId ? (
-                                <a href={`/api/artworks/${extras.savedArtworkId}/file`} target="_blank" rel="noreferrer" className="mt-1 inline-flex font-semibold text-admin-ink underline">
-                                  Open AI artwork
-                                </a>
+                                <span className="mt-1 flex flex-wrap gap-2">
+                                  <Link href={fileViewUrl(`/api/artworks/${extras.savedArtworkId}/file`, `${number}-artwork`, orderPath)} className={buttonClass({ variant: "outline", size: "sm" })}>View</Link>
+                                  <a href={fileDownloadUrl(`/api/artworks/${extras.savedArtworkId}/file`)} download={`${number}-artwork`} className={buttonClass({ size: "sm" })}>Download</a>
+                                </span>
                               ) : (
                                 <p className="mt-1 font-semibold text-admin-ink">No file</p>
                               )}
@@ -315,7 +391,13 @@ export default async function AdminOrderDetailsPage({
               </div>
             </Card>
 
-            {itemProduction.filter((entry) => entry.layers.length > 1).map((entry) => (
+            {printFiles.length ? (
+              <Card title="Print files" subtitle="The files the team prints from." actions={<DownloadAllButton files={printFiles} />}>
+                <p className="text-sm text-admin-muted">{printFiles.length} file{printFiles.length === 1 ? "" : "s"} for this order. Each one also has its own Download button below.</p>
+              </Card>
+            ) : null}
+
+            {itemProduction.filter((entry) => entry.layers.length > 0).map((entry) => (
               <Card key={`layers-${entry.key}`} title={entry.heading ? `Print artworks · ${entry.heading}` : "Print artworks"} subtitle="Every artwork on this order, with its placement and position as approved at checkout.">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {entry.layers.map((layer) => {
@@ -336,9 +418,12 @@ export default async function AdminOrderDetailsPage({
                             Offset x {layer.x.toFixed(3)}, y {layer.y.toFixed(3)} · scale {layer.scale.toFixed(2)} · rotation {layer.rotation.toFixed(1)}°
                           </p>
                           {asset?.url ? (
-                            <a href={asset.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-admin-ink underline">
-                              Open file
-                            </a>
+                            <span className="mt-3 flex flex-wrap gap-2">
+                              <a href={fileDownloadUrl(asset.url)} download={safeDownloadName(`${number}-${placementLabel(layer.placement)}`)} className={buttonClass({ className: "h-11 px-5" })}>
+                                Download
+                              </a>
+                              <Link href={fileViewUrl(asset.url, asset.fileName, orderPath)} className={buttonClass({ variant: "outline" })}>View</Link>
+                            </span>
                           ) : null}
                         </div>
                       </div>
@@ -353,7 +438,7 @@ export default async function AdminOrderDetailsPage({
                 <div className="grid gap-4 sm:grid-cols-2">
                   {entry.mockupCards.map((card) => (
                     <div key={card.id} className="overflow-hidden rounded-2xl border border-admin-border">
-                      <a href={`/api/mockups/${card.id}/file`} target="_blank" rel="noreferrer" className="flex h-56 items-center justify-center bg-admin-canvas">
+                      <a href={fileViewUrl(`/api/mockups/${card.id}/file`, `${number}-${card.title}`, orderPath)} className="flex h-56 items-center justify-center bg-admin-canvas">
                         <img src={`/api/mockups/${card.id}/file`} alt={card.title} className="h-full w-full object-contain" />
                       </a>
                       <div className="p-4 text-xs">
@@ -366,19 +451,18 @@ export default async function AdminOrderDetailsPage({
               </Card>
             ))}
 
-            <Card title="Order timeline" subtitle="Manual admin actions recorded against this order.">
-              <div className="space-y-3">
-                {order.auditLogs.map((log) => (
-                  <div key={log.id} className="flex flex-col justify-between gap-2 rounded-xl border border-admin-border p-4 text-sm sm:flex-row sm:items-center">
+            <Card title="Timeline" subtitle="Every change to this order: who, what and when.">
+              <ol className="space-y-3">
+                {timeline.map((entry) => (
+                  <li key={entry.key} className="flex flex-col justify-between gap-2 rounded-xl border border-admin-border p-4 text-sm sm:flex-row sm:items-center">
                     <div>
-                      <p className="font-semibold text-admin-ink">{log.action.replaceAll("_", " ")}</p>
-                      <p className="mt-1 text-xs text-admin-faint">{log.previousValue && log.newValue ? `${log.previousValue} → ${log.newValue}` : "Recorded admin action"}</p>
+                      <p className="font-semibold text-admin-ink">{entry.what}</p>
+                      {entry.detail ? <p className="mt-1 text-xs text-admin-faint">{entry.detail}</p> : null}
                     </div>
-                    <p className="text-xs text-admin-faint">{log.admin?.email ?? "Admin"} · {formatDateTime(log.createdAt)}</p>
-                  </div>
+                    <p className="text-xs text-admin-faint">{entry.who} · {formatDateTime(entry.when)}</p>
+                  </li>
                 ))}
-                {!order.auditLogs.length ? <EmptyState title="No manual changes recorded" /> : null}
-              </div>
+              </ol>
             </Card>
 
             <Card title="Administrative actions" subtitle="Internal notes are visible to admins only.">
@@ -406,11 +490,9 @@ export default async function AdminOrderDetailsPage({
                 )}
               </div>
 
-              {order.buildId ? (
-                <Link href={`/studio/projects/${order.buildId}/builder`} className={buttonClass({ variant: "outline", className: "mt-6 w-full" })}>
-                  Open related build
-                </Link>
-              ) : null}
+              <Link href={`/admin/orders/${order.id}/design`} className={buttonClass({ variant: "outline", className: "mt-6 w-full" })}>
+                Open ordered design
+              </Link>
             </Card>
           </section>
 
@@ -439,6 +521,20 @@ export default async function AdminOrderDetailsPage({
                     </p>
                   ) : (
                     <p className="mt-1 font-semibold text-admin-ink">No address</p>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-admin-faint">Billing address</p>
+                  {order.billingSameAsShipping === false && order.billingAddressLine1 ? (
+                    <p className="mt-1 font-semibold text-admin-ink">
+                      {[order.billingAddressLine1, order.billingAddressLine2, order.billingCity, order.billingRegion, order.billingPostalCode, order.billingCountry]
+                        .filter((line): line is string => Boolean(line && line.trim()))
+                        .map((line, i) => (
+                          <span key={`${i}-${line}`} className="block">{line}</span>
+                        ))}
+                    </p>
+                  ) : (
+                    <p className="mt-1 font-semibold text-admin-ink">Same as delivery</p>
                   )}
                 </div>
               </div>
@@ -526,7 +622,7 @@ export default async function AdminOrderDetailsPage({
               <div className="space-y-4 text-sm">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-admin-faint">Payment status</p>
-                  <div className="mt-1"><Badge tone={paymentStatusTone(order.paymentStatus)}>{order.paymentStatus}</Badge></div>
+                  <div className="mt-1"><Badge tone={paymentStatusTone(order.paymentStatus)}>{plainValue(order.paymentStatus)}</Badge></div>
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-admin-faint">Paymob intention</p>
@@ -544,15 +640,17 @@ export default async function AdminOrderDetailsPage({
                   <div>
                     <p className="text-xs uppercase tracking-wide text-admin-faint">Confirmation email</p>
                     <p className="mt-1 font-semibold text-admin-ink">{order.confirmationEmailSentAt ? `Sent ${formatDateTime(order.confirmationEmailSentAt)}` : "Not sent"}</p>
+{isAdmin ? (
                     <form action={resendOrderConfirmationAction} className="mt-2">
                       <input type="hidden" name="id" value={order.id} />
                       <button className={buttonClass({ variant: "outline", size: "sm" })}>{order.confirmationEmailSentAt ? "Resend email" : "Send email"}</button>
                     </form>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
 
-              {!markPaidBlocker(order) || !refundBlocker(order) ? (
+              {isAdmin && (!markPaidBlocker(order) || !refundBlocker(order)) ? (
                 <div className="mt-5 space-y-3 border-t border-admin-border pt-5">
                   <p className="text-xs font-semibold uppercase tracking-wide text-admin-faint">Money actions</p>
                   {!markPaidBlocker(order) ? (
@@ -585,7 +683,7 @@ export default async function AdminOrderDetailsPage({
             </Card>
 
             {canMarkShipped(order.status as OrderStatusKey) || order.shippedAt ? (
-              <Card title="Shipping" subtitle={order.shippedAt ? `Shipped ${formatDateTime(order.shippedAt)}` : "Enter the courier details to ship this order. The customer is emailed automatically."}>
+              <div id="shipping" className="scroll-mt-6"><Card title="Shipping" subtitle={order.shippedAt ? `Shipped ${formatDateTime(order.shippedAt)}` : "Enter the courier details to ship this order. The customer is emailed automatically."}>
                 {canMarkShipped(order.status as OrderStatusKey) ? (
                   <form action={markOrderShippedAction} className="space-y-3">
                     <input type="hidden" name="id" value={order.id} />
@@ -625,10 +723,10 @@ export default async function AdminOrderDetailsPage({
                     </form>
                   </div>
                 )}
-              </Card>
+              </Card></div>
             ) : null}
 
-            <Card title="Fulfillment status" subtitle="Paymob's verified webhook normally moves an order to PAID (use Money actions above for payments received elsewhere). Moving to Shipped is done from the Shipping card (courier + tracking). Completed means delivered.">
+            <Card title="Other status changes" subtitle="Paymob marks an order as paid by itself. Shipping is done from the Shipping box (courier and tracking).">
               {nextStatuses.length > 0 ? (
                 <div className="space-y-3">
                   {nextStatuses.map((nextStatus) => (
@@ -641,11 +739,11 @@ export default async function AdminOrderDetailsPage({
                           className="w-full"
                           confirmMessage={`Cancel order ${order.orderNumber}? This cannot be undone from here.`}
                         >
-                          Move to {ORDER_STATUS_LABELS[nextStatus]}
+                          Move to {plainValue(nextStatus)}
                         </ConfirmSubmitButton>
                       ) : (
                         <button type="submit" className={buttonClass({ variant: "outline", className: "w-full" })}>
-                          Move to {ORDER_STATUS_LABELS[nextStatus]}
+                          Move to {plainValue(nextStatus)}
                         </button>
                       )}
                     </form>

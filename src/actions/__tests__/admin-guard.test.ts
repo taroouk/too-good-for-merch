@@ -16,13 +16,13 @@ export async function runAll() {
     },
   };
   for (const file of files) {
-    tests[`${file}: every exported action calls requireAdmin() before anything else`] = () => {
+    tests[`${file}: every exported action calls requireAdmin() / requireStaff() before anything else`] = () => {
       const source = fs.readFileSync(path.join(dir, file), "utf8");
       assert.ok(/^"use server";/m.test(source), "is a use-server file");
       const exports = [...source.matchAll(/export async function (\w+)\([^)]*\)[^{]*\{\s*\n([\s\S]*?)\n/g)];
       assert.ok(exports.length > 0, "exports at least one action");
       for (const match of exports) {
-        assert.match(match[2], /requireAdmin\(|requireAdminOrRedirect\(/, `${match[1]} must start by authorising the admin (first statement: ${match[2].trim()})`);
+        assert.match(match[2], /requireAdmin\(|requireAdminOrRedirect\(|requireStaff\(/, `${match[1]} must start by authorising the admin (first statement: ${match[2].trim()})`);
       }
     };
   }

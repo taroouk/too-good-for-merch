@@ -42,7 +42,7 @@ export async function runAll() {
   const renderer = new SharpMockupRenderer();
 
   return runSuite("template-resolution-parity", {
-    async "sanity check: the real BLACK and WHITE FITTED front template files are NOT the same native size"() {
+    async "sanity check: the BLACK and WHITE FITTED front photos now share one canvas size (5 Dec 2026)"() {
       const black = await sharp(await loadTemplateBuffer("FITTED", "BLACK", "front")).metadata();
       const white = await sharp(await loadTemplateBuffer("FITTED", "WHITE", "front")).metadata();
       // This is the root cause the fix works around, not something the fix
@@ -50,7 +50,8 @@ export async function runAll() {
       // resolution. If this ever stops being true (e.g. the assets get
       // re-exported to match), the parity assertions below should still
       // hold trivially.
-      assert.notEqual(black.width, white.width);
+      assert.equal(black.width, white.width);
+      assert.equal(black.height, white.height);
     },
 
     // NOTE: the template assets were replaced (2026-09-18) with a new

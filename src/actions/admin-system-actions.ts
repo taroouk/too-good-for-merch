@@ -118,13 +118,19 @@ export async function updateStoreSettingsAction(formData: FormData) {
       throw new AdminActionError("USD → EGP exchange rate must be a positive number.");
     }
 
+    const deliveryMinDays = Number(formData.get("deliveryMinDays") ?? 3);
+    const deliveryMaxDays = Number(formData.get("deliveryMaxDays") ?? 5);
+    if (!Number.isInteger(deliveryMinDays) || !Number.isInteger(deliveryMaxDays) || deliveryMinDays < 0 || deliveryMaxDays > 90 || deliveryMinDays > deliveryMaxDays) {
+      throw new AdminActionError("Delivery days must be whole numbers, 0–90, with the earliest not after the latest.");
+    }
+
     const previous = await prisma.storeSetting.findUnique({ where: { id: "store" } });
 
     await prisma.$transaction([
       prisma.storeSetting.upsert({
         where: { id: "store" },
-        update: { storeName, currency, taxRateBps: Math.round(taxRate * 100), shippingCents: Math.round(shipping * 100), usdToEgpRate },
-        create: { id: "store", storeName, currency, taxRateBps: Math.round(taxRate * 100), shippingCents: Math.round(shipping * 100), usdToEgpRate },
+        update: { storeName, currency, taxRateBps: Math.round(taxRate * 100), shippingCents: Math.round(shipping * 100), usdToEgpRate, deliveryMinDays, deliveryMaxDays },
+        create: { id: "store", storeName, currency, taxRateBps: Math.round(taxRate * 100), shippingCents: Math.round(shipping * 100), usdToEgpRate, deliveryMinDays, deliveryMaxDays },
       }),
       prisma.adminAuditLog.create({
         data: {
@@ -135,6 +141,8 @@ export async function updateStoreSettingsAction(formData: FormData) {
             currency,
             taxRate,
             shipping,
+            deliveryMinDays,
+            deliveryMaxDays,
             previousUsdToEgpRate: previous?.usdToEgpRate ?? null,
             usdToEgpRate,
           } as Prisma.InputJsonValue,

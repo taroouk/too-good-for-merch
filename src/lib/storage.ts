@@ -10,7 +10,8 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
   "image/svg+xml",
 ]);
-const MAX_ARTWORK_BYTES = 10 * 1024 * 1024;
+// Safety ceiling only (Fix List 4.2 asked for no size limit): far above any print file.
+const MAX_ARTWORK_BYTES = 90 * 1024 * 1024;
 
 function normalizeArtworkMimeType(mimeType: string) {
   const normalized = mimeType.trim().toLowerCase();
@@ -61,12 +62,12 @@ export async function uploadArtwork(file: File) {
     throw new ArtworkRejectedError("Artwork must be PNG, JPG, WEBP, or SVG.");
   }
   if (file.size <= 0 || file.size > MAX_ARTWORK_BYTES) {
-    throw new ArtworkRejectedError("Artwork file must be 10MB or smaller.");
+    throw new ArtworkRejectedError("This file is too large to upload (over 90 MB).");
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
+  let buffer = Buffer.from(await file.arrayBuffer());
   if (buffer.byteLength <= 0 || buffer.byteLength > MAX_ARTWORK_BYTES) {
-    throw new ArtworkRejectedError("Artwork file must be 10MB or smaller.");
+    throw new ArtworkRejectedError("This file is too large to upload (over 90 MB).");
   }
   if (!looksLikeAllowedArtwork(buffer, contentType)) {
     throw new ArtworkRejectedError("Artwork file content does not match its file type.");
@@ -77,6 +78,15 @@ export async function uploadArtwork(file: File) {
     const meta = await sharp(buffer).metadata().catch(() => null);
     if (meta?.width && meta?.height && artworkExceedsDimensionLimits(meta.width, meta.height)) {
       throw new ArtworkRejectedError("Artwork image is too large in pixels. Please use an image up to 6000 x 6000 pixels.");
+    }
+    // Fix List 6.1: phone photos carry an EXIF "orientation" flag instead of upright pixels. Browsers honour the flag
+    // but the server-side mockup renderer does not, so the print came out sideways. Bake the rotation in once here.
+    if (meta?.orientation && meta.orientation > 1) {
+      const upright = sharp(buffer).rotate();
+      const rotated = await (meta.format === "png" ? upright.png() : meta.format === "webp" ? upright.webp({ quality: 95 }) : upright.jpeg({ quality: 95 }))
+        .toBuffer()
+        .catch(() => null);
+      if (rotated) buffer = rotated;
     }
   }
   if (contentType === "image/svg+xml" && !isSvgContentSafe(buffer)) {

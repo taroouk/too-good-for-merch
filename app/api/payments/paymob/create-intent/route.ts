@@ -1,6 +1,7 @@
+import { validateShippingAddress } from "src/lib/orders/customer";
+import { getOrCreateShopperId } from "src/studio/authz";
 import { PaymentAttemptStatus, PaymentMethod, PaymentStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { auth } from "src/auth";
 import { apiError, readJsonObject } from "src/lib/api/responses";
 import { prisma } from "src/lib/prisma";
 import {
@@ -95,8 +96,8 @@ function termsRequiredResponse(termsChanged: boolean) {
   return NextResponse.json(
     {
       error: termsChanged
-        ? "Our Terms & Conditions or Refund Policy changed since you agreed. Please review and accept them to continue."
-        : "Please accept the Terms & Conditions and Refund Policy to continue.",
+        ? "Our Terms of Service or Refund Policy changed since you agreed. Please review and accept them to continue."
+        : "Please accept the Terms of Service and Refund Policy to continue.",
       code: "TERMS_NOT_ACCEPTED",
       termsChanged,
     },
@@ -104,13 +105,45 @@ function termsRequiredResponse(termsChanged: boolean) {
   );
 }
 
-export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return apiError("Sign in to continue.", 401);
-  }
+function cleanText(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().slice(0, max);
+  return trimmed || null;
+}
 
-  const limit = await rateLimit(req, `checkout:${session.user.id}`, 12, 10 * 60 * 1000);
+function checkoutExtras(company: unknown, sameAsShipping: unknown, billing: unknown) {
+  if (company === undefined && sameAsShipping === undefined && billing === undefined) return null;
+  const shippingCompany = cleanText(company, 120);
+  if (sameAsShipping !== false) {
+    return {
+      shippingCompany, billingSameAsShipping: true,
+      billingCountry: null, billingAddressLine1: null, billingAddressLine2: null, billingCity: null, billingRegion: null, billingPostalCode: null,
+    };
+  }
+  let address;
+  try {
+    address = validateShippingAddress(billing);
+  } catch {
+    throw new CheckoutError("Please complete the billing address (street and city).", 400, "BILLING_INVALID");
+  }
+  return {
+    shippingCompany,
+    billingSameAsShipping: false,
+    billingCountry: address.country,
+    billingAddressLine1: address.line1,
+    billingAddressLine2: address.line2 || null,
+    billingCity: address.city,
+    billingRegion: address.region || null,
+    billingPostalCode: address.postalCode || null,
+  };
+}
+
+export async function POST(req: Request) {
+  // The signed-in customer, or a guest shopper (no account needed -- guest checkout, Fix List 5.5a). The guest is a
+  // real User row scoped exactly like an account, so every ownership check below is unchanged.
+  const shopperId = await getOrCreateShopperId();
+
+  const limit = await rateLimit(req, `checkout:${shopperId}`, 12, 10 * 60 * 1000);
   if (!limit.ok) {
     return apiError(
       "Too many checkout attempts. Please try again later.",
@@ -120,7 +153,7 @@ export async function POST(req: Request) {
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: shopperId },
     select: { blockedAt: true },
   });
   if (!user || user.blockedAt) {
@@ -154,9 +187,11 @@ export async function POST(req: Request) {
   let attemptId: string | null = null;
 
   try {
+    // Checked before any order exists, so a bad billing address never leaves an order behind.
+    const extras = checkoutExtras(body.company, body.billingSameAsShipping, body.billingAddress);
     if (typeof body.orderId === "string" && body.orderId) {
       order = await prisma.order.findFirst({
-        where: { id: body.orderId, userId: session.user.id },
+        where: { id: body.orderId, userId: shopperId },
         include: { items: true },
       });
       if (!order) throw new CheckoutError("Order not found.", 404);
@@ -202,13 +237,13 @@ export async function POST(req: Request) {
       }
     } else if (body.cart === true) {
       // One checkout for the whole bag: the server reads the bag itself, nothing about items comes from the client.
-      order = await createCartCheckoutOrder(session.user.id, {
+      order = await createCartCheckoutOrder(shopperId, {
         customer: customerInput(body.customer),
         shippingAddress: body.shippingAddress,
         expectedTotalCents: body.expectedTotalCents,
       });
     } else {
-      order = await createCheckoutOrder(session.user.id, {
+      order = await createCheckoutOrder(shopperId, {
         buildId: typeof body.buildId === "string" ? body.buildId : "",
         customer: customerInput(body.customer),
         shippingAddress: body.shippingAddress,
@@ -220,6 +255,10 @@ export async function POST(req: Request) {
     // Record the consent against the order, with the revision of the Terms / Refund pages that was live -- the
     // evidence that this customer agreed to exactly this text before paying. Only when it was given in THIS request:
     // a retry that relies on the stored consent must not overwrite it.
+    // Company and a different billing address (Fix List 5.5c/5.5g): stored on the order for the team; delivery and the
+    // Paymob request still use the validated delivery address exactly as before.
+    if (extras) await prisma.order.update({ where: { id: order.id }, data: extras });
+
     if (body.acceptTerms === true) {
       await prisma.order.update({
         where: { id: order.id },
@@ -392,7 +431,7 @@ export async function POST(req: Request) {
     }
     const failure = errorResponse(error, order?.id);
     await recordCheckoutFailure({
-      userId: session.user.id,
+      userId: shopperId,
       buildId: typeof body.buildId === "string" ? body.buildId : null,
       orderId: order?.id ?? null,
       code: failure.headers.get("x-checkout-code") ?? "UNKNOWN",

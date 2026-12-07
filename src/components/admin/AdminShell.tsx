@@ -7,19 +7,19 @@ import SidebarNav from "src/components/admin/SidebarNav";
 import MobileNav from "src/components/admin/MobileNav";
 import { MenuIcon } from "src/components/admin/ui/icons";
 
-export default function AdminShell({ children, email }: { children: React.ReactNode; email?: string | null }) {
+export default function AdminShell({ children, email, operations = false }: { children: React.ReactNode; email?: string | null; operations?: boolean }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-admin-canvas text-admin-ink">
       <AdminFlash />
-      <SidebarNav email={email} collapsed={collapsed} onToggleCollapse={() => setCollapsed((value) => !value)} />
-      <MobileNav email={email} open={mobileOpen} onOpenChange={setMobileOpen} />
+      <SidebarNav email={email} operations={operations} collapsed={collapsed} onToggleCollapse={() => setCollapsed((value) => !value)} />
+      <MobileNav email={email} operations={operations} open={mobileOpen} onOpenChange={setMobileOpen} />
 
       <div className={`transition-[padding] duration-150 ${collapsed ? "lg:pl-[76px]" : "lg:pl-64"}`}>
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-admin-border bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
-          <Link href="/admin" className="whitespace-nowrap text-sm font-semibold text-admin-ink">
+          <Link href={operations ? "/admin/orders" : "/admin"} className="whitespace-nowrap text-sm font-semibold text-admin-ink">
             TOO GOOD FOR MERCH
           </Link>
           <button

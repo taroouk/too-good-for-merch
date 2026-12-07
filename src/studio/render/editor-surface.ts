@@ -100,19 +100,19 @@ const EDITOR_FRAMES: Record<GarmentSide, GarmentFrame> = {
 const TEMPLATE_ASPECTS: Record<ProductType, Record<GarmentColor, Record<GarmentSide, number>>> = {
   // Re-measured 28 Nov 2026 after all 8 model photos were replaced.
   FITTED: {
-    WHITE: { front: 820 / 1407, back: 715 / 1911 },
-    BLACK: { front: 919 / 1649, back: 617 / 1416 },
-    CUSTOM: { front: 820 / 1407, back: 715 / 1911 },
+    WHITE: { front: 971 / 1390, back: 971 / 1390 },
+    BLACK: { front: 971 / 1390, back: 971 / 1390 },
+    CUSTOM: { front: 971 / 1390, back: 971 / 1390 },
   },
   OVERSIZED: {
-    WHITE: { front: 950 / 1655, back: 841 / 1867 },
-    BLACK: { front: 803 / 1416, back: 756 / 1416 },
-    CUSTOM: { front: 950 / 1655, back: 841 / 1867 },
+    WHITE: { front: 971 / 1390, back: 971 / 1390 },
+    BLACK: { front: 971 / 1390, back: 971 / 1390 },
+    CUSTOM: { front: 971 / 1390, back: 971 / 1390 },
   },
   CUSTOM: {
-    WHITE: { front: 820 / 1407, back: 715 / 1911 },
-    BLACK: { front: 919 / 1649, back: 617 / 1416 },
-    CUSTOM: { front: 820 / 1407, back: 715 / 1911 },
+    WHITE: { front: 971 / 1390, back: 971 / 1390 },
+    BLACK: { front: 971 / 1390, back: 971 / 1390 },
+    CUSTOM: { front: 971 / 1390, back: 971 / 1390 },
   },
 };
 

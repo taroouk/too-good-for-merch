@@ -146,7 +146,7 @@ export default function PriceGridEditor({
                   // Above 100 EGP per USD a cent is worth more than a pound: say what customers will really see.
                   const rounded = unit === "EGP" && rate && edit?.unit === "EGP" && usd != null && usd > 0 && Number(edit.raw) !== usdToEgp(usd, rate) ? usdToEgp(usd, rate) : null;
                   return (
-                    <td key={`${column.product}|${column.fabric}`} className={`border-b border-admin-border px-2 py-1.5 align-top ${isChanged ? "bg-amber-50" : ""}`}>
+                    <td key={`${column.product}|${column.fabric}`} className={`border-b border-admin-border px-2 py-1.5 align-top ${isChanged ? "bg-amber-50" : status === "Not priced" && column.editable ? "bg-red-50" : ""}`}>
                       <input
                         type="number"
                         step={unit === "EGP" ? "1" : "0.01"}
@@ -158,7 +158,7 @@ export default function PriceGridEditor({
                         aria-label={`${column.product} ${column.fabric} ${cell.minQty}-${cell.maxQty} unit price in ${unit}`}
                         onChange={(event) => setEdits((current) => new Map(current).set(key, { raw: event.target.value, unit }))}
                         className={`h-10 w-full rounded-lg border px-2.5 text-right text-sm tabular-nums outline-none focus:border-admin-ink disabled:bg-admin-canvas disabled:text-admin-faint ${
-                          bad ? "border-red-400" : isChanged ? "border-amber-400 bg-white" : "border-admin-border-strong bg-white"
+                          bad || (status === "Not priced" && column.editable) ? "border-red-400" : isChanged ? "border-amber-400 bg-white" : "border-admin-border-strong bg-white"
                         } ${cell.source === "default" && !isChanged ? "text-admin-muted" : "font-semibold text-admin-ink"}`}
                       />
                       <div className="mt-1 flex items-center justify-between gap-2 px-0.5 text-xs">

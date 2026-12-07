@@ -56,6 +56,9 @@ type TryOn3DPreviewProps = {
   // The generated mockup for each side (shown instead of the live overlays
   // while it is fresh).
   mockups: Record<PreviewSide, PreviewSideMockup>;
+  // Sides whose mockup is being made right now: covered by a loading message rather than showing a picture that
+  // isn't the final one (Fix List 3.4: "slow is OK, wrong is not").
+  generatingSides?: PreviewSide[];
 };
 
 // هنا دي صور الموديلز الأصلية بتاعتك بدون أي تغيير
@@ -170,6 +173,7 @@ export default function TryOn3DPreview({
   artworks,
   activePlacement,
   mockups,
+  generatingSides = [],
 }: TryOn3DPreviewProps) {
   const [previewSide, setPreviewSide] = useState<PreviewSide>("front");
 
@@ -245,6 +249,11 @@ export default function TryOn3DPreview({
   // guess that can silently drift out of sync with the asset files again.
   const fallbackAspectRatio = useMemo(() => getTemplateAspectRatio(previewSide), [previewSide]);
   const previewAspectRatio = useImageAspectRatio(modelImage, fallbackAspectRatio);
+  // Fix List 1.1: the box keeps the FRONT photo's shape for both sides, so a narrower/taller back photo is fitted to the
+  // same height instead of growing the box (which made the back model look bigger than the front one).
+  const boxAspectRatio = useImageAspectRatio(frontImage, getTemplateAspectRatio("front"));
+  const coverMessage =
+    loadState === "loading" ? "Loading preview…" : generatingSides.includes(previewSide) ? "Creating your preview…" : null;
 
   // Overlays belong to the photo that is ON SCREEN: its side's artworks, unless that photo is a generated mockup (print baked in).
   const sideArtworks = useMemo(
@@ -263,6 +272,26 @@ export default function TryOn3DPreview({
   // percentages were still laid out over the whole box: the print landed away from the garment (found 8 Nov 2026
   // with the new 1024x1536 Oversized Black photo). So the photo and its artwork share ONE stage that has exactly
   // the photo's ratio and is the largest such box that fits the content area.
+  // The frame is exactly as wide as the photo needs at the frame's height (all 8 model photos share one canvas shape), so
+  // the model fills the frame instead of floating in extra white at the sides.
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || !(boxAspectRatio > 0)) return;
+    const fit = () => {
+      const cs = getComputedStyle(node);
+      const contentH = node.clientHeight - parseFloat(cs.paddingTop || "0") - parseFloat(cs.paddingBottom || "0");
+      if (contentH > 0) node.style.setProperty("width", `${Math.round(contentH * boxAspectRatio + parseFloat(cs.paddingLeft || "0") + parseFloat(cs.paddingRight || "0"))}px`, "important");
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+      node.style.removeProperty("width");
+    };
+  }, [boxAspectRatio]);
   const [contentBox, setContentBox] = useState({ w: 0, h: 0 });
   useEffect(() => {
     const node = containerRef.current;
@@ -281,7 +310,10 @@ export default function TryOn3DPreview({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const stageWidth = contentBox.w > 0 && contentBox.h > 0 ? Math.min(contentBox.w, contentBox.h * previewAspectRatio) : 0;
+  // The model sits a little smaller than the frame (owner request, 6 Dec 2026): ~8% breathing room, same for every photo.
+  const PREVIEW_MODEL_SCALE = 0.92;
+  const stageWidth =
+    contentBox.w > 0 && contentBox.h > 0 ? Math.min(contentBox.w, contentBox.h * previewAspectRatio) * PREVIEW_MODEL_SCALE : 0;
   const stageHeight = stageWidth > 0 ? stageWidth / previewAspectRatio : 0;
   const containerWidth = stageWidth;
 
@@ -298,13 +330,13 @@ export default function TryOn3DPreview({
           <div className="studio-preview-kicker">Live Model Preview</div>
           <div className="studio-preview-label">{getPreviewLabel(product, color)}</div>
         </div>
-        <div className="studio-preview-status" data-testid="model-status"><span />{loadState === "loading" ? "Loading" : loadState === "failed" ? "Unavailable" : "Ready"}</div>
+        <div className="studio-preview-status" data-testid="model-status"><span />{coverMessage ? "Loading" : loadState === "failed" ? "Unavailable" : "Ready"}</div>
       </div>
 
       <div
         ref={containerRef}
         className="studio-preview-inner studio-preview-inner-clean flex items-center justify-center relative w-full bg-white"
-        style={{ aspectRatio: previewAspectRatio }}
+        style={{ aspectRatio: boxAspectRatio }}
       >
         
         <div
@@ -321,6 +353,18 @@ export default function TryOn3DPreview({
           className="w-full h-full object-contain block relative studio-model-image"
           draggable={false}
         />
+        {coverMessage && loadState !== "failed" ? (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="model-loading"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white text-center"
+            style={{ zIndex: 40 }}
+          >
+            <span className="studio-mockup-spinner" aria-hidden="true" />
+            <div className="studio-preview-label">{coverMessage}</div>
+          </div>
+        ) : null}
         {loadState === "failed" ? (
           <div
             role="alert"

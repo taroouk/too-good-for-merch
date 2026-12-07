@@ -1,6 +1,6 @@
 import { PaymentStatus, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { auth } from "src/auth";
+import { getUserId } from "src/studio/authz"; // the signed-in customer or a guest shopper (guest checkout)
 import { isAdminSession } from "src/lib/admin/auth";
 import { prisma } from "src/lib/prisma";
 import { duplicateReviewIdsFor } from "src/lib/orders/duplicate-review-db";
@@ -8,8 +8,8 @@ import { duplicateReviewIdsFor } from "src/lib/orders/duplicate-review-db";
 export const dynamic = "force-dynamic";
 
 async function statusResponse(orderId: string) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const viewerId = await getUserId();
+  if (!viewerId && !(await isAdminSession())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -28,7 +28,7 @@ async function statusResponse(orderId: string) {
     },
   });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-  if (order.userId !== session.user.id && !(await isAdminSession())) {
+  if ((!viewerId || order.userId !== viewerId) && !(await isAdminSession())) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 
@@ -78,12 +78,12 @@ export async function GET(req: Request) {
   // The Paymob order number is not a secret (it is a small sequential integer), so this endpoint must not turn it into an internal order
   // id or a payment state for just anyone: the specific destination is only revealed to the order's own customer (their session is
   // present: this is their browser coming back). Everyone else lands on the generic list, which asks them to sign in.
-  const session = await auth();
+  const viewerId = await getUserId();
   const order = await prisma.order.findFirst({
     where: { paymobOrderId: remoteOrderId },
     select: { id: true, userId: true, paymentStatus: true },
   });
-  if (!order || !session?.user?.id || order.userId !== session.user.id) return topLevelRedirect("/orders");
+  if (!order || !viewerId || order.userId !== viewerId) return topLevelRedirect("/orders");
 
   const destination =
     order.paymentStatus === PaymentStatus.PAID

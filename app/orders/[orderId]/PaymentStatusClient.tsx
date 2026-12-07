@@ -118,8 +118,8 @@ export default function PaymentStatusClient({
         <label className="mt-4 flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
           <input type="checkbox" checked={consentTicked} onChange={(event) => setConsentTicked(event.target.checked)} className="mt-1" />
           <span>
-            {needsConsent.changed ? "Our Terms & Conditions or Refund & Returns Policy changed since you placed this order. " : ""}
-            I agree to the <a href="/legal/terms" className="underline" target="_blank" rel="noreferrer">Terms &amp; Conditions</a> and{" "}
+            {needsConsent.changed ? "Our Terms of Service or Refund & Returns Policy changed since you placed this order. " : ""}
+            I agree to the <a href="/legal/terms" className="underline" target="_blank" rel="noreferrer">Terms of Service</a> and{" "}
             <a href="/legal/refunds" className="underline" target="_blank" rel="noreferrer">Refund &amp; Returns Policy</a>, and understand my order is made to order.
           </span>
         </label>

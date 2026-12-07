@@ -84,6 +84,24 @@ export function upsertPlacementsInNotes(
   }
 }
 
+// The customer's own words from a notes field, without the placement data the Studio stores there
+// (a JSON object such as {"placements":[...]} or a PLACEMENTS=... tag). Null when nothing is left.
+export function customerNotesText(notes?: string | null): string | null {
+  const clean = (notes ?? "").trim();
+  if (!clean) return null;
+  try {
+    const parsed = JSON.parse(clean) as unknown;
+    if (parsed && typeof parsed === "object") {
+      const own = (parsed as Record<string, unknown>).notes;
+      return typeof own === "string" && own.trim() ? own.trim() : null;
+    }
+  } catch {
+    // Plain text: fall through.
+  }
+  const text = clean.replace(/PLACEMENTS=[A-Z_,]+/g, "").trim();
+  return text || null;
+}
+
 export function placementsOrDefault(value: unknown): PlacementKey[] {
   const placements = normalizePlacements(value);
   return placements.length ? placements : DEFAULT_PLACEMENTS;

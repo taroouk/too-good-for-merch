@@ -31,3 +31,11 @@ export function isAdminAccessAllowed(user: AdminAccessRecord | null | undefined)
   if (user.blockedAt) return false;
   return true;
 }
+
+// Fix List 7.10: the operations team (role OPERATIONS) may use a few admin areas only (see staff-areas.ts).
+// An ADMIN always counts as staff. Blocked accounts are never staff.
+export function isStaffAccessAllowed(user: AdminAccessRecord | null | undefined): boolean {
+  if (!user) return false;
+  if (user.blockedAt) return false;
+  return user.role === "ADMIN" || user.role === "OPERATIONS";
+}

@@ -31,8 +31,14 @@ export async function proxy(request: NextRequest) {
     login.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(login);
   }
-  return NextResponse.next();
+  // Fix List 7.10: tell the admin layout which page is being opened, so it can keep the operations team inside its
+  // own areas. Always overwritten here, so a client cannot supply its own value.
+  const headers = new Headers(request.headers);
+  headers.set(ADMIN_PATH_HEADER, request.nextUrl.pathname);
+  return NextResponse.next({ request: { headers } });
 }
+
+const ADMIN_PATH_HEADER = "x-tgfm-admin-path";
 
 // /api/admin/:path* is included here too as a cheap early reject for
 // unauthenticated requests, matching /admin/:path*'s treatment -- but this

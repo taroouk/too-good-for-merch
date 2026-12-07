@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "src/auth";
 import { prisma } from "src/lib/prisma";
+import { getGuestShopperId } from "src/lib/auth/guest-shopper";
 
 // Wrapped in React's cache() so a single request tree (e.g. a Studio
 // project's layout.tsx AND its page.tsx, which both need the current
@@ -16,7 +17,9 @@ export const getUserId = cache(async (): Promise<string | null> => {
   const session = await auth();
   const sessionUserId = session?.user?.id;
 
-  if (!sessionUserId) return null;
+  // Signed out: a guest shopper (guest checkout, Fix List 5.5a) stands in, so the bag, checkout and order pages work
+  // without an account. Null when the visitor has never added to a bag or checked out.
+  if (!sessionUserId) return getGuestShopperId();
 
   // A transient DB outage here must never surface as an unhandled 500 with a
   // raw Prisma stack trace (internal file paths + DB hostname) on every
@@ -44,4 +47,13 @@ export async function requireUserId(callbackUrl: string = "/studio") {
   const userId = await getUserId();
   if (!userId) redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   return userId;
+}
+
+// Bag / checkout: the signed-in customer, or a guest shopper created on the spot (guest checkout, Fix List 5.5a).
+// Server actions and route handlers only (may set the guest cookie).
+export async function getOrCreateShopperId(): Promise<string> {
+  const userId = await getUserId();
+  if (userId) return userId;
+  const { getOrCreateGuestShopperId } = await import("src/lib/auth/guest-shopper");
+  return getOrCreateGuestShopperId();
 }

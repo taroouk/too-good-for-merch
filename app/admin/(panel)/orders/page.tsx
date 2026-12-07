@@ -13,8 +13,12 @@ import Pagination, { getPageCount, pageHref } from "src/components/admin/ui/Pagi
 import { Table, Tbody, Td, Th, Thead } from "src/components/admin/ui/Table";
 import TableCardSwitch from "src/components/admin/ui/TableCardSwitch";
 import { buttonClass } from "src/components/admin/ui/Button";
-import { ORDER_STATUS_LABELS, orderStatusTone, paymentStatusTone } from "src/components/admin/ui/status";
+
 import OrderSides from "src/components/admin/OrderSides";
+import { AWAITING_PAYMENT_WHERE, TO_FULFIL_WHERE } from "src/lib/admin/order-filters";
+import { adminNextStep, adminOrderState, parseShortOrderNumber, shortOrderNumber } from "src/lib/admin/order-state";
+import { updateOrderStatusAction } from "src/actions/admin-order-actions";
+import type { OrderStatusKey } from "src/lib/orders/status-flow";
 import { ORDER_TOTAL_FILTER_HINT, orderTotalFilterLabel } from "src/lib/orders/display";
 
 const PAGE_SIZE = 25;
@@ -23,7 +27,8 @@ function money(cents: number, currency: string) {
   return new Intl.NumberFormat("en", { style: "currency", currency }).format(cents / 100);
 }
 
-const FILTERS = ["all", "pending", "paid", "failed", "refunded"] as const;
+const FILTERS = ["all", "to-fulfil", "pending", "paid", "failed", "refunded"] as const;
+const FILTER_LABELS: Record<(typeof FILTERS)[number], string> = { all: "All", "to-fulfil": "To fulfil", pending: "Not paid", paid: "Paid", failed: "Payment failed", refunded: "Refunded" };
 
 export default async function AdminOrdersPage({
   searchParams,
@@ -39,9 +44,9 @@ export default async function AdminOrdersPage({
   const maxTotal = query.maxTotal ?? "";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
 
-  const statusWhere: Prisma.EnumPaymentStatusFilter | undefined = filter === "pending"
-    ? { in: [PaymentStatus.UNPAID, PaymentStatus.PENDING] }
-    : ["paid", "failed", "refunded"].includes(filter)
+  // Same definitions as the dashboard tiles, so the numbers match (Fix List 7.1).
+  const filterWhere: Prisma.OrderWhereInput | undefined = filter === "to-fulfil" ? TO_FULFIL_WHERE : filter === "pending" ? AWAITING_PAYMENT_WHERE : undefined;
+  const statusWhere: Prisma.EnumPaymentStatusFilter | undefined = ["paid", "failed", "refunded"].includes(filter)
       ? { equals: filter.toUpperCase() as PaymentStatus }
       : undefined;
   const createdAtWhere: Prisma.DateTimeFilter | undefined = from || to
@@ -59,22 +64,26 @@ export default async function AdminOrdersPage({
       }
     : undefined;
   const where: Prisma.OrderWhereInput = {
+    ...(filterWhere ?? {}),
     ...(statusWhere ? { paymentStatus: statusWhere } : {}),
     ...(createdAtWhere ? { createdAt: createdAtWhere } : {}),
     ...(totalCentsWhere ? { totalCents: totalCentsWhere } : {}),
     ...(q ? { OR: [
+      ...(parseShortOrderNumber(q) != null ? [{ displayNumber: parseShortOrderNumber(q) as number }] : []),
       { orderNumber: { contains: q, mode: "insensitive" } },
       { customerName: { contains: q, mode: "insensitive" } },
       { customerPhone: { contains: q, mode: "insensitive" } },
     ] } : {}),
   };
 
-  const [orders, matchingCount, statusCounts] = await Promise.all([
+  const [orders, matchingCount, statusCounts, ...tileCounts] = await Promise.all([
     prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: { items: true, notes: { select: { id: true } } } }),
     prisma.order.count({ where }),
     // Global counts, independent of the current filters -- an overview
     // that stays stable while the table below is filtered.
     prisma.order.groupBy({ by: ["status"], _count: true }),
+    prisma.order.count({ where: AWAITING_PAYMENT_WHERE }),
+    prisma.order.count({ where: TO_FULFIL_WHERE }),
   ]);
   const countByStatus = new Map(statusCounts.map((row) => [row.status, row._count]));
   const totalOrderCount = statusCounts.reduce((sum, row) => sum + row._count, 0);
@@ -106,11 +115,11 @@ export default async function AdminOrdersPage({
 
         <section className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 xl:grid-cols-7">
           <StatCard label="Total" value={totalOrderCount} tone="dark" />
-          <StatCard label="Pending" value={countByStatus.get(OrderStatus.NEW) ?? 0} tone="warning" />
-          <StatCard label="Paid" value={countByStatus.get(OrderStatus.PAID) ?? 0} tone="success" />
-          <StatCard label="Processing" value={countByStatus.get(OrderStatus.IN_PRODUCTION) ?? 0} tone="info" />
+          <StatCard label="Not paid" value={tileCounts[0]} tone="warning" />
+          <StatCard label="To fulfil" value={tileCounts[1]} tone="success" />
+          <StatCard label="In production" value={countByStatus.get(OrderStatus.IN_PRODUCTION) ?? 0} tone="info" />
           <StatCard label="Shipped" value={countByStatus.get(OrderStatus.SHIPPED) ?? 0} tone="info" />
-          <StatCard label="Completed" value={countByStatus.get(OrderStatus.COMPLETED) ?? 0} />
+          <StatCard label="Delivered" value={countByStatus.get(OrderStatus.COMPLETED) ?? 0} />
           <StatCard label="Cancelled" value={countByStatus.get(OrderStatus.CANCELLED) ?? 0} tone="danger" />
         </section>
 
@@ -129,7 +138,7 @@ export default async function AdminOrdersPage({
                     href={`/admin/orders?status=${item}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                     className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold capitalize ${filter === item ? "bg-admin-ink text-white" : "bg-black/5 text-admin-muted"}`}
                   >
-                    {item}
+                    {FILTER_LABELS[item]}
                   </Link>
                 ))}
               </div>
@@ -170,17 +179,16 @@ export default async function AdminOrdersPage({
                     <Th>Order</Th>
                     <Th>Customer</Th>
                     <Th>Date</Th>
-                    <Th>Payment</Th>
-                    <Th>Fulfillment</Th>
+                    <Th>Status</Th>
                     <Th align="right">Total</Th>
-                    <Th />
+                    <Th align="right">Next step</Th>
                   </tr>
                 </Thead>
                 <Tbody>
                   {orders.map((order) => (
                     <tr key={order.id} className="transition hover:bg-black/[.018]">
                       <Td>
-                        <p className="font-semibold text-admin-ink">{order.orderNumber}</p>
+                        <Link href={`/admin/orders/${order.id}`} className="text-base font-semibold text-admin-ink hover:underline">{shortOrderNumber(order)}</Link>
                         <p className="mt-1 text-xs text-admin-faint">{order.items.length} item{order.items.length === 1 ? "" : "s"} · {order.notes.length} note{order.notes.length === 1 ? "" : "s"}</p>
                         <OrderSides items={order.items} />
                       </Td>
@@ -189,12 +197,9 @@ export default async function AdminOrdersPage({
                         <p className="mt-1 text-xs text-admin-faint">{order.customerPhone ?? order.customerEmail ?? "—"}</p>
                       </Td>
                       <Td className="text-admin-muted">{order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</Td>
-                      <Td><Badge tone={paymentStatusTone(order.paymentStatus)}>{order.paymentStatus}</Badge></Td>
-                      <Td><Badge tone={orderStatusTone(order.status)}>{ORDER_STATUS_LABELS[order.status]}</Badge></Td>
+                      <Td><Badge tone={adminOrderState(stateInput(order)).tone}>{adminOrderState(stateInput(order)).word}</Badge></Td>
                       <Td align="right" className="font-semibold text-admin-ink">{money(order.totalCents, order.currency)}</Td>
-                      <Td align="right">
-                        <Link href={`/admin/orders/${order.id}`} className={buttonClass({ variant: "outline", size: "sm" })}>View →</Link>
-                      </Td>
+                      <Td align="right"><NextStepButton order={order} /></Td>
                     </tr>
                   ))}
                 </Tbody>
@@ -206,15 +211,14 @@ export default async function AdminOrdersPage({
                   <Link key={order.id} href={`/admin/orders/${order.id}`} className="block px-4 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-semibold text-admin-ink">{order.orderNumber}</p>
+                        <p className="text-base font-semibold text-admin-ink">{shortOrderNumber(order)}</p>
                         <p className="mt-1 text-xs text-admin-faint">{order.customerName ?? "No name"}</p>
                         <OrderSides items={order.items} />
                       </div>
                       <p className="shrink-0 font-semibold text-admin-ink">{money(order.totalCents, order.currency)}</p>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <Badge tone={paymentStatusTone(order.paymentStatus)}>{order.paymentStatus}</Badge>
-                      <Badge tone={orderStatusTone(order.status)}>{ORDER_STATUS_LABELS[order.status]}</Badge>
+                      <Badge tone={adminOrderState(stateInput(order)).tone}>{adminOrderState(stateInput(order)).word}</Badge>
                       <span className="text-xs text-admin-faint">{order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>
                     </div>
                   </Link>
@@ -233,5 +237,29 @@ export default async function AdminOrdersPage({
         </Card>
       </div>
     </main>
+  );
+}
+
+type ListOrder = { id: string; status: OrderStatus; paymentStatus: PaymentStatus; displayNumber: number; orderNumber: string };
+
+function stateInput(order: ListOrder) {
+  return { status: order.status as OrderStatusKey, paymentStatus: order.paymentStatus, displayNumber: order.displayNumber, orderNumber: order.orderNumber };
+}
+
+// Fix List 7.3: the one next step as a button. Shipping needs courier details, so it opens the order's shipping form.
+function NextStepButton({ order }: { order: ListOrder }) {
+  const next = adminNextStep(stateInput(order));
+  if (!next) {
+    return <Link href={`/admin/orders/${order.id}`} className={buttonClass({ variant: "outline", size: "sm" })}>Open</Link>;
+  }
+  if (next.kind === "ship") {
+    return <Link href={`/admin/orders/${order.id}#shipping`} className={buttonClass({ size: "sm" })}>{next.label}</Link>;
+  }
+  return (
+    <form action={updateOrderStatusAction}>
+      <input type="hidden" name="id" value={order.id} />
+      <input type="hidden" name="status" value={next.to} />
+      <button type="submit" className={buttonClass({ size: "sm" })}>{next.label}</button>
+    </form>
   );
 }

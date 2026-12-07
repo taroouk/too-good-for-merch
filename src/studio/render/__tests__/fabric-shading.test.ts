@@ -156,7 +156,7 @@ export async function runAll() {
     "the default model is gentle and bounded: the print's slope per level of cloth brightness stays small (and the blur is float, so there are no 8-bit steps)"() {
       // relativeGain / max(mean, relativeFloor) per cloth level: ~1.5% on bright cloth,
       // 1.5% on dark cloth (the floor), i.e. <= ~3.9 levels of a white print per cloth level.
-      for (const [mean, max] of [[30, 4.0], [120, 3.2], [245, 1.7]] as const) {
+      for (const [mean, max] of [[30, 4.8], [120, 3.9], [245, 2.1]] as const) { // relativeGain 1.8: deeper folds
         const step = Math.abs(shadingMultiplier(mean + 1, mean, 8, DEFAULT_FABRIC_SHADING) - shadingMultiplier(mean, mean, 8, DEFAULT_FABRIC_SHADING));
         assert.ok(step * 255 < max, `mean ${mean}: one cloth level moves a white print by ${(step * 255).toFixed(2)} levels`);
       }
@@ -198,9 +198,10 @@ export async function runAll() {
       const garment = await solid(40, 20, [250, 250, 250]);
       const out = await applyFabricShading(artwork, garment);
       const px = await pixelAt(out, 20, 10);
-      assert.equal(px.r, 255);
-      assert.equal(px.g, 0);
-      assert.equal(px.b, 0);
+      // Ink also sits ~8% muted on light cloth (inkOnCloth.mute): pure red lands near 241 / 6 / 6, still unmistakably red.
+      assert.ok(px.r >= 232 && px.r <= 255, `red ${px.r}`);
+      assert.ok(px.g <= 15, `green ${px.g}`);
+      assert.ok(px.b <= 15, `blue ${px.b}`);
     },
 
     async "a fold reaches DARK ink too -- the case a multiply-only model cannot serve"() {

@@ -1,3 +1,4 @@
+import { BESPOKE_WAITING_WHERE } from "src/lib/admin/order-filters";
 import { PaymentStatus } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
 import { getPaymobHealth, isEnvConfigured } from "src/lib/admin/paymob-health";
@@ -46,13 +47,13 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       level: skew === "ok" ? "ok" : skew === "db-behind" ? "fail" : "warn",
       detail:
         skew === "ok"
-          ? `Up to date (${EXPECTED_LATEST_MIGRATION}).`
+          ? "Up to date."
           : skew === "db-behind"
-            ? `The database is BEHIND this deployment (latest applied: ${rows[0]?.migration_name ?? "none"}). Run npm run db:migrate:deploy.`
-            : `The database is AHEAD of this deployment (latest applied: ${rows[0]?.migration_name}). Deploy the latest code, or an older server may fail to save orders.`,
+            ? "The database needs an update. Ask your developer to apply the latest database changes, or new orders may fail to save."
+            : "The website is older than the database. Ask your developer to publish the latest website version.",
     });
   } catch {
-    checks.push({ id: "migrations", label: "Database migrations", level: "warn", detail: "Couldn't read the migration history." });
+    checks.push({ id: "migrations", label: "Database migrations", level: "warn", detail: "Could not check if the database is up to date." });
   }
 
   const required = [
@@ -65,7 +66,7 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
     id: "env",
     label: "Core environment",
     level: missingEnv.length ? "fail" : "ok",
-    detail: missingEnv.length ? `Missing: ${missingEnv.map((item) => item.name).join(", ")}` : "Auth and database variables are set.",
+    detail: missingEnv.length ? "Some login and database settings are missing. Sign-in or saving orders may not work. Ask your developer." : "Login and database settings are in place.",
   });
 
   const paymob = getPaymobHealth();
@@ -73,7 +74,7 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
     id: "paymob-config",
     label: "Paymob credentials",
     level: paymob.allConfigured ? "ok" : "fail",
-    detail: paymob.allConfigured ? "All required credentials are set." : `Missing: ${paymob.missingRequired.map((item) => item.envVar).join(", ")}`,
+    detail: paymob.allConfigured ? "Online payment is set up." : "Online payment is not fully set up. Customers cannot pay until it is.",
     href: "/admin/settings",
   });
 
@@ -92,7 +93,7 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       email.level !== "ok"
         ? email.detail
         : emailFailures > 0
-          ? `${emailFailures} email(s) failed to send in the last 24h — open the audit log (Email failed) to see why.`
+          ? `${emailFailures} email(s) to customers did not send in the last day.`
           : email.detail,
     href: emailFailures > 0 ? `/admin/audit?action=${EMAIL_FAILED_ACTION}` : "/admin/system",
   });
@@ -107,7 +108,7 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       prisma.webhookEvent.count({ where: { validSignature: true, processed: false, errorMessage: { not: null }, createdAt: { gte: new Date(now - 72 * HOUR) } } }),
       prisma.webhookEvent.count({ where: { validSignature: true, processed: false, errorMessage: null, createdAt: { lte: new Date(now - 15 * 60 * 1000), gte: new Date(now - 72 * HOUR) } } }),
       prisma.order.count({ where: { paymentStatus: PaymentStatus.PENDING, createdAt: { lte: new Date(now - 24 * HOUR) } } }),
-      prisma.bespokeRequest.count({ where: { status: "NEW" } }),
+      prisma.bespokeRequest.count({ where: BESPOKE_WAITING_WHERE }),
       prisma.user.count({ where: { role: "ADMIN", blockedAt: null } }),
       prisma.adminAuditLog.count({ where: { action: "CHECKOUT_FAILED", createdAt: { gte: new Date(now - 24 * HOUR) } } }),
     ]);
@@ -117,7 +118,7 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       label: "Failed checkouts (24h)",
       level: failedCheckouts >= 3 ? "fail" : failedCheckouts > 0 ? "warn" : "ok",
       detail: failedCheckouts
-        ? `${failedCheckouts} customer checkout(s) failed before payment — open the audit log (Checkout failed) to see why.`
+        ? `${failedCheckouts} customer(s) could not finish checkout in the last day.`
         : "No failed checkouts.",
       href: "/admin/audit?action=CHECKOUT_FAILED",
     });
@@ -130,21 +131,21 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       });
       checks.push(duplicatePaymentHealthCheck(unresolvedDuplicates));
     } catch {
-      checks.push({ id: "duplicate-payments", label: "Duplicate design payments under review", level: "fail", detail: "Could not be checked — open the audit log (Possible duplicate payment).", href: `/admin/audit?action=${DUPLICATE_DESIGN_ACTION}` });
+      checks.push({ id: "duplicate-payments", label: "Duplicate design payments under review", level: "fail", detail: "Could not check for customers who paid twice for the same design.", href: `/admin/audit?action=${DUPLICATE_DESIGN_ACTION}` });
     }
 
     checks.push({
       id: "fx",
       label: "USD → EGP exchange rate",
       level: pricing.usdToEgpRate == null ? "fail" : "ok",
-      detail: pricing.usdToEgpRate == null ? "Not configured — checkout will fail." : `1 USD = ${pricing.usdToEgpRate} EGP`,
+      detail: pricing.usdToEgpRate == null ? "The dollar to pound rate is not set. Customers cannot check out until it is." : `1 USD = ${pricing.usdToEgpRate} EGP`,
       href: "/admin/settings",
     });
     checks.push({
       id: "pricing",
       label: "Pricing coverage",
       level: pricing.missingCombos.length ? "warn" : "ok",
-      detail: pricing.missingCombos.length ? `${pricing.missingCombos.length} product/fabric combination(s) can't be priced.` : `All ${pricing.coverage.length} combinations are priced.`,
+      detail: pricing.missingCombos.length ? `${pricing.missingCombos.length} T-shirt and fabric choice(s) have no price. Customers cannot buy them.` : "Every T-shirt and fabric choice has a price.",
       href: "/admin/pricing",
     });
     checks.push({
@@ -152,10 +153,10 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       label: "Webhook processing (72h)",
       level: failedWebhooks > 0 ? "fail" : unprocessedWebhooks > 0 ? "warn" : "ok",
       detail: failedWebhooks > 0
-        ? `${failedWebhooks} verified webhook(s) failed to process — a paid order may not be marked paid.`
+        ? `${failedWebhooks} payment message(s) from Paymob could not be handled. A paid order may still show as not paid.`
         : unprocessedWebhooks > 0
-          ? `${unprocessedWebhooks} verified webhook(s) still unprocessed after 15+ minutes.`
-          : "Every verified webhook was processed.",
+          ? `${unprocessedWebhooks} payment message(s) from Paymob are still waiting after 15 minutes.`
+          : "All payment messages from Paymob were handled.",
       href: "/admin/payments",
     });
     checks.push({
@@ -164,9 +165,9 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       // A missing HMAC secret means EVERY real Paymob webhook is being rejected: payments cannot be confirmed.
       level: missingSecretWebhooks > 0 ? "fail" : invalidWebhooks >= 3 ? "warn" : "ok",
       detail: missingSecretWebhooks > 0
-        ? "Webhooks arrived but PAYMOB_HMAC_SECRET is not configured, so none can be verified — paid orders will not be marked paid."
+        ? "Paymob payment messages cannot be checked because a payment setting is missing. Paid orders will not show as paid. Ask your developer."
         : invalidWebhooks
-          ? `Webhook requests failed HMAC verification in ${invalidWebhooks} of the last 24 hours (grouped per hour and reason) — check the HMAC secret or look for probing.`
+          ? `Messages that claimed to be from Paymob were refused in ${invalidWebhooks} of the last 24 hours. Ask your developer to check the payment settings.`
           : "None.",
       href: "/admin/payments",
     });
@@ -174,25 +175,25 @@ export async function getSystemHealth(): Promise<{ checks: HealthCheck[]; dbLate
       id: "stuck-payments",
       label: "Payments pending over 24h",
       level: stuckPending > 0 ? "warn" : "ok",
-      detail: stuckPending ? `${stuckPending} order(s) are still pending — verify with Paymob or send a retry link.` : "None.",
+      detail: stuckPending ? `${stuckPending} order(s) started paying more than a day ago and did not finish. Check them in Paymob or send the customer a payment link.` : "None.",
       href: "/admin/payments",
     });
     checks.push({
       id: "bespoke",
       label: "Unanswered bespoke requests",
       level: newBespoke > 0 ? "warn" : "ok",
-      detail: newBespoke ? `${newBespoke} new request(s) haven't been contacted yet.` : "Inbox is clear.",
+      detail: newBespoke ? `${newBespoke} bespoke request(s) are waiting for a reply.` : "Inbox is clear.",
       href: "/admin/bespoke",
     });
     checks.push({
       id: "admins",
       label: "Active admins",
       level: activeAdmins < 2 ? "warn" : "ok",
-      detail: activeAdmins < 2 ? "Only one active admin — add a second so you can't be locked out." : `${activeAdmins} active admins.`,
+      detail: activeAdmins < 2 ? "Only one person can manage the store. Add a second admin so you are never locked out." : `${activeAdmins} active admins.`,
       href: "/admin/team",
     });
   } catch {
-    checks.push({ id: "queries", label: "Operational checks", level: "fail", detail: "Some health queries failed — check server logs." });
+    checks.push({ id: "queries", label: "Operational checks", level: "fail", detail: "Some checks could not run. Ask your developer to look at the server logs." });
   }
 
   return { checks, dbLatencyMs };

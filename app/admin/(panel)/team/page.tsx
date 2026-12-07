@@ -1,4 +1,4 @@
-import { demoteAdminAction, promoteToAdminByEmailAction } from "src/actions/admin-team-actions";
+import { addToOperationsByEmailAction, demoteAdminAction, promoteToAdminByEmailAction } from "src/actions/admin-team-actions";
 import AdminToast from "src/components/admin/AdminToast";
 import { requireAdmin } from "src/lib/admin/auth";
 import { prisma } from "src/lib/prisma";
@@ -12,10 +12,15 @@ import { buttonClass } from "src/components/admin/ui/Button";
 
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const query = await searchParams;
-  const [me, admins] = await Promise.all([
+  const [me, admins, operations] = await Promise.all([
     requireAdmin(),
     prisma.user.findMany({
       where: { role: "ADMIN" },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, email: true, phone: true, createdAt: true, blockedAt: true },
+    }),
+    prisma.user.findMany({
+      where: { role: "OPERATIONS" },
       orderBy: { createdAt: "asc" },
       select: { id: true, email: true, phone: true, createdAt: true, blockedAt: true },
     }),
@@ -60,6 +65,29 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             )}
           </Card>
 
+          <Card padded={false} title={`Operations team (${operations.length})`} subtitle="Sees only Orders, Customers and Prices.">
+            {operations.length ? (
+              <div className="divide-y divide-admin-border">
+                {operations.map((person) => (
+                  <div key={person.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="min-w-0 break-all font-semibold text-admin-ink">{person.email ?? "No email"}</p>
+                    <div className="flex shrink-0 items-center gap-3">
+                      {person.blockedAt ? <Badge tone="danger">Blocked</Badge> : <Badge tone="success">Active</Badge>}
+                      <form action={demoteAdminAction}>
+                        <input type="hidden" name="userId" value={person.id} />
+                        <ConfirmSubmitButton size="sm" confirmMessage={`Remove dashboard access for ${person.email ?? "this account"}?`}>
+                          Remove
+                        </ConfirmSubmitButton>
+                      </form>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState title="No one in the operations team yet" />
+            )}
+          </Card>
+
           <Card title="Add an admin" subtitle="The person must already have a customer account.">
             <form action={promoteToAdminByEmailAction} className="space-y-4">
               <FieldLabel label="Account email">
@@ -70,6 +98,13 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             <p className="mt-4 text-xs leading-5 text-admin-faint">
               Admins can see customer details, change order and payment state, edit prices, and manage this team. You can&apos;t change your own role, and the last active admin can&apos;t be removed.
             </p>
+            <form action={addToOperationsByEmailAction} className="mt-6 space-y-4 border-t border-admin-border pt-6">
+              <FieldLabel label="Add to operations team">
+                <input name="email" type="email" required placeholder="name@example.com" className="h-11 w-full rounded-xl border border-admin-border-strong px-4 text-sm outline-none focus:border-admin-ink" />
+              </FieldLabel>
+              <button className={buttonClass({ variant: "outline", className: "w-full" })}>Add to operations team</button>
+            </form>
+            <p className="mt-3 text-xs leading-5 text-admin-faint">The operations team sees Orders, Customers and Prices only. They can move orders along, ship them and edit prices, but cannot refund, change settings or manage the team.</p>
           </Card>
         </div>
       </div>

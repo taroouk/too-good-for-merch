@@ -17,7 +17,7 @@ export function emailSetup(env: { apiKey?: string | null; from?: string | null }
       level: "fail",
       configured: false,
       sandboxSender: false,
-      detail: "RESEND_API_KEY is not set — password-reset, order confirmation and shipping emails are NOT being sent.",
+      detail: "Emails are not set up. Customers will not get order, shipping or password emails.",
     };
   }
   const sandbox = !from || /onboarding@resend\.dev/i.test(from);
@@ -26,7 +26,7 @@ export function emailSetup(env: { apiKey?: string | null; from?: string | null }
       level: "warn",
       configured: true,
       sandboxSender: true,
-      detail: "EMAIL_FROM is not set to your own domain — Resend's test sender only delivers to the Resend account owner, so customers won't receive emails.",
+      detail: "Emails are sent from a test address. Customers will not get them until your own email address is set up.",
     };
   }
   return { level: "ok", configured: true, sandboxSender: false, detail: `Sending from ${from}.` };

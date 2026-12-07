@@ -41,7 +41,9 @@ async function garmentMask(product: ProductType, color: GarmentColor) {
 // Rows (fractions of the photo height) below the sleeves, where only the body is garment. Applies to the Oversized
 // backs only: the Fitted back photos (28 Nov 2026) are three-quarter views with the near arm across the back, so
 // "body width" has no meaning there -- they are covered by the on-garment and inside-the-frame tests.
-const BODY_ROWS: [number, number] = [0.66, 0.76];
+// Re-read 5 Dec 2026 after all 8 photos were put on one 971 x 1390 canvas with the model at one scale (same body rows,
+// now in the new canvas's fractions).
+const BODY_ROWS: Record<"BLACK" | "WHITE", [number, number]> = { BLACK: [0.709, 0.815], WHITE: [0.76, 0.874] };
 
 function bodyWidth(mask: Uint8Array, W: number, H: number, rows: [number, number]) {
   let minW = W;
@@ -77,13 +79,13 @@ export async function runAll() {
     if (v.product === "OVERSIZED") tests[`${name}: frame is centred on the torso and sized to the body width`] = async () => {
       const { mask, W, H } = await garmentMask(v.product, v.color);
       const box = getPlacementBox(v.product, v.color, "FULL_BACK");
-      const body = bodyWidth(mask, W, H, BODY_ROWS);
+      const body = bodyWidth(mask, W, H, BODY_ROWS[v.color === "BLACK" ? "BLACK" : "WHITE"]);
       const ratio = (box.widthPct * W) / body;
       ratios.push(ratio);
       assert.ok(ratio > 0.6 && ratio < 0.75, `${name}: frame is ${(ratio * 100).toFixed(0)}% of the body width`);
       // The models are turned, so the print follows the middle of the BACK at print height, which is not the middle
       // of the waist. Read off gridline overlays of the two photos (28 Nov 2026); re-read if a photo is replaced.
-      const spine = v.color === "BLACK" ? 0.514 : 0.575;
+      const spine = v.color === "BLACK" ? 0.511 : 0.526;
       const centre = box.xPct + box.widthPct / 2;
       assert.ok(Math.abs(centre - spine) < 0.01, `${name}: frame centre ${centre.toFixed(3)} is off the back's centre line ${spine}`);
     };

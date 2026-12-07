@@ -120,6 +120,24 @@ export type FabricShadingOptions = {
   relativeFloor?: number;
   // Scale on the relative deviation (1 = exactly the cloth's own fold depth).
   relativeGain?: number;
+  // Fold displacement (Fix List 3.2/3.3): the print is pushed/pulled by the
+  // cloth's own low-frequency light and shade, the same displacement-map
+  // technique a retoucher uses, so straight lines in the artwork bend with
+  // the folds instead of staying ruler-straight like a sticker. Value is the
+  // largest shift as a fraction of the print's shorter side (0 disables).
+  foldDisplacement?: number;
+  // Softest edge, as a fraction of the print's shorter side: the outline blur
+  // grows with the print so a big print doesn't keep a razor edge.
+  edgeSoftenRelative?: number;
+  // Ink soaks INTO light cloth (DTG): the print is multiplied by the cloth's own light and shade (so white ink looks like
+  // the shirt, and every fold darkens every colour), and its colours sit slightly muted. `weight` is how much of the
+  // cloth multiply replaces the plain fold shading; `gain` exaggerates the cloth's own fold depth; `mute` is the fraction
+  // of colour taken out. Only light garments (white ink needs no underbase there) - dark cloth keeps the old model.
+  inkOnCloth?: { weight: number; gain: number; mute: number };
+  // DARK cloth (mean luminance < 130): a crisp black photo has folds of only a few levels, which the normal "relative"
+  // model (divided by a floor of 100) turns into nothing. Here the fold depth is measured against the cloth's OWN
+  // brightness (floored at `floor`), so the same few levels become a real fold in the ink, and the ink is muted a little.
+  darkInk?: { gain: number; floor: number; amplitude: number; mute: number };
 };
 
 // Tuned by rendering the real garment photos in public/images at several
@@ -145,7 +163,7 @@ export const DEFAULT_FABRIC_SHADING: FabricShadingOptions = {
   // which read as blotches and ripples in white and flat-colour areas.
   model: "relative",
   relativeFloor: 100,
-  relativeGain: 1.5,
+  relativeGain: 1.8,
   amplitude: 0.2,
   contrastClamp: 2.5,
   minStdDev: 5,
@@ -154,7 +172,11 @@ export const DEFAULT_FABRIC_SHADING: FabricShadingOptions = {
   highlightLift: 0.03,
   inkOpacity: 0.96,
   edgeSoftenSigma: 0.45,
-  textureGain: 0.6,
+  textureGain: 1.1,
+  foldDisplacement: 0.007,
+  edgeSoftenRelative: 0.0025,
+  inkOnCloth: { weight: 0.9, gain: 3.6, mute: 0.08 },
+  darkInk: { gain: 1.7, floor: 30, amplitude: 0.16, mute: 0.05 },
 };
 
 // Angled back prints (print-surface.ts): the back panel turns away from the
@@ -170,6 +192,8 @@ export const BACK_SURFACE_FABRIC_SHADING: FabricShadingOptions = {
   // The back photos' knit has a visible rib; at the full chest value it shows
   // through solid ink as thin stripes.
   textureGain: 0.2,
+  inkOnCloth: { weight: 0.8, gain: 2.0, mute: 0.07 },
+  darkInk: { gain: 1.4, floor: 30, amplitude: 0.14, mute: 0.05 },
 };
 
 // The previous model and values, for comparison and tests.
@@ -318,11 +342,57 @@ export async function applyFabricShading(
     throw new RendererError("Could not read the garment surface under the artwork.", 500);
   }
 
-  const artChannels = art.info.channels;
+  let artChannels = art.info.channels;
 
   let total = 0;
   for (let i = 0; i < pixels; i++) total += smooth[i];
   const mean = total / pixels;
+
+  // Fold displacement: resample the print through the cloth's fold map
+  // (bilinear, deterministic). Done before shading so ink and shade line up.
+  const maxShift = (options.foldDisplacement ?? 0) * Math.min(width, height);
+  if (maxShift >= 0.5 && Number.isFinite(mean) && mean >= 1) {
+    // Normalised by the cloth's own fold contrast (not its brightness), so a
+    // gently creased white chest still bends the print; minStdDev keeps a
+    // truly flat area from amplifying noise into wobble.
+    let v2 = 0;
+    for (let i = 0; i < pixels; i++) v2 += (smooth[i] - mean) * (smooth[i] - mean);
+    const denom = Math.max(Math.sqrt(v2 / pixels), options.minStdDev) * options.contrastClamp;
+    const src = art.data;
+    const ch = artChannels;
+    const out = Buffer.alloc(pixels * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        let v = (smooth[i] - mean) / denom;
+        v = v < -1 ? -1 : v > 1 ? 1 : v;
+        const sx = Math.min(width - 1, Math.max(0, x + v * maxShift));
+        const sy = Math.min(height - 1, Math.max(0, y + v * maxShift));
+        const x0 = Math.floor(sx);
+        const y0 = Math.floor(sy);
+        const x1 = Math.min(width - 1, x0 + 1);
+        const y1 = Math.min(height - 1, y0 + 1);
+        const fx = sx - x0;
+        const fy = sy - y0;
+        const a = (y0 * width + x0) * ch;
+        const b = (y0 * width + x1) * ch;
+        const c = (y1 * width + x0) * ch;
+        const d = (y1 * width + x1) * ch;
+        for (let k = 0; k < 4; k++) {
+          const ka = ch === 4 ? k : k === 3 ? -1 : k;
+          const pa = ka < 0 ? 255 : src[a + ka];
+          const pb = ka < 0 ? 255 : src[b + ka];
+          const pc = ka < 0 ? 255 : src[c + ka];
+          const pd = ka < 0 ? 255 : src[d + ka];
+          const top = pa + (pb - pa) * fx;
+          const bottom = pc + (pd - pc) * fx;
+          out[i * 4 + k] = Math.round(top + (bottom - top) * fy);
+        }
+      }
+    }
+    art = { data: out, info: { ...art.info, channels: 4 } };
+    artChannels = 4;
+  }
 
   // A region with no usable luminance signal at all (a pure-black crop)
   // has no shading to transfer, and normalizing into it would only
@@ -336,16 +406,38 @@ export async function applyFabricShading(
   }
   const stdDev = Math.sqrt(variance / pixels);
 
+  // Light garments only: the brightest cloth under the print is "unprinted white" for the cloth multiply.
+  const ink = options.inkOnCloth && mean >= 130 ? options.inkOnCloth : null;
+  const dark = options.darkInk && mean < 130 ? options.darkInk : null;
+  let clothWhite = 0;
+  if (ink) for (let i = 0; i < pixels; i++) if (smooth[i] > clothWhite) clothWhite = smooth[i];
+  clothWhite = Math.max(clothWhite, 180);
+
   const shaded = Buffer.alloc(pixels * 4);
   for (let i = 0; i < pixels; i++) {
     const luminance = smooth[i];
-    const multiplier = shadingMultiplier(luminance, mean, stdDev, options);
+    let multiplier = shadingMultiplier(luminance, mean, stdDev, options);
+    if (dark) {
+      const rel = ((luminance - mean) / Math.max(mean, dark.floor)) * dark.gain;
+      multiplier = 1 + Math.min(dark.amplitude, Math.max(-dark.amplitude, rel)) * options.strength;
+    }
+    if (ink) {
+      // cloth multiply: 1 at the cloth's brightest, falling with every fold; the cloth's own fold depth is exaggerated
+      // by `gain` (a crisp studio photo has gentle folds) but never below 0.7 so ink is never crushed.
+      const cloth = Math.max(0.7, Math.min(1, 1 - (1 - luminance / clothWhite) * ink.gain));
+      multiplier = multiplier * (1 - ink.weight) + cloth * ink.weight;
+    }
     const sheen = highlightLiftLevels(luminance, mean, stdDev, options);
     const weave = (lumRaw[i] - mid[i]) * options.textureGain;
     const src = i * artChannels;
     const dst = i * 4;
     for (let c = 0; c < 3; c++) {
-      const base = art.data[src + c];
+      let base = art.data[src + c];
+      const mute = ink ? ink.mute : dark ? dark.mute : 0;
+      if (mute > 0) {
+        const grey = 0.299 * art.data[src] + 0.587 * art.data[src + 1] + 0.114 * art.data[src + 2];
+        base = base + (grey - base) * mute;
+      }
       // Scaled by the ink's own value: pure black stays black, light ink shows
       // the cloth's grain most.
       const value = Math.round(base * multiplier + sheen + weave * (base / 255));
@@ -364,7 +456,8 @@ export async function applyFabricShading(
       raw: { width: art.info.width, height: art.info.height, channels: 4 },
     });
 
-    if (options.edgeSoftenSigma > 0) {
+    const edgeSigma = Math.max(options.edgeSoftenSigma, (options.edgeSoftenRelative ?? 0) * Math.min(width, height));
+    if (edgeSigma > 0) {
       // Soften the print's OUTLINE only: blur the alpha channel on its
       // own and re-join it, leaving the artwork's colours untouched. A
       // blur of the whole RGBA would smear the design itself, which is
@@ -374,7 +467,8 @@ export async function applyFabricShading(
         raw: { width: art.info.width, height: art.info.height, channels: 4 },
       })
         .extractChannel(3)
-        .blur(options.edgeSoftenSigma)
+        // sharp's blur needs sigma >= 0.3.
+        .blur(Math.max(0.3, edgeSigma))
         .raw()
         .toBuffer();
 

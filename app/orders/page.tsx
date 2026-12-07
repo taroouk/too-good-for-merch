@@ -137,7 +137,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 actions={
                   <>
                     <Link href={`/orders/${order.id}`} className={CARD_BUTTON_PRIMARY}>
-                      {payNow ? "Complete payment" : "View details"}
+                      {payNow ? "Pay now" : "View details"}
                     </Link>
                     {order.trackingUrl ? (
                       <a href={order.trackingUrl} target="_blank" rel="noreferrer noopener" className={CARD_BUTTON_SECONDARY}>

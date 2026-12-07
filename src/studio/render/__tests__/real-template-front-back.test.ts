@@ -70,12 +70,13 @@ async function detectMarkerBBox(
       const dg = Math.abs(data[idx + 1] - MARKER.g);
       const db = Math.abs(data[idx + 2] - MARKER.b);
       const alpha = data[idx + 3];
-      if (
-        dr <= MARKER_MATCH_TOLERANCE &&
-        dg <= MARKER_MATCH_TOLERANCE &&
-        db <= MARKER_MATCH_TOLERANCE &&
-        alpha >= MARKER_MIN_ALPHA
-      ) {
+      // The print is shaded by the cloth's folds (darker in a fold) and ~8% muted on light cloth, so "magenta" is matched
+      // by hue (strong red and blue, little green, red ~ blue) rather than by exact colour. Nothing in the photos is that.
+      const lo = Math.min(data[idx], data[idx + 2]);
+      void dr;
+      void dg;
+      void db;
+      if (lo >= 100 && data[idx + 1] <= lo * 0.45 && Math.abs(data[idx] - data[idx + 2]) <= 45 && alpha >= MARKER_MIN_ALPHA) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;

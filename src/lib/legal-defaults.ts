@@ -1,126 +1,134 @@
-// Built-in DRAFT legal pages, shown until an admin saves their own copy at
-// /admin/legal. They are a reasonable starting point for a made-to-order
-// print store -- NOT legal advice. Anything in [SQUARE BRACKETS] is a
-// business decision the client must fill in, and the admin editor warns
-// while any remain. Have counsel review before launch.
+// Built-in legal pages, shown until an admin saves their own copy at /admin/legal. The Terms and the Privacy Policy are
+// the owner's own texts ("TGFM Terms of Service.pdf" and "TGFM Privacy Policy.pdf", 7 Dec 2026). The Refund & Returns
+// page repeats the "Cancellations, returns, and refunds" section of those Terms, so the two always say the same thing.
+// Anything in [SQUARE BRACKETS] would be a business decision still to fill in; the admin editor warns while any remain.
 import type { LegalSlug } from "src/lib/legal-format";
 
 export const LEGAL_DEFAULTS: Record<LegalSlug, { title: string; body: string }> = {
   terms: {
-    title: "Terms & Conditions",
-    body: `## 1. Who we are
-Too Good For Merch ("we", "us") runs a made-to-order apparel studio at [WEBSITE ADDRESS]. You can reach us at hello@toogoodformerch.com. By placing an order or creating an account you agree to these terms.
+    title: "Terms of Service",
+    body: `Last updated: 7 December 2026
 
-## 2. Your account
-You must give accurate details and keep your password private. You are responsible for activity on your account. We may suspend accounts that are used for abuse or fraud.
+By using the Too Good For Merch website and Studio, you agree to these terms.
 
-## 3. Custom products and your artwork
-Every item is printed to order from the design you create or upload in our Studio.
-- You confirm that you own the artwork you upload or generate, or have the right to use it, and that it does not infringe anyone's copyright, trademark or other rights.
-- You must not submit artwork that is unlawful, hateful, sexually explicit, or that infringes third-party rights. We may refuse or cancel any order with such artwork and will refund it in full.
-- Artwork generated with our AI tools is created from the prompt you provide. You are responsible for checking it before you order.
-- You keep the rights in your artwork. You give us a limited licence to reproduce it only to produce and deliver your order, and to show it in your account.
+## About us
+Too Good For Merch ("TGFM") is a merchandise print house in Cairo, Egypt, operated by EBCC. We make custom printed t-shirts and hoodies for brands, artists, and individuals.
 
-## 4. Prices and payment
-Prices are shown in USD and charged in EGP at the exchange rate shown at checkout. Payment is processed securely by Paymob; we never see or store your card details. Your order is confirmed only once payment succeeds, and we email you a confirmation.
+## Your account
+You need an account to place an order. Please give us accurate details and keep your password safe. You are responsible for what happens under your account.
 
-## 5. Production and delivery
-Orders are produced after payment. Estimated production time is [PRODUCTION TIME, e.g. 5–7 BUSINESS DAYS] and delivery takes [DELIVERY TIME] depending on your address. These are estimates, not guarantees. We will email you tracking details when your order ships. Delivery is currently available to [DELIVERY COUNTRIES].
+## Orders and pricing
+Prices shown in the Studio are in EGP and update as you choose your options. An order is confirmed once payment is successful.
 
-## 6. Bespoke and bulk orders
-Custom (bespoke) requests and orders above 500 units are quoted individually. A quote is valid for [QUOTE VALIDITY, e.g. 14 DAYS] and an order is only binding once you accept the quote and pay.
+For quantities above 500, we send a custom quote. It is not final until we confirm it in writing.
 
-## 7. Cancellations, returns and refunds
-See our Refund & Returns Policy, which forms part of these terms.
+We may update prices from time to time. Confirmed orders keep the price you paid.
 
-## 8. Colours and mockups
-Mockups and previews are for guidance. Printed colours can differ slightly from your screen because of fabric, lighting and printing.
+## Payment
+Payments are processed securely by Paymob. We do not store your card details. If a payment fails, your order will not move forward.
 
-## 9. Our liability
-Nothing in these terms limits liability that cannot be limited by law. Otherwise, our liability for any order is limited to the amount you paid for it. We are not liable for delays caused by events outside our control.
+## Your artwork and your responsibility
+By uploading artwork, you confirm that you own it or have permission to use it, and that it does not infringe anyone else's rights or contain anything unlawful or hateful. We can refuse or cancel any order that breaks this rule, and we will refund you if we do. You keep ownership of your artwork. You give us permission to use it only to preview, print, and deliver your order.
 
-## 10. Changes to these terms
-We may update these terms. The version in force when you place an order applies to that order.
+We do not print copyrighted characters, logos, or brand artwork unless you can show you have the right to use them.
 
-## 11. Governing law
-These terms are governed by the laws of [GOVERNING LAW, e.g. THE ARAB REPUBLIC OF EGYPT], and its courts have jurisdiction, subject to any mandatory consumer rights you have where you live.
+## Previews and colours
+The live preview in the Studio is a guide. Printed colours, placement, and fabric shade can look slightly different from the screen preview.
 
-## 12. Contact
-Questions about these terms: hello@toogoodformerch.com.`,
-  },
+## Production and delivery
+Lead times shown in the Studio are estimates, not guarantees. We will keep you updated if anything changes. Delivery details and fees are shown at checkout. We deliver across Egypt and internationally.
 
-  privacy: {
-    title: "Privacy Policy",
-    body: `## 1. Overview
-This policy explains what personal data Too Good For Merch collects, why, and your choices. Our contact for privacy questions is hello@toogoodformerch.com.
+## Cancellations, returns, and refunds
+Because every order is made to order, we cannot cancel an order once production has started. You can cancel within 1 working day of payment, as long as production has not started.
 
-## 2. What we collect
-- **Account data:** your email address and a securely hashed password.
-- **Order data:** your name, phone number, delivery address, the items you order, and order and payment status.
-- **Your content:** artwork you upload or generate in the Studio, the text prompts you give our AI tools, and your saved projects and wishlist.
-- **Payment data:** card payments are handled by Paymob. We receive only the transaction result and reference, never your full card number.
-- **Technical data:** a session cookie that keeps you signed in, and basic server logs (IP address, browser type, pages requested) used for security and to fix problems.
-- **Messages:** what you send us through the contact and bespoke request forms, WhatsApp or email.
+If your order arrives damaged, or is different from what you approved, contact us within 7 days of delivery with photos and we will reprint or refund it. We cannot accept returns for change of mind or wrong size choice, and we do not offer exchanges.
 
-## 3. How we use it
-- To create your account, take payment, produce and deliver your order, and email you about it (confirmation, shipping updates, password resets).
-- To generate and preview artwork and mockups you request.
-- To prevent fraud and abuse, keep records we are legally required to keep, and improve the service.
-We do not sell your personal data.
+## Our liability
+We do our best to deliver what you ordered. To the extent the law allows, our responsibility for any order is limited to the amount you paid for it.
 
-## 4. Who we share it with
-Only service providers that help us run the store, and only what they need:
-- **Paymob** for payment processing.
-- **Our hosting and database providers** to run the website.
-- **An AI image provider** that receives your prompt and artwork inputs to generate previews and artwork.
-- **Our email provider** to send you transactional emails.
-- **Couriers** receive your name, phone number and address to deliver your order.
-We may also disclose data if the law requires it.
+## Changes to these terms
+We may update these terms from time to time. The date at the top shows when they were last changed.
 
-## 5. How long we keep it
-We keep account and order records for as long as your account is open and for [RETENTION PERIOD, e.g. 5 YEARS] afterwards where needed for accounting and legal reasons. You can ask us to delete your account and saved artwork; we will do so except for records we must keep.
-
-## 6. Your rights
-You can ask to access, correct, or delete your personal data, or to object to how we use it, by emailing hello@toogoodformerch.com. We will reply within [RESPONSE TIME, e.g. 30 DAYS].
-
-## 7. Cookies
-We use only the cookies needed to keep you signed in and to run the store securely. We do not use advertising cookies.
-
-## 8. Security
-Passwords are hashed, connections are encrypted, and access to order data is restricted to authorised staff. No system is perfectly secure, so please use a strong, unique password.
-
-## 9. Children
-Our store is not directed at children under [MINIMUM AGE, e.g. 16] and we do not knowingly collect their data.
-
-## 10. Changes
-We will post any changes here and update the date of the last revision.`,
-  },
-
-  refunds: {
-    title: "Refund & Returns Policy",
-    body: `## Made-to-order items
-Because every item is printed specially for you, we cannot accept returns or exchanges for change of mind, wrong size ordered, or colour preferences.
-
-## When we will fix it or refund you
-Contact us at hello@toogoodformerch.com within [CLAIM WINDOW, e.g. 7] days of delivery, with your order number and clear photos, if your order:
-- arrives damaged or defective,
-- has a print that is significantly different from the approved preview (wrong placement, missing or faulty print), or
-- is the wrong item or quantity.
-We will, at our choice and with your agreement, reprint and resend the item at no cost, or refund the affected items.
-
-## Cancelling an order
-You can cancel for a full refund before production starts. Message us as soon as possible with your order number. Once production has started we cannot cancel, because the item is already being made.
-
-## Our responsibility on artwork
-We print the artwork you approve. We cannot refund orders because the artwork itself (for example an AI-generated image) was not what you hoped for, so please review your preview carefully before paying.
-
-## How refunds are paid
-Approved refunds go back to the original payment method through Paymob. Banks typically take [REFUND PROCESSING TIME, e.g. 7–14 BUSINESS DAYS] to show the money.
-
-## Bespoke and bulk orders
-Terms for quoted orders are agreed in the quote. Deposits and cancellation for these orders follow what is written in your accepted quote.
+## Governing law
+These terms follow the laws of Egypt.
 
 ## Contact
-hello@toogoodformerch.com`,
+Too Good For Merch (operated by EBCC), Cairo, Egypt
+Email: hello@toogoodformerch.com
+WhatsApp: +20 111 839 9923`,
+  },
+  privacy: {
+    title: "Privacy Policy",
+    body: `Last updated: 7 December 2026
+
+Too Good For Merch ("TGFM", "we", "us") is a merchandise print house based in Cairo, Egypt, operated by EBCC. This page explains what information we collect when you use our website and Studio, and what we do with it.
+
+## What we collect
+- **Account details:** your name, email address, phone number, and password (stored securely, never in plain text). If you sign in with Google or Apple, we receive your name and email from them.
+- **Order details:** what you design and order, your delivery address, and your order history.
+- **Artwork you upload:** the files you send us so we can print them.
+- **Payment information:** payments are handled by our payment partner, Paymob. We never see or store your full card details. We only receive the payment status and a reference for your order.
+- **Basic usage data:** things like device type and pages visited, through cookies and analytics tools, so we can improve the site.
+
+## How we use it
+- To create your account and let you log in
+- To produce, deliver, and support your order
+- To send order confirmations and updates
+- To answer your messages, including on WhatsApp
+- To improve the website and Studio
+
+We do not sell your personal information.
+
+## Who we share it with
+Only the services we need to run the business: Paymob (payments), our hosting and storage providers, our email provider, delivery partners, and the tools that generate your live garment preview. Your uploaded artwork may be sent to the preview service so we can show you a mockup. We share only what is needed for each job.
+
+## Your artwork
+Your artwork stays yours. We use it only to preview and print your order, and we keep it so you can reorder. If you want a file deleted, tell us and we will remove it.
+
+## Sign in with Google and Apple
+If you choose these options, we use your name and email to create and recognise your account. We do not post anything on your behalf or access anything else in your Google or Apple account.
+
+## How long we keep your data
+We keep your account and order history for as long as your account is open. You can ask us to delete your account and data at any time.
+
+## Your choices
+You can ask us to see, correct, or delete the information we hold about you. Just email us at hello@toogoodformerch.com and we will get back to you within 14 days.
+
+## Cookies
+We use cookies to keep you logged in and to understand how the site is used. You can turn cookies off in your browser, though some parts of the site may not work properly.
+
+## Children
+Our website is not meant for anyone under 18, and we do not knowingly collect their information.
+
+## Changes
+If we change this policy, we will update the date at the top.
+
+## Contact
+Too Good For Merch (operated by EBCC), Cairo, Egypt
+Email: hello@toogoodformerch.com
+WhatsApp: +20 111 839 9923`,
+  },
+  refunds: {
+    title: "Refund & Returns Policy",
+    body: `Last updated: 7 December 2026
+
+This is the "Cancellations, returns, and refunds" section of our Terms of Service.
+
+## Cancellations
+Because every order is made to order, we cannot cancel an order once production has started. You can cancel within 1 working day of payment, as long as production has not started.
+
+## Damaged or different orders
+If your order arrives damaged, or is different from what you approved, contact us within 7 days of delivery with photos and we will reprint or refund it.
+
+## What we cannot accept
+We cannot accept returns for change of mind or wrong size choice, and we do not offer exchanges.
+
+## Artwork we cannot print
+We can refuse or cancel any order whose artwork breaks our rules (see "Your artwork and your responsibility" in the Terms of Service), and we will refund you if we do.
+
+## Contact
+Too Good For Merch (operated by EBCC), Cairo, Egypt
+Email: hello@toogoodformerch.com
+WhatsApp: +20 111 839 9923`,
   },
 };

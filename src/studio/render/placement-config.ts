@@ -30,44 +30,44 @@ export type GarmentFrame = {
 export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<GarmentSide, GarmentFrame>>> = {
   FITTED: {
     WHITE: {
-      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
-      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
+      front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
+      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
     },
     BLACK: {
-      front: { xPct: 0.22, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
-      back: { xPct: 0.49, yPct: 0.363, widthPct: 0.34, heightPct: 0.235 },
+      front: { xPct: 0.2787, yPct: 0.3521, widthPct: 0.4624, heightPct: 0.5275 },
+      back: { xPct: 0.5136, yPct: 0.367, widthPct: 0.2106, heightPct: 0.2334 },
     },
     CUSTOM: {
-      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
-      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
+      front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
+      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
     },
   },
   OVERSIZED: {
     WHITE: {
-      front: { xPct: 0.18, yPct: 0.34, widthPct: 0.58, heightPct: 0.55 },
-      back: { xPct: 0.31, yPct: 0.3, widthPct: 0.529, heightPct: 0.378 },
+      front: { xPct: 0.2256, yPct: 0.3689, widthPct: 0.498, heightPct: 0.5747 },
+      back: { xPct: 0.3314, yPct: 0.3507, widthPct: 0.3881, heightPct: 0.43 },
     },
     BLACK: {
-      front: { xPct: 0.205, yPct: 0.275, widthPct: 0.58, heightPct: 0.6 },
-      back: { xPct: 0.251, yPct: 0.262, widthPct: 0.527, heightPct: 0.447 },
+      front: { xPct: 0.236, yPct: 0.2996, widthPct: 0.4958, heightPct: 0.6318 },
+      back: { xPct: 0.2982, yPct: 0.2865, widthPct: 0.4272, heightPct: 0.4741 },
     },
     CUSTOM: {
-      front: { xPct: 0.18, yPct: 0.34, widthPct: 0.58, heightPct: 0.55 },
-      back: { xPct: 0.31, yPct: 0.3, widthPct: 0.529, heightPct: 0.378 },
+      front: { xPct: 0.2256, yPct: 0.3689, widthPct: 0.498, heightPct: 0.5747 },
+      back: { xPct: 0.3314, yPct: 0.3507, widthPct: 0.3881, heightPct: 0.43 },
     },
   },
   CUSTOM: {
     WHITE: {
-      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
-      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
+      front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
+      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
     },
     BLACK: {
-      front: { xPct: 0.22, yPct: 0.295, widthPct: 0.5, heightPct: 0.455 },
-      back: { xPct: 0.49, yPct: 0.363, widthPct: 0.34, heightPct: 0.235 },
+      front: { xPct: 0.2787, yPct: 0.3521, widthPct: 0.4624, heightPct: 0.5275 },
+      back: { xPct: 0.5136, yPct: 0.367, widthPct: 0.2106, heightPct: 0.2334 },
     },
     CUSTOM: {
-      front: { xPct: 0.185, yPct: 0.295, widthPct: 0.52, heightPct: 0.525 },
-      back: { xPct: 0.53, yPct: 0.351, widthPct: 0.37, heightPct: 0.22 },
+      front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
+      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
     },
   },
 };
@@ -86,13 +86,13 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
 const TORSO_PLACEMENTS: Partial<Record<PlacementType, PlacementBox>> = {
   // Read from the placement cards themselves (public/images/placements/*.svg, viewBox 100x112): the torso of the
   // drawn tee is x 24..76, y 7..81 (shoulder line to hem) and each card's picture is the frame, e.g. Full Front
-  // x 31..69, y 26..38 tall => (31-24)/52 = .1346, (26-7)/74 = .2568, width 38/52 = .7308. The Full Back card is a
-  // taller frame (38 x 44, y 22..66 => y .2027), which the flat tee and the model photo must show in the same place.
+  // x 31..69, y 26..38 tall => (31-24)/52 = .1346, (26-7)/74 = .2568, width 38/52 = .7308. Full Back uses the SAME
+  // frame as Full Front (Fix List 2.2: it used to be a taller 38 x 44 frame starting higher).
   FULL_FRONT: { xPct: 0.1346, yPct: 0.2568, widthPct: 0.7308 },
   CENTER_FRONT: { xPct: 0.1346, yPct: 0.2568, widthPct: 0.7308 },
   LEFT_CHEST: { xPct: 0.1154, yPct: 0.2568, widthPct: 0.2692 },
   RIGHT_CHEST: { xPct: 0.6154, yPct: 0.2568, widthPct: 0.2692 },
-  FULL_BACK: { xPct: 0.1346, yPct: 0.2027, widthPct: 0.7308 },
+  FULL_BACK: { xPct: 0.1346, yPct: 0.2568, widthPct: 0.7308 },
   CENTER_BACK: { xPct: 0.145, yPct: 0.18, widthPct: 0.71 },
 };
 
@@ -100,9 +100,8 @@ const TORSO_PLACEMENTS: Partial<Record<PlacementType, PlacementBox>> = {
 // public/images/Frame 1-6.png). Only Center Front is a wide crop
 // (artwork-placeholder-2.png, 31x13); every other frame is square.
 export function getPlacementFrameAspect(placement: PlacementType): number {
-  // Frame height / width as drawn on the placement cards: Center Front 38x17, Full Back 38x44, the rest square.
+  // Frame height / width as drawn on the placement cards: Center Front 38x17, the rest (Full Back included) square.
   if (placement === "CENTER_FRONT") return 17 / 38;
-  if (placement === "FULL_BACK") return 44 / 38;
   return 1;
 }
 export function getTemplateTorsoFrame(
@@ -139,8 +138,8 @@ const FITTED_BOXES: Record<PlacementType, PlacementBox> = {
   // location.
   CENTER_BACK: { xPct: 0.34, yPct: 0.38, widthPct: 0.32 },
   FULL_BACK: { xPct: 0.2, yPct: 0.34, widthPct: 0.6 },
-  LEFT_SLEEVE: { xPct: 0.08, yPct: 0.38, widthPct: 0.09 },
-  RIGHT_SLEEVE: { xPct: 0.76, yPct: 0.38, widthPct: 0.09 },
+  LEFT_SLEEVE: { xPct: 0.149, yPct: 0.434, widthPct: 0.082 },
+  RIGHT_SLEEVE: { xPct: 0.766, yPct: 0.434, widthPct: 0.082 },
 };
 
 // See the FITTED_BOXES comment above -- same re-measurement, checked against
@@ -152,8 +151,8 @@ const OVERSIZED_BOXES: Record<PlacementType, PlacementBox> = {
   RIGHT_CHEST: { xPct: 0.55, yPct: 0.38, widthPct: 0.15 },
   CENTER_BACK: { xPct: 0.33, yPct: 0.38, widthPct: 0.34 },
   FULL_BACK: { xPct: 0.18, yPct: 0.34, widthPct: 0.64 },
-  LEFT_SLEEVE: { xPct: 0.07, yPct: 0.44, widthPct: 0.11 },
-  RIGHT_SLEEVE: { xPct: 0.78, yPct: 0.44, widthPct: 0.11 },
+  LEFT_SLEEVE: { xPct: 0.126, yPct: 0.473, widthPct: 0.094 },
+  RIGHT_SLEEVE: { xPct: 0.734, yPct: 0.473, widthPct: 0.094 },
 };
 
 const PLACEMENT_SIDES: Record<PlacementType, GarmentSide> = {
@@ -253,8 +252,8 @@ export function getGarmentTemplate(
 // Every BACK frame's height is chosen so (width px / height) is ~0.63, the drawn tee's own torso shape: the popup
 // maps through that shape (getEditorMappingFrame), and a narrow/tall frame pushes the Full Back card off the tee.
 const TEMPLATE_ASPECT_RATIO: Record<GarmentSide, number> = {
-  front: 820 / 1407,
-  back: 715 / 1911,
+  front: 971 / 1390,
+  back: 971 / 1390,
 };
 
 export function getTemplateAspectRatio(side: GarmentSide): number {

@@ -90,7 +90,8 @@ export async function runAll() {
       // tolerance below is tight enough that a genuine colour-management
       // regression (a wrong profile, a channel swap, a blend mode) could
       // not hide inside it.
-      const inkTolerance = 12;
+      // 5 Dec 2026: ink also sits ~8% muted on light cloth (inkOnCloth.mute), so a pure red lands near 240/6/6.
+      const inkTolerance = 20;
       assert.ok(
         data[0] >= 255 - inkTolerance,
         `expected red channel to stay saturated, got ${data[0]}`,

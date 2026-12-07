@@ -9,7 +9,7 @@ import Badge from "src/components/admin/ui/Badge";
 import ConfirmSubmitButton from "src/components/admin/ui/ConfirmSubmitButton";
 import { buttonClass } from "src/components/admin/ui/Button";
 
-const SLUG_LABELS: Record<string, string> = { terms: "Terms & Conditions", privacy: "Privacy Policy", refunds: "Refund & Returns Policy" };
+const SLUG_LABELS: Record<string, string> = { terms: "Terms of Service", privacy: "Privacy Policy", refunds: "Refund & Returns Policy" };
 
 export default async function AdminLegalPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const query = await searchParams;

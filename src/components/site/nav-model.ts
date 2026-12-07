@@ -75,14 +75,9 @@ export function buildNavModel(pathname: string, authenticated: boolean, role?: s
   const bagLink: NavLink = { label: "My bag", href: "/bag", active: isUnder(pathname, "/bag") };
 
   const onAuthPage = AUTH_PAGES.some((page) => isUnder(pathname, page));
-  let authLink: NavLink | null = null;
-  if (onAuthPage && !authenticated) {
-    authLink = pathname.startsWith("/register")
-      ? { label: "Login", href: "/login", active: false }
-      : pathname.startsWith("/login")
-        ? { label: "Create account", href: "/register", active: false }
-        : { label: "Login", href: "/login", active: false };
-  }
+  // Fix List 0.1 / 0.4: the auth box already has the Log in | Create account tabs (and "Back to login" on the password
+  // pages), so the header adds no second Login / Create account link there.
+  const authLink: NavLink | null = null;
 
   const accountItems: NavLink[] = authenticated
     ? [
@@ -94,5 +89,5 @@ export function buildNavModel(pathname: string, authenticated: boolean, role?: s
       ]
     : [];
 
-  return { left, studio, bagLink, authLink, accountItems, showLogin: !authenticated && authLink === null };
+  return { left, studio, bagLink, authLink, accountItems, showLogin: !authenticated && !onAuthPage };
 }

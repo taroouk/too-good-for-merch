@@ -10,6 +10,7 @@
 // this module without the app's path aliases.
 import { PAYMENT_CURRENCY } from "./totals";
 import { normalizeArtworkLayers, type ArtworkLayer } from "../../studio/artwork-layers";
+import { customerNotesText } from "../../pricing/placements";
 
 // The one non-guessing signal for "was this order priced under the
 // USD-canonical checkout model" (see src/lib/orders/checkout.ts): that code
@@ -176,7 +177,7 @@ export function orderItemExtras(itemPreview: unknown): OrderItemExtras {
   const text = (value: unknown, max: number) => (typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null);
   return {
     size: text(preview?.size, 8),
-    notes: text(preview?.notes, 2000),
+    notes: customerNotesText(text(preview?.notes, 2000)),
     savedArtworkId: text(preview?.savedArtworkId, 128),
   };
 }

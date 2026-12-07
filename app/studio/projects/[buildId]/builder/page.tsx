@@ -9,6 +9,7 @@ import { getActiveFabricOptions, getProductCopy } from "src/lib/catalog";
 import { getStoreDisplay } from "src/lib/store-display";
 import { normalizeBagSize } from "src/lib/bag";
 import { recoverDraftArtworkIfLost } from "src/lib/artwork/recover";
+import { getDeliveryEstimate } from "src/lib/delivery-estimate-db";
 
 export default async function BuilderPage({
   params,
@@ -174,6 +175,7 @@ export default async function BuilderPage({
   return (
     <BuilderClient
       storeDisplay={await getStoreDisplay()}
+      deliveryEstimate={await getDeliveryEstimate()}
       initialSize={initialSize}
       openDesignerOnLoad={editingBagItem}
       editingBagItem={editingBagItem}

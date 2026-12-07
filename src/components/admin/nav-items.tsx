@@ -51,3 +51,15 @@ export function isNavItemActive(pathname: string, href: string) {
   if (href === "/admin") return pathname === "/admin";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+// Fix List 7.10: the operations team's simple menu: Orders | Customers | Prices.
+export const OPERATIONS_NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Operations",
+    items: [
+      { href: "/admin/orders", label: "Orders", icon: OrdersIcon },
+      { href: "/admin/users", label: "Customers", icon: CustomersIcon },
+      { href: "/admin/pricing", label: "Prices", icon: PricingIcon },
+    ],
+  },
+];

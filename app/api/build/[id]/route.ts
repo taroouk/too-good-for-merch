@@ -1,3 +1,4 @@
+import { getDeliveryEstimate } from "src/lib/delivery-estimate-db";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { apiError, NO_STORE_HEADERS } from "src/lib/api/responses";
@@ -130,6 +131,7 @@ export async function GET(
             ? `/api/mockups/${build.draft.aiMockupId}/file`
             : null,
         walletEnabled: Boolean(process.env.PAYMOB_WALLET_INTEGRATION_ID?.trim()),
+        delivery: await getDeliveryEstimate(),
       },
       { headers: NO_STORE_HEADERS },
     );

@@ -2,7 +2,7 @@
 
 import { OrderStatus, Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "src/lib/admin/auth";
+import { requireStaff } from "src/lib/admin/auth";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
 import { canMarkShipped, validateTracking, type OrderStatusKey } from "src/lib/orders/status-flow";
 import { sendOrderShippedEmail } from "src/lib/notify/order";
@@ -27,7 +27,7 @@ function readTracking(formData: FormData) {
 
 // IN_PRODUCTION -> SHIPPED, with the courier details the customer needs.
 export async function markOrderShippedAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   const id = formString(formData, "id", 100);
   return runAdminAction(`/admin/orders/${id}`, async () => {
     const tracking = readTracking(formData);
@@ -51,12 +51,12 @@ export async function markOrderShippedAction(formData: FormData) {
     if (!moved) throw new AdminActionError("This order's status changed while you were editing. Reload and try again.");
     revalidateOrder(id);
     const email = await sendOrderShippedEmail(id);
-    return email.sent ? "Order marked as shipped and the customer was emailed." : `Order marked as shipped. ${email.sent === false && email.skipped ? `(Email not sent: ${email.reason}.)` : "(The shipping email could not be sent — use Resend.)"}`;
+    return email.sent ? "Order marked as shipped and the customer was emailed." : `Order marked as shipped. ${email.sent === false && email.skipped ? `(Email not sent: ${email.reason}.)` : "(The shipping email could not be sent. Try Resend email below.)"}`;
   });
 }
 
 export async function updateTrackingAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   const id = formString(formData, "id", 100);
   return runAdminAction(`/admin/orders/${id}`, async () => {
     const tracking = readTracking(formData);
@@ -75,7 +75,7 @@ export async function updateTrackingAction(formData: FormData) {
 }
 
 export async function resendShippedEmailAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   const id = formString(formData, "id", 100);
   return runAdminAction(`/admin/orders/${id}`, async () => {
     const order = await prisma.order.findUnique({ where: { id }, select: { status: true } });

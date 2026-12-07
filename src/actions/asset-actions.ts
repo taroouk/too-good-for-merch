@@ -12,6 +12,23 @@ import { ArtworkRejectedError, hashArtworkData, uploadArtwork } from "src/lib/st
 import { clientIpFromHeaders } from "src/lib/rate-limit";
 import { rateLimitByKey } from "src/lib/rate-limit-db";
 import { parseCropMeta } from "src/studio/ui/modals/crop-math";
+import { MAX_UPLOAD_CHUNKS, UPLOAD_ID_PATTERN } from "src/lib/upload-chunks";
+
+// A large file arrives as chunks (app/api/uploads/chunk). Join them into one File for the normal pipeline.
+async function fileFromChunks(formData: FormData, buildId: string): Promise<File | { rejected: string } | null> {
+  const uploadId = String(formData.get("chunkUploadId") ?? "").trim();
+  if (!uploadId) return null;
+  if (!UPLOAD_ID_PATTERN.test(uploadId)) return { rejected: "Upload failed. Please try again." };
+  const chunks = await prisma.uploadChunk.findMany({ where: { uploadId, buildId }, orderBy: { index: "asc" } });
+  const total = chunks[0]?.total ?? 0;
+  const complete = total > 0 && total <= MAX_UPLOAD_CHUNKS && chunks.length === total && chunks.every((c, i) => c.index === i && c.total === total);
+  await prisma.uploadChunk.deleteMany({ where: { uploadId } });
+  if (!complete) return { rejected: "Upload failed: part of the file didn't arrive. Please try again." };
+  const bytes = Buffer.concat(chunks.map((c) => Buffer.from(c.data)));
+  const name = String(formData.get("fileName") ?? "artwork").slice(0, 180);
+  const type = String(formData.get("mimeType") ?? "").slice(0, 120);
+  return new File([bytes], name, { type });
+}
 
 // P2-8: uploads (artwork bytes -> storage + DB row) were previously
 // completely unbounded per user/IP -- a compromised or scripted client
@@ -36,7 +53,9 @@ async function uploadRateLimitMessage(userId: string | null): Promise<string | n
 export type UploadRejection = { ok: false; error: string };
 
 async function createAssetRecord(buildId: string, formData: FormData, userId: string | null) {
-  const file = formData.get("file");
+  const joined = await fileFromChunks(formData, buildId);
+  if (joined && "rejected" in joined) return { rejected: joined.rejected } as const;
+  const file = joined ?? formData.get("file");
   const uploadedFile = file instanceof File && file.size > 0 ? file : null;
   const fileName = (uploadedFile?.name ?? String(formData.get("fileName") ?? "")).trim().slice(0, 180);
   const mimeType = (uploadedFile?.type ?? String(formData.get("mimeType") ?? "")).trim().slice(0, 120) || null;

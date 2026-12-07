@@ -8553,3 +8553,32 @@ body {
 .studio-bespoke-modal .studio-bespoke-title {
   font-weight: 700 !important;
 }
+
+/* Size guide table (Fix List 1.6) */
+.studio-size-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+.studio-size-table th, .studio-size-table td { border-bottom: 1px solid rgba(0,0,0,.12); padding: 10px 8px; text-align: left; }
+.studio-size-table thead th { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(0,0,0,.6); }
+
+/* Added-to-bag toast (Fix List 1.5) */
+.studio-bag-toast {
+  position: fixed; top: calc(var(--siteHeaderH, 72px) + 12px); right: 16px; z-index: 1000;
+  display: flex; align-items: center; gap: 18px; padding: 14px 18px;
+  background: #000; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+.studio-bag-toast a { color: #fff; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.studio-bag-error { margin-top: 8px; color: #b00020; font-size: 14px; }
+
+/* Upload error right under Upload Artwork (Fix List 4.1/4.3) */
+.studio-upload-failure { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 10px; border: 1px solid #b00020; background: #fff5f6; }
+.studio-upload-failure img { width: 56px; height: 56px; object-fit: contain; background: #fff; border: 1px solid rgba(0,0,0,.1); flex: none; }
+.studio-upload-failure p { margin: 0 0 6px; color: #b00020; font-size: 14px; font-weight: 600; }
+.studio-upload-failure button { font-size: 14px; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; color: #000; }
+
+/* Studio login popup (Fix List 0.4): same Google / Show / Forgot password as the /login box. */
+.studio-auth-modal .authSocial { display: grid; gap: 10px; margin-top: 18px; }
+.studio-auth-modal .authSocialBtn { height: 48px; width: 100%; border: 1px solid #000; background: #fff; color: #000; font-weight: 700; font-size: 15px; cursor: pointer; }
+.studio-auth-modal .authDivider { text-align: center; color: rgba(0,0,0,.6); font-size: 14px; margin: 14px 0 4px; }
+.studio-auth-modal .pwWrap { position: relative; }
+.studio-auth-modal .pwWrap .studio-auth-input { width: 100%; padding-right: 64px; }
+.studio-auth-modal .pwToggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; text-decoration: underline; cursor: pointer; font-size: 14px; color: #000; }
+.studio-auth-modal .authSocialBtn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }

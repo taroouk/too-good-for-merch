@@ -9,7 +9,7 @@ import { rateLimit } from "src/lib/rate-limit-db";
 import { parseAdminEmails, resolveBootstrapRole } from "src/lib/auth/bootstrap-role";
 import { REGISTER_ACCEPTED_BODY, REGISTER_ACCEPTED_STATUS } from "src/lib/auth/register-response";
 
-type NewUser = { id: string; email: string | null; role: "ADMIN" | "USER"; createdAt: Date };
+type NewUser = { id: string; email: string | null; role: "ADMIN" | "USER" | "OPERATIONS"; createdAt: Date };
 
 // Role bootstrap: ADMIN_EMAILS exists so the very first deploy can get an
 // admin account without a separate manual step, not as a standing

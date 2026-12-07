@@ -1,4 +1,6 @@
-import type { ChangeEventHandler, FormEventHandler } from "react";
+import { useEffect, useState, type ChangeEventHandler, type FormEventHandler } from "react";
+import { getProviders, signIn } from "next-auth/react";
+import { AppleMark, GoogleMark } from "src/components/auth/AuthCard";
 import { useEscapeToClose } from "src/studio/ui/modals/useEscapeToClose";
 import { isBackdropClick } from "src/studio/ui/modals/modal-a11y";
 import { useModalDialog } from "src/studio/ui/modals/useModalDialog";
@@ -15,7 +17,7 @@ type AuthModalProps = {
   onClose: () => void;
   onSelectLogin: () => void;
   onSelectSignup: () => void;
-  onToggleMode: () => void;
+  onToggleMode?: () => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onEmailChange: ChangeEventHandler<HTMLInputElement>;
   onPasswordChange: ChangeEventHandler<HTMLInputElement>;
@@ -35,13 +37,32 @@ export default function AuthModal({
   onClose,
   onSelectLogin,
   onSelectSignup,
-  onToggleMode,
   onSubmit,
   onEmailChange,
   onPasswordChange,
 }: AuthModalProps) {
   useEscapeToClose(onClose);
   const panelRef = useModalDialog<HTMLDivElement>(true);
+  const [showPassword, setShowPassword] = useState(false);
+  // Fix List 0.4: same choices as the /login box. A sign-in method that is not set up is not shown at all.
+  const [social, setSocial] = useState<{ google: boolean; apple: boolean }>({ google: false, apple: false });
+  useEffect(() => {
+    let alive = true;
+    void getProviders()
+      .then((p) => {
+        if (alive) setSocial({ google: !!p?.google, apple: !!p?.apple });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  function startSocial(provider: "google" | "apple") {
+    // Back to this design afterwards, via /login so a guest's bag and designs move onto the account first.
+    const here = window.location.pathname + window.location.search;
+    void signIn(provider, { callbackUrl: `/login?callbackUrl=${encodeURIComponent(here)}` });
+  }
 
   return (
     <div
@@ -96,9 +117,27 @@ export default function AuthModal({
               )}
               aria-pressed={authMode === "signup"}
             >
-              Sign Up
+              Create account
             </button>
           </div>
+
+          {social.google || social.apple ? (
+            <>
+              <div className="authSocial">
+                {social.google ? (
+                  <button type="button" className="authSocialBtn" onClick={() => startSocial("google")}>
+                    <GoogleMark /> Continue with Google
+                  </button>
+                ) : null}
+                {social.apple ? (
+                  <button type="button" className="authSocialBtn" onClick={() => startSocial("apple")}>
+                    <AppleMark /> Continue with Apple
+                  </button>
+                ) : null}
+              </div>
+              <div className="authDivider">or use email</div>
+            </>
+          ) : null}
 
           <form className="studio-auth-form" onSubmit={onSubmit}>
             <label className="studio-auth-field">
@@ -116,9 +155,10 @@ export default function AuthModal({
 
             <label className="studio-auth-field">
               <span className="studio-auth-label">Password</span>
+              <div className="pwWrap">
               <input
                 className="studio-auth-input"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 value={authPassword}
                 onChange={onPasswordChange}
                 autoComplete={authMode === "signup" ? "new-password" : "current-password"}
@@ -126,6 +166,10 @@ export default function AuthModal({
                 placeholder={authMode === "signup" ? "At least 8 characters" : "Password"}
                 required
               />
+              <button type="button" className="pwToggle" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword}>
+                {showPassword ? "Hide" : "Show"}
+              </button>
+              </div>
             </label>
 
             {authMode === "signup" ? (
@@ -151,16 +195,11 @@ export default function AuthModal({
             </button>
           </form>
 
-          <div className="studio-auth-footer">
-            {authMode === "login" ? "New here?" : "Already have an account?"}{" "}
-            <button
-              type="button"
-              onClick={onToggleMode}
-              className="studio-auth-inline-button"
-            >
-              {authMode === "login" ? "Create account" : "Log in"}
-            </button>
-          </div>
+          {authMode === "login" ? (
+            <div className="studio-auth-footer">
+              <a href="/forgot-password" className="studio-auth-inline-button">Forgot password?</a>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

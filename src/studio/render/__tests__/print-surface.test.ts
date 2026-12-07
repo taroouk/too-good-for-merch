@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import type { GarmentColor, ProductType } from "@prisma/client";
 import { getPlacementBox, getPlacementFrameAspect } from "../placement-config";
-import { applyHomography, cssSurfaceStyle, getFrontLeanDegrees, getPrintSurface, homography, surfaceInFrame, type Quad } from "../print-surface";
+import { applyHomography, cssSurfaceStyle, getAngledBackSurface, getFrontLeanDegrees, getPrintSurface, homography, surfaceInFrame, type Quad } from "../print-surface";
 import { compositeArtworkOntoBase } from "../composite";
 import { scaleResolvedPlacement } from "../transform";
 import { runSuite } from "./test-harness";
@@ -21,14 +21,17 @@ export async function runAll() {
       for (const product of PRODUCTS) {
         for (const color of COLORS) {
           if (color === "WHITE") assert.equal(getPrintSurface(product, color, "FULL_FRONT"), null);
-          const surface = getPrintSurface(product, color, "FULL_BACK")!;
+          // Fix List 3.1: back prints are rendered straight on (no perspective).
+          assert.equal(getPrintSurface(product, color, "FULL_BACK"), null);
+          assert.equal(getPrintSurface(product, color, "CENTER_BACK"), null);
+          const surface = getAngledBackSurface(product, color, "FULL_BACK")!;
           for (const [u, v] of surface) assert.ok(u >= 0 && u <= 1 && v >= 0 && v <= 1, `${product}/${color}: ${u},${v}`);
         }
       }
     },
 
     "a leaning front photo turns every front print rigidly with the body"() {
-      const aspects = { FITTED: 919 / 1649, OVERSIZED: 803 / 1416 };
+      const aspects = { FITTED: 971 / 1390, OVERSIZED: 971 / 1390 };
       for (const product of ["FITTED", "OVERSIZED"] as const) {
         const degrees = getFrontLeanDegrees(product, "BLACK");
         assert.ok(degrees < 0 && degrees > -12);
@@ -50,7 +53,7 @@ export async function runAll() {
     "the perspective takes each frame corner exactly onto its surface corner"() {
       const frame = { left: 40, top: 60, width: 300, height: 347 };
       const from = surfaceInFrame(SQUARE, frame);
-      const to = surfaceInFrame(getPrintSurface("FITTED", "BLACK", "FULL_BACK")!, frame);
+      const to = surfaceInFrame(getAngledBackSurface("FITTED", "BLACK", "FULL_BACK")!, frame);
       const m = homography(from, to);
       from.forEach(([x, y], i) => {
         const [X, Y] = applyHomography(m, x, y);
@@ -62,7 +65,7 @@ export async function runAll() {
       for (const product of PRODUCTS) {
         for (const color of COLORS) {
           const frame = { left: 900, top: 700, width: 120, height: 139 };
-          const { transform } = cssSurfaceStyle(getPrintSurface(product, color, "FULL_BACK")!, frame);
+          const { transform } = cssSurfaceStyle(getAngledBackSurface(product, color, "FULL_BACK")!, frame);
           const v = transform.slice("matrix3d(".length, -1).split(",").map(Number);
           // w for a point relative to the frame's corner; the print may be zoomed past the frame before clipping.
           for (const x of [-120, 0, 120, 240]) for (const y of [-139, 0, 139, 278]) assert.ok(v[3] * x + v[7] * y + v[15] > 0.3, `${product}/${color} at ${x},${y}`);
@@ -88,7 +91,7 @@ export async function runAll() {
     },
 
     "scaling a resolved placement keeps its surface"() {
-      const surface = getPrintSurface("OVERSIZED", "WHITE", "FULL_BACK")!;
+      const surface = getAngledBackSurface("OVERSIZED", "WHITE", "FULL_BACK")!;
       const clip = { left: 1, top: 2, width: 3, height: 4 };
       assert.equal(scaleResolvedPlacement({ ...clip, rotation: 0, clip, surface }, 1.7).surface, surface);
     },

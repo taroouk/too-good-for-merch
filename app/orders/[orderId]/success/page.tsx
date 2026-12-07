@@ -17,6 +17,9 @@ export default async function SuccessPage({ params }: { params: Promise<{ orderI
   if (order.paymentStatus !== PaymentStatus.PAID) redirect(`/orders/${order.id}`);
   const items = await prisma.orderItem.findMany({ where: { orderId: order.id }, select: { preview: true } });
   const underReview = (await duplicateReviewIdsFor(order.userId, [{ ...order, items }])).has(order.id);
+  // Fix List 5.5a: a guest (shopper row with no email) is offered an account; signing up moves this order onto it.
+  const owner = order.userId ? await prisma.user.findUnique({ where: { id: order.userId }, select: { email: true } }) : null;
+  const isGuest = !!owner && order.userId === userId && !owner.email;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f3f1ed] px-4 text-black">
@@ -44,6 +47,18 @@ export default async function SuccessPage({ params }: { params: Promise<{ orderI
             </p>
           </>
         )}
+        {isGuest ? (
+          <div className="mt-7 border border-black/15 p-5 text-left">
+            <p className="text-base font-semibold">Save your order — create an account</p>
+            <p className="mt-1 text-sm text-black/60">Track this order and keep your designs. It takes a few seconds.</p>
+            <Link
+              href={`/register?callbackUrl=${encodeURIComponent(`/orders/${order.id}`)}`}
+              className="mt-4 flex h-12 items-center justify-center bg-black text-sm font-semibold text-white"
+            >
+              Create account
+            </Link>
+          </div>
+        ) : null}
         <div className="mt-7 grid gap-3 sm:grid-cols-2">
           <Link href={`/orders/${order.id}`} className="rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white">
             View order

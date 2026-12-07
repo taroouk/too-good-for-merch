@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BespokeRequestStatus, OrderStatus, PaymentStatus, Role } from "@prisma/client";
+import { OrderStatus, PaymentStatus, Role } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
 import RevenueChart from "src/components/admin/RevenueChart";
 import PageHeader from "src/components/admin/ui/PageHeader";
@@ -8,7 +8,7 @@ import Badge from "src/components/admin/ui/Badge";
 import { buttonClass } from "src/components/admin/ui/Button";
 import EmptyState from "src/components/admin/ui/EmptyState";
 import { AlertIcon } from "src/components/admin/ui/icons";
-import { ORDER_STATUS_LABELS, orderStatusTone, paymentStatusTone } from "src/components/admin/ui/status";
+import { ORDER_STATUS_LABELS, orderStatusTone } from "src/components/admin/ui/status";
 import PricesCurrencyPanel from "src/components/admin/PricesCurrencyPanel";
 import AdminToast from "src/components/admin/AdminToast";
 import { ActionTile, HealthDot, KpiCard } from "src/components/admin/OverviewParts";
@@ -17,13 +17,14 @@ import { requireAdmin } from "src/lib/admin/auth";
 import { getPricingHealth } from "src/lib/admin/pricing-health";
 import { getPaymobHealth } from "src/lib/admin/paymob-health";
 import { getSystemHealth } from "src/lib/admin/system-health";
+import { adminOrderState, shortOrderNumber } from "src/lib/admin/order-state";
+import type { OrderStatusKey } from "src/lib/orders/status-flow";
+import { AWAITING_PAYMENT_WHERE, BESPOKE_WAITING_WHERE, TO_FULFIL_WHERE } from "src/lib/admin/order-filters";
 
 function money(cents: number, currency = "USD") {
   return new Intl.NumberFormat("en", { style: "currency", currency }).format(cents / 100);
 }
 
-const OPEN_ORDER_STATUSES: OrderStatus[] = [OrderStatus.NEW, OrderStatus.PAID, OrderStatus.IN_PRODUCTION];
-const KEY_CHECKS = ["db", "migrations", "paymob-config", "fx"];
 
 function titleCase(value: string) {
   return value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
@@ -84,10 +85,10 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     prisma.user.count({ where: { role: Role.USER, createdAt: inRange } }),
     prisma.user.count({ where: { role: Role.USER, createdAt: inPrev } }),
     prisma.user.count({ where: { role: Role.USER } }),
-    prisma.order.count({ where: { paymentStatus: PaymentStatus.PAID, status: { in: OPEN_ORDER_STATUSES }, shippedAt: null } }),
-    prisma.order.count({ where: { paymentStatus: { in: [PaymentStatus.UNPAID, PaymentStatus.PENDING] }, status: { not: OrderStatus.CANCELLED } } }),
+    prisma.order.count({ where: TO_FULFIL_WHERE }),
+    prisma.order.count({ where: AWAITING_PAYMENT_WHERE }),
     prisma.order.count({ where: { paymentStatus: PaymentStatus.FAILED } }),
-    prisma.bespokeRequest.count({ where: { status: { in: [BespokeRequestStatus.NEW, BespokeRequestStatus.CONTACTED] } } }),
+    prisma.bespokeRequest.count({ where: BESPOKE_WAITING_WHERE }),
     prisma.order.findMany({ where: paidSince(inRange), select: { paidAt: true, createdAt: true, canonicalTotalUsdCents: true } }),
     prisma.order.groupBy({ by: ["status"], _count: true }),
     prisma.orderItem.groupBy({
@@ -122,16 +123,17 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const topMax = Math.max(...topProducts.map((row) => row._sum.quantity ?? 0), 1);
 
   const alerts: Array<{ message: string; href: string; cta: string }> = [];
-  if (pricingHealth.usdToEgpRate == null) alerts.push({ message: "USD → EGP exchange rate is not configured — checkout will fail.", href: "/admin/settings", cta: "Set rate" });
-  if (!paymobHealth.allConfigured) alerts.push({ message: `${paymobHealth.missingRequired.length} required Paymob credential(s) missing.`, href: "/admin/settings", cta: "Review" });
-  if (pricingHealth.missingCombos.length > 0) alerts.push({ message: `${pricingHealth.missingCombos.length} product/fabric combination(s) have no price configured.`, href: "/admin/pricing", cta: "Set prices" });
+  if (pricingHealth.usdToEgpRate == null) alerts.push({ message: "The dollar to pound rate is not set. Customers cannot check out until it is.", href: "/admin/settings", cta: "Set rate" });
+  if (!paymobHealth.allConfigured) alerts.push({ message: "Online payment is not fully set up. Customers cannot pay until it is.", href: "/admin/settings", cta: "Review" });
+  if (pricingHealth.missingCombos.length > 0) alerts.push({ message: `${pricingHealth.missingCombos.length} T-shirt and fabric choice(s) have no price. Customers cannot buy them.`, href: "/admin/pricing", cta: "Set prices" });
   const covered = new Set(["env", "paymob-config", "fx", "pricing"]);
   for (const check of systemHealth.checks) {
     if (check.level === "ok" || covered.has(check.id)) continue;
     alerts.push({ message: check.detail, href: check.href ?? "/admin/system", cta: "Review" });
   }
-  const keyChecks = KEY_CHECKS.map((id) => systemHealth.checks.find((check) => check.id === id)).filter((check): check is NonNullable<typeof check> => Boolean(check));
   const healthy = systemHealth.checks.every((check) => check.level === "ok");
+  // Fix List 7.2: only what is wrong is listed; when everything is green the card just says All good.
+  const problemChecks = systemHealth.checks.filter((check) => check.level !== "ok");
   const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const adminName = admin.email?.split("@")[0] ?? "there";
 
@@ -159,22 +161,26 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               {alerts.length} thing{alerts.length === 1 ? "" : "s"} need{alerts.length === 1 ? "s" : ""} your attention
             </div>
             <ul className="mt-3 space-y-2">
-              {alerts.slice(0, 4).map((alert) => (
+              {alerts.map((alert) => (
                 <li key={alert.message} className="flex items-center justify-between gap-4 rounded-xl bg-white/70 px-4 py-2.5">
                   <p className="min-w-0 text-sm text-amber-950">{alert.message}</p>
                   <Link href={alert.href} className="shrink-0 text-sm font-semibold text-amber-900 underline">{alert.cta}</Link>
                 </li>
               ))}
             </ul>
-            {alerts.length > 4 ? <Link href="/admin/system" className="mt-3 inline-block text-sm font-semibold text-amber-900 underline">+{alerts.length - 4} more in System health</Link> : null}
           </section>
-        ) : null}
+        ) : (
+          // Fix List 7.2: when every check is green, say so plainly.
+          <section aria-label="All good" className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900 sm:p-5">
+            ✓ All good — nothing needs your attention.
+          </section>
+        )}
 
         <section aria-label="To do" className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <ActionTile label="To fulfil" count={toFulfil} href="/admin/orders?status=paid" hint="Paid, not shipped yet" tone="info" />
-          <ActionTile label="Awaiting payment" count={pendingOrders} href="/admin/orders?status=pending" hint="Customers who haven't paid" tone="warning" />
+          <ActionTile label="To fulfil" count={toFulfil} href="/admin/orders?status=to-fulfil" hint="Paid, not shipped yet" tone="info" />
+          <ActionTile label="Awaiting payment" count={pendingOrders} href="/admin/orders?status=pending" hint="Orders not paid yet" tone="warning" />
           <ActionTile label="Failed payments" count={failedOrders} href="/admin/payments" hint="May need a retry link" tone="danger" />
-          <ActionTile label="Bespoke requests" count={openBespoke} href="/admin/bespoke" hint="New or in conversation" tone="info" />
+          <ActionTile label="Bespoke requests" count={openBespoke} href="/admin/bespoke" hint="Waiting for a reply" tone="info" />
         </section>
 
         {/* 2. How the store is doing, with a period switch */}
@@ -245,12 +251,12 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 {recentOrders.map((order) => (
                   <Link key={order.id} href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-admin-ink">{order.orderNumber}</p>
+                      <p className="truncate text-sm font-semibold text-admin-ink">{shortOrderNumber(order)}</p>
                       <p className="mt-0.5 truncate text-xs text-admin-faint">{order.customerName ?? "Customer"} · {order.items.length} item{order.items.length === 1 ? "" : "s"} · {order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold tabular-nums text-admin-ink">{money(order.totalCents, order.currency)}</p>
-                      <div className="mt-1"><Badge tone={paymentStatusTone(order.paymentStatus)}>{order.paymentStatus}</Badge></div>
+                      <div className="mt-1"><Badge tone={adminOrderState({ ...order, status: order.status as OrderStatusKey }).tone}>{adminOrderState({ ...order, status: order.status as OrderStatusKey }).word}</Badge></div>
                     </div>
                   </Link>
                 ))}
@@ -307,11 +313,14 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         <section className="mt-6">
           <Card
             title="Store health"
-            subtitle={healthy ? "Everything is running normally." : "Some checks need a look."}
+            subtitle={healthy ? "All good." : `${problemChecks.length} check(s) need a look.`}
             actions={<Link href="/admin/system" className="text-sm font-semibold text-admin-faint hover:text-admin-ink">System health →</Link>}
           >
+            {healthy ? (
+              <p className="text-sm font-semibold text-admin-ink">All good. Nothing needs your attention.</p>
+            ) : (
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {keyChecks.map((check) => (
+              {problemChecks.map((check) => (
                 <li key={check.id} className="flex items-start gap-3 rounded-xl bg-admin-canvas p-3.5">
                   <span className="mt-1.5"><HealthDot level={check.level} /></span>
                   <div className="min-w-0">
@@ -321,6 +330,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 </li>
               ))}
             </ul>
+            )}
           </Card>
         </section>
 

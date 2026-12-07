@@ -32,7 +32,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendResult> {
       to: input.to,
       subject: input.subject,
     });
-    return { sent: false, skipped: true, reason: "RESEND_API_KEY not configured" };
+    return { sent: false, skipped: true, reason: "emails are not set up yet" };
   }
 
   try {

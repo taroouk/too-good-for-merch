@@ -54,13 +54,13 @@ export async function runAll() {
         artworkHeight: 100,
       });
       // CENTER_FRONT is defined on the torso (TORSO_PLACEMENTS in placement-config.ts, read off the placement
-      // cards): x .1346 / y .2568 / width .7308 of FITTED WHITE front's torso frame (x .185, y .295, w .52, h .525),
-      // so left = (.185 + .1346*.52)*1000 = 255, top = (.295 + .2568*.525)*1000 = 429.8, width = .7308*.52*1000 =
-      // 380, height = width/2 (the 200x100 artwork) = 190.
-      assert.equal(resolved.left, 255);
-      assert.equal(resolved.top, 430);
-      assert.equal(resolved.width, 380);
-      assert.equal(resolved.height, 190);
+      // cards): x .1346 / y .2568 / width .7308 of FITTED WHITE front's torso frame (x .2418, y .3261, w .4627, h .5599),
+      // so left = (.2418 + .1346*.4627)*1000 = 304.1, top = (.3261 + .2568*.5599)*1000 = 469.9, width =
+      // .7308*.4627*1000 = 338, height = width/2 (the 200x100 artwork) = 169.
+      assert.equal(resolved.left, 304);
+      assert.equal(resolved.top, 470);
+      assert.equal(resolved.width, 338);
+      assert.equal(resolved.height, 169);
       assert.equal(resolved.rotation, 0);
     },
 
@@ -99,7 +99,7 @@ export async function runAll() {
         artworkWidth: 200,
         artworkHeight: 100,
       });
-      assert.equal(resolved.left, 755);
+      assert.equal(resolved.left, 804);
     },
 
     "resolvePlacement rejects x/y beyond TRANSFORM_BOUNDS"() {

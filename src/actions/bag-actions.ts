@@ -2,18 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "src/lib/prisma";
-import { requireUserId } from "src/studio/authz";
+import { getOrCreateShopperId, getUserId, requireUserId } from "src/studio/authz";
 import { canAccessBuild } from "src/studio/permissions";
 import { MAX_BAG_ITEMS, normalizeBagSize } from "src/lib/bag";
+import { copyBuildForUser } from "src/lib/builds/copy-build";
 
-export type BagActionResult = { ok: true; count: number } | { ok: false; error: string };
+export type BagActionResult = { ok: true; count: number; continueBuildId?: string | null } | { ok: false; error: string };
 
 // "Add to Bag" in the Builder. One row per (user, build): adding the same
 // build again just refreshes the size instead of duplicating it.
-export async function actionAddToBag(buildId: string, size: string): Promise<BagActionResult> {
+export async function actionAddToBag(buildId: string, size: string, options: { keepEditing?: boolean } = {}): Promise<BagActionResult> {
   const cleanBuildId = typeof buildId === "string" ? buildId.trim().slice(0, 128) : "";
-  const userId = await requireUserId(`/studio/projects/${cleanBuildId}/builder`);
   if (!cleanBuildId) return { ok: false, error: "A build is required." };
+  // No account needed (guest checkout, Fix List 5.5a).
+  const userId = await getOrCreateShopperId();
 
   const build = await prisma.build.findUnique({
     where: { id: cleanBuildId },
@@ -39,7 +41,16 @@ export async function actionAddToBag(buildId: string, size: string): Promise<Bag
     create: { userId, buildId: cleanBuildId, size: normalizeBagSize(size) },
   });
   revalidatePath("/bag");
-  return { ok: true, count: await prisma.bagItem.count({ where: { userId } }) };
+  // Fix List 5.1: the bagged design is frozen; the Studio continues on a copy so a new design is a NEW bag item.
+  let continueBuildId: string | null = null;
+  if (!options.keepEditing) {
+    try {
+      continueBuildId = await copyBuildForUser(cleanBuildId, userId);
+    } catch (error) {
+      console.error("BAG_CONTINUE_COPY_FAILED", error);
+    }
+  }
+  return { ok: true, count: await prisma.bagItem.count({ where: { userId } }), continueBuildId };
 }
 
 export async function actionRemoveFromBagForm(formData: FormData): Promise<void> {
@@ -49,4 +60,23 @@ export async function actionRemoveFromBagForm(formData: FormData): Promise<void>
   // Scoped to the owner so one customer can't delete another's item.
   await prisma.bagItem.deleteMany({ where: { id: itemId, userId } });
   revalidatePath("/bag");
+}
+
+// Quantity [ - ] 1 [ + ] in the bag and at checkout (Fix List 5.5e). Standard products only: a Bespoke build's quantity
+// is part of its quote. Bounded by the largest price range the store quotes.
+export async function actionSetDesignQuantity(buildId: string, quantity: number): Promise<BagActionResult> {
+  const cleanBuildId = typeof buildId === "string" ? buildId.trim().slice(0, 128) : "";
+  const qty = Math.floor(Number(quantity));
+  if (!cleanBuildId || !Number.isFinite(qty) || qty < 1 || qty > 500) return { ok: false, error: "Choose a quantity between 1 and 500." };
+  const userId = await getUserId();
+  const build = await prisma.build.findUnique({ where: { id: cleanBuildId }, select: { id: true, userId: true, draft: { select: { product: true } } } });
+  if (!build?.draft || !(await canAccessBuild(userId, build))) return { ok: false, error: "Design not found." };
+  if (build.draft.product === "CUSTOM") return { ok: false, error: "A Bespoke order's quantity is set in its quote." };
+  await prisma.buildDraft.update({ where: { buildId: cleanBuildId }, data: { quantity: qty } });
+  revalidatePath("/bag");
+  return { ok: true, count: userId ? await prisma.bagItem.count({ where: { userId } }) : 0 };
+}
+
+export async function actionSetDesignQuantityForm(formData: FormData): Promise<void> {
+  await actionSetDesignQuantity(String(formData.get("buildId") ?? ""), Number(formData.get("quantity")));
 }

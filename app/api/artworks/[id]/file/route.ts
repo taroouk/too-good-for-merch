@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "src/studio/authz";
-import { getAdminUser } from "src/lib/admin/auth";
+import { getStaffUser } from "src/lib/admin/auth";
 import { prisma } from "src/lib/prisma";
 import { extensionForMime } from "src/lib/image/compress-mockup";
 import { canAccessBuild } from "src/studio/permissions";
@@ -36,7 +36,7 @@ export async function GET(
   const sessionUserId = await getUserId();
   const allowed =
     // DB-backed admin check, not the JWT role claim (stale after a demotion).
-    (sessionUserId ? (await getAdminUser()) != null : false) ||
+    (sessionUserId ? (await getStaffUser()) != null : false) ||
     (artwork.userId != null && artwork.userId === sessionUserId) ||
     (artwork.userId == null &&
       artwork.build != null &&

@@ -70,6 +70,7 @@ import CheckoutButton from "src/studio/ui/components/CheckoutButton";
 import ColorSelector from "src/studio/ui/components/ColorSelector";
 import FabricSelector from "src/studio/ui/components/FabricSelector";
 import PriceCard from "src/studio/ui/components/PriceCard";
+import type { DeliveryEstimate } from "src/lib/delivery-estimate";
 import ProductSelector from "src/studio/ui/components/ProductSelector";
 import QuantitySelector from "src/studio/ui/components/QuantitySelector";
 import { USD_DISPLAY, formatDisplayPrice, type StoreDisplay } from "src/pricing/display";
@@ -78,7 +79,8 @@ import AuthModal from "src/studio/ui/modals/AuthModal";
 import BespokeModal from "src/studio/ui/modals/BespokeModal";
 import type { CropResult } from "src/studio/ui/modals/ArtworkCropper";
 import { parseCropMeta, type CropMeta } from "src/studio/ui/modals/crop-math";
-import SizeGuideModal from "src/studio/ui/modals/SizeGuideModal";
+import { CHUNKED_UPLOAD_THRESHOLD, UPLOAD_CHUNK_BYTES } from "src/lib/upload-chunks";
+import SizeGuideModal, { SIZE_GUIDE_MODEL_NOTE } from "src/studio/ui/modals/SizeGuideModal";
 import TryOn3DPreview from "src/studio/ui/TryOn3DPreview";
 
 type PriceResult =
@@ -135,6 +137,8 @@ function isRejectedUpload(value: CreatedAssetDTO): value is { ok: false; error: 
 type EditorLayer = ArtworkLayer & { url: string; fileName?: string; hash?: string | null };
 
 type BuilderClientProps = {
+  // The store's delivery estimate from Admin → Settings, shown under the price.
+  deliveryEstimate?: DeliveryEstimate | null;
   // Coming back from the bag: the size chosen there, and whether to open the
   // design popup straight away.
   initialSize?: SizeOption;
@@ -209,7 +213,7 @@ type ArtworkTransform = {
 const CUSTOM_COLOUR_ICON =
   "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23111111%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203.5c-4.7%200-8.5%203.4-8.5%207.9%200%203.6%202.9%206.1%206.2%206.1%201.1%200%201.9-.9%201.9-1.9%200-.5-.2-.9-.2-1.4%200-.9.7-1.6%201.6-1.6h1.8c2.7%200%204.9-2.1%204.9-4.8%200-4.3-3.5-7.8-7.9-7.8Z%22%2F%3E%3Ccircle%20cx%3D%227.6%22%20cy%3D%2210.6%22%20r%3D%221.05%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%221.05%22%2F%3E%3Ccircle%20cx%3D%2216.2%22%20cy%3D%2210.9%22%20r%3D%221.05%22%2F%3E%3C%2Fsvg%3E";
 const DEFAULT_ARTWORK_TRANSFORM: ArtworkTransform = { x: 0, y: 0, scale: 1, rotation: 0 };
-const MAX_ARTWORK_BYTES = 10 * 1024 * 1024;
+const MAX_ARTWORK_BYTES = 90 * 1024 * 1024;
 // A pricing-quote failure is either the rate limit (429) or a transient
 // server error (5xx/network) -- both are worth exactly one retry, not an
 // unbounded loop. Kept small and bounded per the reliability fix for the
@@ -286,11 +290,56 @@ function resolveMockupColor(color: GarmentColor | null): "BLACK" | "WHITE" {
 // Feedback 3.3: a failed upload always gets a clear, friendly sentence. The server's own sentences (too large,
 // rate limit, ...) are kept; an empty/masked/technical message, or "content does not match its file type" (a corrupt
 // or renamed file), becomes the standard "couldn't be uploaded" text instead of showing nothing.
-const UPLOAD_FAILED_MESSAGE = "This image couldn't be uploaded. Please try a PNG or JPG.";
+const UPLOAD_FAILED_MESSAGE = "Upload failed. Please try again.";
+type UploadOptions = { keepTransform?: boolean; crop?: { sourceId: string; meta: CropMeta }; stage?: boolean };
+
+// Small files go in the form as before. A larger one is sent first in ~3 MB pieces to /api/uploads/chunk (a hosted
+// function refuses request bodies over ~4.5 MB, which is what broke the 4.9 MB PNG in Fix List 4.2); the form then only
+// names the upload, and the server joins the pieces.
+async function sendArtworkFile(buildId: string, file: File, fd: FormData): Promise<void> {
+  if (file.size <= CHUNKED_UPLOAD_THRESHOLD) {
+    fd.set("file", file);
+    return;
+  }
+  const uploadId = crypto.randomUUID();
+  const total = Math.ceil(file.size / UPLOAD_CHUNK_BYTES);
+  for (let index = 0; index < total; index++) {
+    const body = file.slice(index * UPLOAD_CHUNK_BYTES, (index + 1) * UPLOAD_CHUNK_BYTES);
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 3 && !res?.ok; attempt++) {
+      try {
+        res = await fetch("/api/uploads/chunk", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "x-upload-id": uploadId,
+            "x-build-id": buildId,
+            "x-chunk-index": String(index),
+            "x-chunk-total": String(total),
+          },
+          body,
+        });
+      } catch {
+        res = null;
+      }
+      if (res && !res.ok && res.status < 500 && res.status !== 429) break;
+    }
+    if (!res) throw new Error("Upload failed: check your internet connection and try again.");
+    if (!res.ok) {
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(data?.error ?? UPLOAD_FAILED_MESSAGE);
+    }
+  }
+  fd.set("chunkUploadId", uploadId);
+}
+
 function uploadFailureMessage(error: unknown): string {
   const message = error instanceof Error ? error.message.trim() : "";
   if (!message) return UPLOAD_FAILED_MESSAGE;
-  if (/does not match its file type|server components render|digest|unexpected response|failed to fetch|minified react error/i.test(message)) {
+  if (/failed to fetch|network|load failed/i.test(message)) return "Upload failed: check your internet connection and try again.";
+  if (/does not match its file type/i.test(message)) return "Upload failed: this file isn't a valid image.";
+  if (/body exceeded|payload too large|413/i.test(message)) return "Upload failed: the file didn't reach us. Please try again.";
+  if (/server components render|digest|unexpected response|minified react error/i.test(message)) {
     return UPLOAD_FAILED_MESSAGE;
   }
   return message;
@@ -304,6 +353,7 @@ export default function BuilderClient({
   draft,
   placementsCount,
   storeDisplay = USD_DISPLAY,
+  deliveryEstimate = null,
   initialSize,
   openDesignerOnLoad = false,
   editingBagItem = false,
@@ -384,6 +434,29 @@ export default function BuilderClient({
   const [wishlistError, setWishlistError] = useState<string | null>(null);
   const [bagPending, setBagPending] = useState(false);
   const [bagNotice, setBagNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  // Fix List 1.5: a clear "Added" confirmation -- the button reads "✓ Added" for 2 s and a toast sits top-right for 4 s.
+  const [justAdded, setJustAdded] = useState(false);
+  // Arrived here right after "Add to bag" (the Studio moved to a fresh copy): show the confirmation on this page.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("added") !== "1") return;
+    url.searchParams.delete("added");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+    setBagNotice({ ok: true, text: "Added to bag" });
+  }, []);
+  // Fix List 4.1/4.3: a failed upload is reported right under the Upload button, with the chosen picture kept on screen
+  // and a Try again that re-sends the same file.
+  const [uploadFailure, setUploadFailure] = useState<{ message: string; previewUrl: string; file: File; options: UploadOptions } | null>(null);
+  useEffect(() => {
+    if (!bagNotice?.ok) return;
+    setJustAdded(true);
+    const buttonTimer = window.setTimeout(() => setJustAdded(false), 2000);
+    const toastTimer = window.setTimeout(() => setBagNotice((n) => (n?.ok ? null : n)), 4000);
+    return () => {
+      window.clearTimeout(buttonTimer);
+      window.clearTimeout(toastTimer);
+    };
+  }, [bagNotice]);
   // aiMockupUrl/aiMockupFingerprint hold the Gemini result (POST
   // /api/mockups/nanobanana, persisted as Mockup(kind="AI")). Gemini is the
   // only way a mockup is made: there is no other generator and no fallback.
@@ -502,15 +575,11 @@ export default function BuilderClient({
   // fabric to pick would crash below), so it falls back to the defaults.
   const allFabricOptions: FabricOption[] = fabricCatalog && fabricCatalog.length > 0 ? fabricCatalog : DEFAULT_FABRICS;
 
-  // FITTED + HEAVYWEIGHT_300 has no configured price anywhere (PricingRule
-  // is empty and FALLBACK_PRICES has no FITTED.HEAVYWEIGHT_300 entry -- see
-  // src/pricing/engine.ts), so computePrice() rejects it and checkout
-  // throws. This hides the option for FITTED rather than letting a
-  // customer pick a combination that can never reach checkout; it changes
-  // no pricing or rendering behavior.
-  const fabricOptions = allFabricOptions.filter(
-    (fabric) => !(state.product === "FITTED" && fabric.key === "HEAVYWEIGHT_300"),
-  );
+  // Both fits offer every active fabric (Fix List 1.2). A combination without a
+  // configured price shows the normal "pricing unavailable" state (and can't be
+  // added to the bag) until an admin fills it in on the Prices page; the admin
+  // dashboard warns while any cell is Not priced (Fix List 7.9).
+  const fabricOptions = allFabricOptions;
 
   // The five placements in the Figma popup ("Back" is the full back).
   // Center Back is no longer offered, but stays visible on a design that
@@ -792,14 +861,19 @@ export default function BuilderClient({
     setBagPending(true);
     setBagNotice(null);
     try {
-      const result = await actionAddToBag(buildId, selectedSize);
+      const result = await actionAddToBag(buildId, selectedSize, { keepEditing: editingBagItem });
       if (result.ok) {
         window.dispatchEvent(new Event("tgfm:bag-changed"));
         if (editingBagItem) {
           router.push("/bag");
           return;
         }
-        setBagNotice({ ok: true, text: "Added to your bag." });
+        // Fix List 5.1: carry on designing on a copy, so the item just added stays exactly as it is in the bag.
+        if (result.continueBuildId) {
+          router.replace(`/studio/projects/${result.continueBuildId}/builder?size=${encodeURIComponent(selectedSize)}&added=1`);
+          return;
+        }
+        setBagNotice({ ok: true, text: "Added to bag" });
       } else {
         setBagNotice({ ok: false, text: result.error });
       }
@@ -931,19 +1005,26 @@ export default function BuilderClient({
   // the position/size the customer already set instead of resetting them.
   // `crop`: the file is a crop of that original upload (stored as a derived
   // copy, hidden from "Your uploads").
-  async function handleUpload(
-    file: File,
-    options: { keepTransform?: boolean; crop?: { sourceId: string; meta: CropMeta }; stage?: boolean } = {},
-  ) {
+  async function handleUpload(file: File, options: UploadOptions = {}) {
+    setUploadFailure((prev) => {
+      if (prev) URL.revokeObjectURL(prev.previewUrl);
+      return null;
+    });
     // `stage`: the upload is NOT put on the shirt yet -- it floats over the tee
     // until the customer drags it into the placement frame (see placeStaged).
     if (!options.stage && !canAddArtworkToActivePlacement()) return;
+    const refuse = (message: string) =>
+      setUploadFailure({ message, previewUrl: URL.createObjectURL(file), file, options });
     if (!ALLOWED_ARTWORK_MIME_TYPES.has(file.type)) {
-      setMockupError("Artwork must be PNG, JPG, WEBP, or SVG.");
+      refuse("Upload failed: please use a PNG, JPG, WEBP or SVG file.");
       return;
     }
-    if (file.size <= 0 || file.size > MAX_ARTWORK_BYTES) {
-      setMockupError("Artwork file must be smaller than 10MB.");
+    if (file.size <= 0) {
+      refuse("Upload failed: this file is empty.");
+      return;
+    }
+    if (file.size > MAX_ARTWORK_BYTES) {
+      refuse("Upload failed: this file is too large (over 90 MB).");
       return;
     }
 
@@ -973,7 +1054,6 @@ export default function BuilderClient({
     if (options.stage) setStaged(newLocalAsset);
 
     const fd = new FormData();
-    fd.set("file", file);
     fd.set("fileName", file.name);
     fd.set("mimeType", file.type || "application/octet-stream");
     fd.set("sizeBytes", String(file.size || 0));
@@ -983,7 +1063,9 @@ export default function BuilderClient({
     }
 
     startTransition(() => {
-      actionCreateAssetForBuilder(buildId, fd).then((res: CreatedAssetDTO) => {
+      sendArtworkFile(buildId, file, fd)
+        .then(() => actionCreateAssetForBuilder(buildId, fd))
+        .then((res: CreatedAssetDTO) => {
         if (isRejectedUpload(res)) throw new Error(res.error);
         if (res && "id" in res && res.id) {
           const persistedUrl = res.url;
@@ -1034,8 +1116,8 @@ export default function BuilderClient({
         // failed replacement doesn't wipe out an already-selected artwork.
         setArtworkUrl((current) => (current === localUrl ? previousArtworkUrl : current));
         setUploadName("");
-        setMockupError(uploadFailureMessage(error));
-        URL.revokeObjectURL(localUrl);
+        // The chosen picture stays on screen (as the failure preview) instead of disappearing.
+        setUploadFailure({ message: uploadFailureMessage(error), previewUrl: localUrl, file, options });
       });
     });
   }
@@ -1376,10 +1458,8 @@ export default function BuilderClient({
       return;
     }
 
-    if (status !== "authenticated") {
-      // Remembered so the post-login effect (and handleAuthSubmit below)
-      // know to continue instead of opening the Bespoke editor modal, which
-      // is what this same auth modal is used for elsewhere.
+    // Bespoke requests still need an account (they are followed up by email); the bag and checkout don't (Fix List 5.5a).
+    if (status !== "authenticated" && isBespokeRequest) {
       setCheckoutAfterAuth(true);
       setShowAuthModal(true);
       return;
@@ -1425,12 +1505,7 @@ export default function BuilderClient({
       void alertDialog({ title: "Pricing not ready", message: "We're still calculating your price. Please try again in a moment." });
       return;
     }
-    if (status !== "authenticated") {
-      buyNowAfterAuthRef.current = true;
-      setCheckoutAfterAuth(true);
-      setShowAuthModal(true);
-      return;
-    }
+    // No sign-in wall: checkout works as a guest (Fix List 5.5a); an account is offered after the order.
 
     // Checkout reads the saved draft, so everything it needs must be durably
     // saved first -- not waiting on the debounced background saves.
@@ -1791,12 +1866,7 @@ export default function BuilderClient({
   }
 
   function selectFittedProduct() {
-    // HEAVYWEIGHT_300 is hidden for FITTED above (no configured price) --
-    // fall back rather than leave an unpriced combination in state.
-    void switchProduct(
-      "FITTED" as ProductType,
-      state.fabric === "HEAVYWEIGHT_300" ? ("SIGNATURE_200" as FabricType) : null,
-    );
+    void switchProduct("FITTED" as ProductType);
   }
 
   function selectOversizedProduct() {
@@ -1909,8 +1979,9 @@ export default function BuilderClient({
   // back-only design simply has none). Also what "Try again" runs.
   async function runPreviewGeneration(layers: EditorLayer[]): Promise<boolean> {
     if (mockupPending) return false;
-    // Gemini mockups are for signed-in customers (the server refuses guests too); ask before calling it.
-    if (status !== "authenticated") {
+    // Gemini mockups are for signed-in customers (the server refuses guests too); ask before calling it. The free photo
+    // preview (the default) also works for guests, so a guest can design and check out (Fix List 5.7).
+    if (status !== "authenticated" && usesGeminiBase()) {
       requestAuth("login");
       setMockupError(SIGN_IN_FOR_PREVIEW_MESSAGE);
       return false;
@@ -1990,7 +2061,9 @@ export default function BuilderClient({
           .join(" ")
       : state.product === "CUSTOM"
         ? "" // Bespoke has no fixed price or shipping time.
-        : undefined;
+        : deliveryEstimate
+          ? `Incl. VAT. Ships in ${Math.min(deliveryEstimate.minDays, deliveryEstimate.maxDays)}-${Math.max(deliveryEstimate.minDays, deliveryEstimate.maxDays)} business days.`
+          : undefined;
 
   const selectionSummary = [
     state.product === "FITTED"
@@ -2278,7 +2351,7 @@ export default function BuilderClient({
     autoPreviewRef.current.run = () => void runPreviewGeneration(allLayers);
   });
   useEffect(() => {
-    if (usesGeminiBase() || status !== "authenticated" || showBespokeModal || mockupPending || !autoPreviewKey) return;
+    if (usesGeminiBase() || status === "loading" || showBespokeModal || mockupPending || !autoPreviewKey) return;
     if (autoPreviewRef.current.tried === autoPreviewKey) return;
     const timer = window.setTimeout(() => {
       autoPreviewRef.current.tried = autoPreviewKey;
@@ -2324,8 +2397,7 @@ export default function BuilderClient({
     mounted && showSizeGuide
       ? createPortal(
           <SizeGuideModal
-            modelNote="Model is 5ft 8' and wears size XS."
-            whatsappUrl={WHATSAPP_URL}
+            modelNote={SIZE_GUIDE_MODEL_NOTE}
             onClose={() => setShowSizeGuide(false)}
           />,
           document.body,
@@ -2352,6 +2424,10 @@ export default function BuilderClient({
             mockupPending={mockupPending}
             savePending={savePending}
             mockupError={mockupError}
+            uploadFailure={uploadFailure ? { message: uploadFailure.message, previewUrl: uploadFailure.previewUrl } : null}
+            onRetryUpload={() => {
+              if (uploadFailure) void handleUpload(uploadFailure.file, uploadFailure.options);
+            }}
             userAssets={userAssets}
             selectedPrimaryAssetId={state.primaryAssetId}
             attachingAssetId={attachingAssetId}
@@ -2479,6 +2555,7 @@ export default function BuilderClient({
               artworks={allLayers}
               activePlacement={activePlacement}
               mockups={modelPreviewMockups}
+              generatingSides={mockupPending ? sidesNeedingGeneration : []}
             />
 
             <section className="studio-right-panel" aria-label="Order controls">
@@ -2578,7 +2655,7 @@ export default function BuilderClient({
 <CheckoutButton
   onCheckout={openCheckout}
   disabled={!canCheckout || savePending || bagPending}
-  label={isBespokeRequestCta ? "Request a Quote" : bagPending ? (editingBagItem ? "Updating..." : "Adding...") : editingBagItem ? "Update Bag" : "Add to Bag"}
+  label={isBespokeRequestCta ? "Request a Quote" : bagPending ? (editingBagItem ? "Updating..." : "Adding...") : justAdded ? "✓ Added" : editingBagItem ? "Update Bag" : "Add to Bag"}
 />
 
                   <button
@@ -2606,17 +2683,18 @@ export default function BuilderClient({
                 {wishlistError ? (
                   <p className="mt-2 text-xs text-red-600">{wishlistError}</p>
                 ) : null}
-                {bagNotice ? (
-                  <p role="status" className={`mt-2 text-xs ${bagNotice.ok ? "text-emerald-700" : "text-red-600"}`}>
-                    {bagNotice.text}
-                    {bagNotice.ok ? (
-                      <>
-                        {" "}
-                        <a href="/bag" className="font-semibold underline underline-offset-2">View bag</a>
-                      </>
-                    ) : null}
-                  </p>
+                {bagNotice && !bagNotice.ok ? (
+                  <p role="alert" className="studio-bag-error">{bagNotice.text}</p>
                 ) : null}
+                {bagNotice?.ok && mounted
+                  ? createPortal(
+                      <div role="status" aria-live="polite" className="studio-bag-toast">
+                        <span>✓ {bagNotice.text}</span>
+                        <a href="/bag">View bag</a>
+                      </div>,
+                      document.body,
+                    )
+                  : null}
 
                 <div className="studio-right-divider" />
 
@@ -2624,13 +2702,12 @@ export default function BuilderClient({
                   <div className="studio-info-title">Product Info</div>
 
                   <p>
-                    100% cotton, {currentFabric.gsm.match(/\d+\s*GSM/i)?.[0].replace(/\s+/g, " ").toUpperCase() ?? currentFabric.gsm.replace(/\s*Cotton$/i, "")}, printed to order just for you.
+                    100% cotton, {currentFabric.gsm.match(/\d+\s*GSM/i)?.[0].replace(/\s+/g, " ").toUpperCase() ?? currentFabric.gsm.replace(/\s*Cotton$/i, "")}. Printed once you place your order.
                   </p>
                 </div>
 
                 <div className="studio-model-note">
-                  Model is 5ft 8&apos; and wears size XS.
-                  <span> SIZE GUIDE</span>
+                  {SIZE_GUIDE_MODEL_NOTE}
                 </div>
 
                 {WHATSAPP_CONFIGURED ? (

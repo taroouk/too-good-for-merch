@@ -74,6 +74,8 @@ type BespokeModalProps = {
   mockupPending: boolean;
   savePending: boolean;
   mockupError: string | null;
+  uploadFailure?: { message: string; previewUrl: string } | null;
+  onRetryUpload?: () => void;
   userAssets: UserAssetDTO[];
   selectedPrimaryAssetId?: string | null;
   attachingAssetId: string | null;
@@ -179,6 +181,8 @@ export default function BespokeModal({
   mockupPending,
   savePending,
   mockupError,
+  uploadFailure = null,
+  onRetryUpload,
   userAssets,
   selectedPrimaryAssetId,
   attachingAssetId,
@@ -623,7 +627,7 @@ export default function BespokeModal({
 
           <div className="studio-bespoke-options">
             <div className="studio-bespoke-colour">
-              <div className="studio-bespoke-label">T-Shirt Colour</div>
+              <div className="studio-bespoke-label">Colour</div>
               <div className="studio-colour-row">
                 <button
                   type="button"
@@ -647,8 +651,8 @@ export default function BespokeModal({
             </div>
             {product === "FITTED" || product === "OVERSIZED" ? (
               <div className="studio-bespoke-fit">
-                <div className="studio-bespoke-label">T-Shirt Fit</div>
-                <div className="studio-bespoke-fit-row" role="group" aria-label="T-shirt fit">
+                <div className="studio-bespoke-label">Fit</div>
+                <div className="studio-bespoke-fit-row" role="group" aria-label="Fit">
                   {(["FITTED", "OVERSIZED"] as const).map((fit) => (
                     <button
                       key={fit}
@@ -722,6 +726,19 @@ export default function BespokeModal({
           >
             Upload Artwork
           </button>
+
+          {uploadFailure ? (
+            <div className="studio-upload-failure" role="alert">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={uploadFailure.previewUrl} alt="The picture you chose" />
+              <div>
+                <p>⚠ {uploadFailure.message}</p>
+                {onRetryUpload ? (
+                  <button type="button" onClick={onRetryUpload}>Try again</button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
 
           {activeArtworkAsset ? (
             <div className="studio-artwork-tools">

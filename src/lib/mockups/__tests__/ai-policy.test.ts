@@ -49,5 +49,10 @@ export async function runAll() {
     "an absurdly large value is clamped"() {
       assert.equal(parseAiMockupCaps({ AI_MOCKUP_DAILY_LIMIT_GLOBAL: "999999999" }).globalPerDay, 100_000);
     },
+    "the free photo preview is open to guests; Gemini (paid) still is not"() {
+      assert.deepEqual(aiMockupSignInGate(GUEST_ACTOR, { paid: false }), { ok: true });
+      assert.equal(aiMockupSignInGate(GUEST_ACTOR, { paid: true }).ok, false);
+      assert.equal(aiMockupSignInGate(GUEST_ACTOR).ok, false);
+    },
   });
 }

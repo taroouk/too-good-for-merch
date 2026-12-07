@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { OrderStatus } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
-import { requireAdmin } from "src/lib/admin/auth";
+import { requireStaff } from "src/lib/admin/auth";
 import { requireNoteParent } from "src/lib/admin/notes";
 import { canTransition, type OrderStatusKey } from "src/lib/orders/status-flow";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
+import { plainValue } from "src/lib/admin/order-state";
 
 export async function updateOrderStatusAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   const id = formString(formData, "id", 100);
   const nextStatus = formString(formData, "status", 40) as OrderStatus;
   return runAdminAction(`/admin/orders/${id}`, async () => {
@@ -24,12 +25,12 @@ export async function updateOrderStatusAction(formData: FormData) {
     ]);
     revalidatePath("/admin");
     revalidatePath("/admin/orders");
-    return `Order moved to ${nextStatus.replaceAll("_", " ")}.`;
+    return `Order moved to ${plainValue(nextStatus)}.`;
   });
 }
 
 export async function addAdminNoteAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   const id = formString(formData, "id", 100);
   const body = formString(formData, "body", 4000);
   return runAdminAction(`/admin/orders/${id}`, async () => {

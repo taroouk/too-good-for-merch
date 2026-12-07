@@ -55,8 +55,6 @@ export default function FabricSelector({
           aria-expanded={open}
           aria-haspopup="listbox"
         >
-          <span className="studio-fabric-swatch" />
-
           <span className="studio-fabric-content">
             <span className="studio-fabric-name">{currentFabric.name}</span>
             <span className="studio-fabric-gsm">{currentFabric.gsm}</span>
@@ -96,8 +94,6 @@ export default function FabricSelector({
                     : "",
                 )}
               >
-                <span className="studio-fabric-swatch studio-fabric-option-swatch" />
-
                 <span className="studio-fabric-option-copy">
                   <span className="studio-fabric-option-name">
                     {fabric.name}

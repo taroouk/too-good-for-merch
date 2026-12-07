@@ -13,6 +13,9 @@ export default function ForgotPasswordClient() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    // Our own red message instead of the browser's grey bubble (Fix List 0.3).
+    if (!email.trim()) return setError("Please enter your email.");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Please enter a valid email.");
     setLoading(true);
     try {
       const res = await fetch("/api/auth/forgot-password", {
@@ -34,15 +37,10 @@ export default function ForgotPasswordClient() {
 
   return (
     <main className="authShell">
-      <section className="authCard">
-        <div className="authGrid">
-          <div className="leftPane">
-            <div className="kicker">Too Good For Merch</div>
-            <h1 className="h1">FORGOT PASSWORD</h1>
-            <p className="p">Enter the email you registered with and we&apos;ll send you a link to set a new password.</p>
-          </div>
-
-          <div className="rightPane">
+      <section className="authBox">
+          <div>
+            <h1 className="h1" style={{ fontSize: 22, marginBottom: 8 }}>Forgot password</h1>
+            <p className="p" style={{ marginBottom: 16 }}>Enter the email you registered with and we&apos;ll send you a link to set a new password.</p>
             {done ? (
               <div className="form">
                 <p className="p" role="status">
@@ -53,7 +51,7 @@ export default function ForgotPasswordClient() {
                 </Link>
               </div>
             ) : (
-              <form className="form" onSubmit={onSubmit}>
+              <form className="form" onSubmit={onSubmit} noValidate>
                 <label className="label">
                   <span className="labelText">Email</span>
                   <input
@@ -62,15 +60,14 @@ export default function ForgotPasswordClient() {
                     placeholder="you@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    required
                     autoComplete="email"
+                    aria-invalid={!!error}
                   />
+                  {error ? <span className="fieldError" role="alert">{error}</span> : null}
                 </label>
 
-                {error ? <div className="error">{error}</div> : null}
-
                 <div className="btnRow">
-                  <button className="btn" type="submit" disabled={loading}>
+                  <button className="btn btnBlock" type="submit" disabled={loading}>
                     {loading ? "Sending..." : "Send reset link"}
                   </button>
                 </div>
@@ -81,7 +78,6 @@ export default function ForgotPasswordClient() {
               </form>
             )}
           </div>
-        </div>
       </section>
     </main>
   );

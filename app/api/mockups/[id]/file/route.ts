@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserId } from "src/studio/authz";
-import { isAdminSession } from "src/lib/admin/auth";
+import { isStaffSession } from "src/lib/admin/auth";
 import { prisma } from "src/lib/prisma";
 import { canAccessBuild } from "src/studio/permissions";
 import { getMockup } from "src/lib/storage";
@@ -28,7 +28,7 @@ export async function GET(
 
   // The caller comes from the database (a blocked user is signed out), not from the session token.
   const userId = await getUserId();
-  const allowed = (userId ? await isAdminSession() : false) || (await canAccessBuild(userId, mockup.build));
+  const allowed = (userId ? await isStaffSession() : false) || (await canAccessBuild(userId, mockup.build));
   if (!allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
   const file = await getMockup(mockup.id);

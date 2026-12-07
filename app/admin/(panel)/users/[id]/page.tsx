@@ -1,3 +1,4 @@
+import { getStaffUser } from "src/lib/admin/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentStatus } from "@prisma/client";
@@ -21,6 +22,8 @@ export default async function CustomerDetails({
 }) {
   const { id } = await params;
   const query = await searchParams;
+  // Blocking accounts is ADMIN only; the operations team just looks customers up (Fix List 7.10).
+  const isAdmin = (await getStaffUser())?.role === "ADMIN";
   const user = await prisma.user.findUnique({
     where: { id },
     include: {
@@ -56,7 +59,7 @@ export default async function CustomerDetails({
               {user.role === "ADMIN" ? <Badge tone="info">Admin</Badge> : null}
             </div>
           </div>
-          {user.role !== "ADMIN" ? (
+          {isAdmin && user.role !== "ADMIN" ? (
             <form action={toggleUserBlockedAction} className="shrink-0">
               <input type="hidden" name="userId" value={user.id} />
               <input type="hidden" name="block" value={user.blockedAt ? "false" : "true"} />

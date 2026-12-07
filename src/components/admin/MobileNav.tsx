@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import UserMenu from "src/components/admin/UserMenu";
-import { NAV_GROUPS, isNavItemActive } from "src/components/admin/nav-items";
+import { NAV_GROUPS, OPERATIONS_NAV_GROUPS, isNavItemActive } from "src/components/admin/nav-items";
 import { CloseIcon } from "src/components/admin/ui/icons";
 
 // Renders only the drawer/overlay -- the hamburger trigger lives in the
@@ -14,8 +14,10 @@ export default function MobileNav({
   email,
   open,
   onOpenChange,
+  operations = false,
 }: {
   email?: string | null;
+  operations?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -54,7 +56,7 @@ export default function MobileNav({
             </div>
 
             <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
-              {NAV_GROUPS.map((group) => (
+              {(operations ? OPERATIONS_NAV_GROUPS : NAV_GROUPS).map((group) => (
                 <div key={group.label}>
                   <p className="px-4 pb-2 text-2xs font-bold uppercase tracking-[.16em] text-white/60">{group.label}</p>
                   <div className="space-y-1">

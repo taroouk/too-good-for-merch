@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import UserMenu from "src/components/admin/UserMenu";
-import { NAV_GROUPS, isNavItemActive } from "src/components/admin/nav-items";
+import { NAV_GROUPS, OPERATIONS_NAV_GROUPS, isNavItemActive } from "src/components/admin/nav-items";
 import { ChevronLeftIcon } from "src/components/admin/ui/icons";
 
 export default function SidebarNav({
   email,
   collapsed,
   onToggleCollapse,
+  operations = false,
 }: {
   email?: string | null;
+  operations?: boolean;
   collapsed: boolean;
   onToggleCollapse: () => void;
 }) {
@@ -23,7 +25,7 @@ export default function SidebarNav({
         collapsed ? "w-[76px]" : "w-64"
       }`}
     >
-      <Link href="/admin" className="flex items-center border-b border-white/10 px-4 py-6">
+      <Link href={operations ? "/admin/orders" : "/admin"} className="flex items-center border-b border-white/10 px-4 py-6">
         {collapsed ? (
           <span className="block text-lg font-semibold">TG</span>
         ) : (
@@ -36,7 +38,7 @@ export default function SidebarNav({
       </Link>
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
-        {NAV_GROUPS.map((group) => (
+        {(operations ? OPERATIONS_NAV_GROUPS : NAV_GROUPS).map((group) => (
           <div key={group.label}>
             {!collapsed ? (
               <p className="px-4 pb-2 text-2xs font-bold uppercase tracking-[.16em] text-white/60">{group.label}</p>

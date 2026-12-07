@@ -3,7 +3,7 @@
 import { PlacementType, Prisma, ProductType } from "@prisma/client";
 import { getKnownFabricKeys } from "src/lib/catalog";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "src/lib/admin/auth";
+import { requireAdmin, requireStaff } from "src/lib/admin/auth";
 import { AdminActionError, formNumber, formString, runAdminAction } from "src/lib/admin/action";
 import { findOverlappingRule, validateTier } from "src/lib/admin/pricing-rules";
 import { safeAdminPath } from "src/lib/admin/action-url";
@@ -49,7 +49,7 @@ async function assertNoOverlap(tier: { id?: string; product: string; fabric: str
 }
 
 export async function createPricingRuleAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(RETURN_TO, async () => {
     const tier = await readTier(formData);
     await assertNoOverlap(tier);
@@ -63,7 +63,7 @@ export async function createPricingRuleAction(formData: FormData) {
 }
 
 export async function updatePricingRuleAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(RETURN_TO, async () => {
     const id = formString(formData, "id", 100);
     if (!id) throw new AdminActionError("Missing pricing rule id.");
@@ -89,7 +89,7 @@ export async function updatePricingRuleAction(formData: FormData) {
 }
 
 export async function deletePricingRuleAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(RETURN_TO, async () => {
     const id = formString(formData, "id", 100);
     if (!id) throw new AdminActionError("Missing pricing rule id.");
@@ -111,7 +111,7 @@ export async function deletePricingRuleAction(formData: FormData) {
 }
 
 export async function upsertPlacementPricingRuleAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(safeAdminPath(formData.get("returnTo"), RETURN_TO), async () => {
     const placement = formString(formData, "placement", 40);
     const unitPrice = formNumber(formData, "unitPrice", "Placement price");
@@ -140,7 +140,7 @@ export async function upsertPlacementPricingRuleAction(formData: FormData) {
 }
 
 export async function deletePlacementPricingRuleAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(RETURN_TO, async () => {
     const id = formString(formData, "id", 100);
     if (!id) throw new AdminActionError("Missing placement pricing rule id.");
@@ -158,6 +158,7 @@ export async function deletePlacementPricingRuleAction(formData: FormData) {
 
 // --- Catalog availability (pause / resume selling a product + fabric) ------
 
+// Pausing the whole store stays ADMIN only (Fix List 7.10).
 export async function setCatalogPausedAction(formData: FormData) {
   const admin = await requireAdmin();
   return runAdminAction("/admin/products", async () => {
@@ -194,7 +195,7 @@ export async function setCatalogPausedAction(formData: FormData) {
 // defaults included (a default that changes becomes a stored price). The audit
 // entry keeps before/after for the first rows so a mistake can be reverted.
 export async function bulkAdjustPricingAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(RETURN_TO, async () => {
     const mode = formString(formData, "mode", 10) as BulkMode;
     if (mode !== "percent" && mode !== "fixed") throw new AdminActionError("Choose percent or fixed amount.");
@@ -273,7 +274,7 @@ export async function bulkAdjustPricingAction(formData: FormData) {
 // quantity range of a product/fabric: a number writes (or updates) the rule for
 // that range, a blank goes back to the built-in default price.
 export async function savePriceGridAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireStaff();
   return runAdminAction(safeAdminPath(formData.get("returnTo"), RETURN_TO), async () => {
     let edits: CellEdit[];
     try {
