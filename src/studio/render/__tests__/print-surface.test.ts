@@ -22,8 +22,10 @@ export async function runAll() {
         for (const color of COLORS) {
           if (color === "WHITE") assert.equal(getPrintSurface(product, color, "FULL_FRONT"), null);
           // Fix List 3.1: back prints are rendered straight on (no perspective).
-          assert.equal(getPrintSurface(product, color, "FULL_BACK"), null);
-          assert.equal(getPrintSurface(product, color, "CENTER_BACK"), null);
+          // ...except the Oversized White back, which turns into the body at the model's angle (owner request, 7 Dec 2026).
+          const turned = product === "OVERSIZED" && color === "WHITE";
+          assert.equal(getPrintSurface(product, color, "FULL_BACK") !== null, turned);
+          assert.equal(getPrintSurface(product, color, "CENTER_BACK") !== null, turned);
           const surface = getAngledBackSurface(product, color, "FULL_BACK")!;
           for (const [u, v] of surface) assert.ok(u >= 0 && u <= 1 && v >= 0 && v <= 1, `${product}/${color}: ${u},${v}`);
         }

@@ -2151,7 +2151,7 @@ export default function BuilderClient({
     const probe = new Image();
     probe.onload = () => {
       if (cancelled || probe.naturalWidth <= 0 || probe.naturalHeight <= 0) return;
-      const frameAspect = getPlacementFrameAspect(activePlacement);
+      const frameAspect = getPlacementFrameAspect(activePlacement, state.product ?? "FITTED", state.color ?? "WHITE");
       // The visible content's shape (the same transparent-edge trim the
       // preview and the server apply), measured on this exact image.
       let contentW = probe.naturalWidth;

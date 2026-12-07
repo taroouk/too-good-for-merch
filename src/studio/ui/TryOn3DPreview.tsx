@@ -143,7 +143,7 @@ function ArtworkOverlay({
       left: box.xPct * containerWidth,
       top: box.yPct * containerHeight,
       width,
-      height: width * getPlacementFrameAspect(artwork.placement),
+      height: width * getPlacementFrameAspect(artwork.placement, product === "OVERSIZED" ? "OVERSIZED" : "FITTED", color === "BLACK" ? "BLACK" : "WHITE"),
     });
   }
 

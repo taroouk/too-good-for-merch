@@ -143,7 +143,7 @@ export function getDragBounds(
   const box = getPlacementBox(product, color, placement);
   const side = getPlacementSide(placement);
   const canvasAspect = getTemplateAspectRatio(side); // templateWidth / templateHeight
-  const frameAspect = getPlacementFrameAspect(placement);
+  const frameAspect = getPlacementFrameAspect(placement, product, color);
   const aa = artworkAspect && Number.isFinite(artworkAspect) && artworkAspect > 0 ? artworkAspect : frameAspect;
 
   // Everything in canvas-WIDTH units (artworkOffsetPx's convention: both axes
@@ -272,7 +272,7 @@ export function resolvePlacement(params: {
   // not from the artwork, so a tall or zoomed artwork is cut off at the
   // frame's edges rather than printing outside it.
   const clipHeight =
-    box.heightPct != null ? box.heightPct * templateHeight : width0 * getPlacementFrameAspect(placement);
+    box.heightPct != null ? box.heightPct * templateHeight : width0 * getPlacementFrameAspect(placement, params.product, params.color);
 
   const surface = getPrintSurface(params.product, params.color, params.placement);
   return {

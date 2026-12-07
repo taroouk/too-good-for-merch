@@ -22,7 +22,7 @@ export type Quad = [Point, Point, Point, Point];
 // (narrower than its frame) and its far edge is clearly shorter.
 const FITTED_WHITE: Quad = [[0.025, 0], [0.945, 0.09], [0.915, 0.935], [0.065, 1]];
 const FITTED_BLACK: Quad = [[0.02, 0], [0.945, 0.095], [0.855, 0.925], [0.08, 1]];
-const OVERSIZED_WHITE: Quad = [[0.045, 0], [1, 0.058], [0.94, 0.985], [0, 1]];
+const OVERSIZED_WHITE: Quad = [[0.09, 0], [1, 0.11], [0.8, 0.95], [0, 1]];
 const OVERSIZED_BLACK: Quad = [[0.005, 0], [1, 0.03], [0.983, 0.99], [0.012, 1]];
 
 // Front photos where the model leans: the shoulders and collar rise to the
@@ -67,6 +67,8 @@ function leaningSurface(product: ProductType, color: GarmentColor, placement: Pl
 // ever needs them again, but no longer used for rendering.
 export function getPrintSurface(product: ProductType, color: GarmentColor, placement: PlacementType): Quad | null {
   if (getPlacementSide(placement) === "front") return leaningSurface(product, color, placement);
+  // Owner request (7 Dec 2026): the Oversized White back print turns into the body at the model's angle.
+  if (product === "OVERSIZED" && color === "WHITE") return getAngledBackSurface(product, color, placement);
   return null;
 }
 

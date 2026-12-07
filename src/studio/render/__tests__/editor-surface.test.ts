@@ -166,7 +166,7 @@ export async function runAll() {
         const side = getPlacementSide(placement);
         const box = getEditorPlacementBox(product, color, placement);
         const hem = getEditorGarmentFrame(side).yPct + getEditorGarmentFrame(side).heightPct;
-        const bottom = box.yPct + box.widthPct * getPlacementFrameAspect(placement) * getEditorAspectRatio(side);
+        const bottom = box.yPct + box.widthPct * getPlacementFrameAspect(placement, product as never, color as never) * getEditorAspectRatio(side);
         assert.ok(bottom < hem, `${product}/${color}/${placement}: frame ends at ${bottom.toFixed(3)}, hem at ${hem.toFixed(3)}`);
       });
     },

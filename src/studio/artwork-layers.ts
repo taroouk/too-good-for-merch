@@ -27,7 +27,9 @@ export const MAX_ARTWORK_LAYERS = 4;
 // model meanwhile shows the clean photo with the live artwork).
 //   2: AI mockups no longer stretched (square round-trip) and keep the
 //      photo's transparent background (restoreTemplateAlpha).
-export const MOCKUP_PIPELINE_VERSION = 2;
+//   3: the Oversized back print frames were resized (white and black).
+//   4: Oversized White back print area redrawn (tall frame, turned into the body).
+export const MOCKUP_PIPELINE_VERSION = 4;
 
 function stampPipelineVersion(core: string): string {
   return computeMockupFingerprint({

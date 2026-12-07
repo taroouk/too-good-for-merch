@@ -45,15 +45,15 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
   OVERSIZED: {
     WHITE: {
       front: { xPct: 0.2256, yPct: 0.3689, widthPct: 0.498, heightPct: 0.5747 },
-      back: { xPct: 0.3314, yPct: 0.3507, widthPct: 0.3881, heightPct: 0.43 },
+      back: { xPct: 0.3, yPct: 0.34, widthPct: 0.45, heightPct: 0.62 },
     },
     BLACK: {
       front: { xPct: 0.236, yPct: 0.2996, widthPct: 0.4958, heightPct: 0.6318 },
-      back: { xPct: 0.2982, yPct: 0.2865, widthPct: 0.4272, heightPct: 0.4741 },
+      back: { xPct: 0.2618, yPct: 0.25, widthPct: 0.5, heightPct: 0.5 },
     },
     CUSTOM: {
       front: { xPct: 0.2256, yPct: 0.3689, widthPct: 0.498, heightPct: 0.5747 },
-      back: { xPct: 0.3314, yPct: 0.3507, widthPct: 0.3881, heightPct: 0.43 },
+      back: { xPct: 0.3, yPct: 0.34, widthPct: 0.45, heightPct: 0.62 },
     },
   },
   CUSTOM: {
@@ -99,10 +99,17 @@ const TORSO_PLACEMENTS: Partial<Record<PlacementType, PlacementBox>> = {
 // Height / width of each placement's frame (the placeholder in its thumbnail,
 // public/images/Frame 1-6.png). Only Center Front is a wide crop
 // (artwork-placeholder-2.png, 31x13); every other frame is square.
-export function getPlacementFrameAspect(placement: PlacementType): number {
+export function getPlacementFrameAspect(placement: PlacementType, product?: ProductType | null, color?: GarmentColor | null): number {
+  if (isTallBackFrame(product, color, placement)) return TALL_BACK_FRAME.aspect;
   // Frame height / width as drawn on the placement cards: Center Front 38x17, the rest (Full Back included) square.
   if (placement === "CENTER_FRONT") return 17 / 38;
   return 1;
+}
+// Owner-drawn print area for the Oversized White back (7 Dec 2026): a tall rectangle between the shoulder blades,
+// not the square Full Back frame. Fractions of the 971 x 1390 photo; aspect = frame height / width in pixels.
+const TALL_BACK_FRAME = { xPct: 0.392, yPct: 0.406, widthPct: 0.298, heightPct: 0.369, aspect: (0.369 * 1390) / (0.298 * 971) };
+function isTallBackFrame(product: ProductType | null | undefined, color: GarmentColor | null | undefined, placement: PlacementType): boolean {
+  return product === "OVERSIZED" && (color === "WHITE" || color === "CUSTOM") && placement === "FULL_BACK";
 }
 export function getTemplateTorsoFrame(
   product: ProductType,
@@ -197,6 +204,10 @@ export function getPlacementBox(
   color: GarmentColor,
   placement: PlacementType,
 ): PlacementBox {
+  if (isTallBackFrame(product, color, placement)) {
+    const { xPct, yPct, widthPct, heightPct } = TALL_BACK_FRAME;
+    return { xPct, yPct, widthPct, heightPct };
+  }
   const torso = TORSO_PLACEMENTS[placement];
   if (torso) {
     const frame = getTemplateTorsoFrame(product, color, PLACEMENT_SIDES[placement]);

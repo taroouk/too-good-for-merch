@@ -274,7 +274,7 @@ export default function BespokeModal({
   // The placement frame on the tee, in canvas fractions.
   const frameOf = (placement: PlacementKey) => {
     const box = getEditorPlacementBox(product, color, placement);
-    const heightFrac = box.heightPct ?? box.widthPct * previewAspectRatio * getPlacementFrameAspect(placement);
+    const heightFrac = box.heightPct ?? box.widthPct * previewAspectRatio * getPlacementFrameAspect(placement, product, color);
     return { x: box.xPct, y: box.yPct, w: box.widthPct, h: heightFrac };
   };
   const frame = frameOf(activePlacement);
@@ -408,7 +408,7 @@ export default function BespokeModal({
                   aria-hidden="true"
                   className="studio-bespoke-artwork-placeholder"
                   draggable={false}
-                  style={{ width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
+                  style={{ width: "100%", height: "100%", objectFit: getPlacementFrameAspect(activePlacement, product, color) > 1.3 ? "cover" : "contain", pointerEvents: "none" }}
                 />
               </div>
             ) : null}

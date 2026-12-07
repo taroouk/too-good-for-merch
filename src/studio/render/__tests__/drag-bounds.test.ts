@@ -20,7 +20,7 @@ function rect(product: ProductType, color: GarmentColor, placement: PlacementTyp
   const top0 = box.yPct / ca;
   const w = box.widthPct * scale, h = box.widthPct * aa * scale;
   const cx = box.xPct + box.widthPct / 2 + off.x, cy = top0 + (box.widthPct * aa) / 2 + off.y;
-  return { x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2, frame: { x0: box.xPct, x1: box.xPct + box.widthPct, y0: top0, y1: top0 + box.widthPct * getPlacementFrameAspect(placement) } };
+  return { x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2, frame: { x0: box.xPct, x1: box.xPct + box.widthPct, y0: top0, y1: top0 + box.widthPct * getPlacementFrameAspect(placement, product, color) } };
 }
 
 export async function runAll() {
@@ -68,7 +68,7 @@ export async function runAll() {
     "the Studio's default fit (centred in the frame) is always inside the bounds"() {
       for (const [p, c] of VARIANTS) for (const pl of PLACEMENTS) for (const aa of ASPECTS) {
         const box = getPlacementBox(p, c, pl);
-        const fa = getPlacementFrameAspect(pl);
+        const fa = getPlacementFrameAspect(pl, p, c);
         const scale = Math.min(1, fa / aa);
         if (scale < 0.4) continue; // clamped by the minimum scale, fit is best-effort
         const y = (box.widthPct * (fa - aa)) / 2;
