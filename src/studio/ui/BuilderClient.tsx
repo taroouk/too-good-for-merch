@@ -587,9 +587,8 @@ export default function BuilderClient({
   const placementCards: Array<{ key: PlacementKey; label: string; image: string }> = [
     { key: "FULL_FRONT", label: "Full Front", image: "/images/placements/full-front.svg" },
     { key: "CENTER_FRONT", label: "Center Front", image: "/images/placements/center-front.svg" },
-    // NOTE (feedback 8.2): whether "Left Chest" should be the wearer's left
-    // (right side of the picture) is awaiting production confirmation, so the
-    // original mapping is kept: LEFT_CHEST draws on the viewer's left.
+    // Left / Right Chest are the WEARER's left / right (8 Dec 2026): Left Chest draws on the viewer's right.
+    // The card pictures (public/images/placements) show the same side.
     { key: "LEFT_CHEST", label: "Left Chest", image: "/images/placements/left-chest.svg" },
     { key: "RIGHT_CHEST", label: "Right Chest", image: "/images/placements/right-chest.svg" },
     { key: "FULL_BACK", label: "Full Back", image: "/images/placements/full-back.svg" },

@@ -1,0 +1,54 @@
+{
+  "TGFM White": {
+    "kind": "front",
+    "yLimit": 332,
+    "removed": 1262,
+    "recolored": 5066,
+    "smoothed": 10474
+  },
+  "TGFM Black": {
+    "kind": "front",
+    "yLimit": 234,
+    "removed": 0,
+    "recolored": 6756,
+    "smoothed": 14167
+  },
+  "Oversized White": {
+    "kind": "front",
+    "yLimit": 339,
+    "removed": 1415,
+    "recolored": 2465,
+    "smoothed": 7879
+  },
+  "Oversized Black": {
+    "kind": "front",
+    "yLimit": 116,
+    "removed": 166,
+    "recolored": 4264,
+    "smoothed": 7422
+  },
+  "TGFM White Back": {
+    "kind": "back",
+    "snapped": 198280,
+    "rowsFixed": 198,
+    "maxStripe": 6.29
+  },
+  "Oversized White Back": {
+    "kind": "back",
+    "snapped": 178494,
+    "rowsFixed": 163,
+    "maxStripe": 3.1
+  },
+  "TGFM Black Back": {
+    "kind": "back",
+    "snapped": 141204,
+    "rowsFixed": 187,
+    "maxStripe": 1.77
+  },
+  "Oversized Black Back": {
+    "kind": "back",
+    "snapped": 136421,
+    "rowsFixed": 154,
+    "maxStripe": 1.48
+  }
+}

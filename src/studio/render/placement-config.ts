@@ -78,7 +78,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
 // line down to the hem. Based on standard print placements for a ~20"
 // wide / ~28" long body (full front ~12" wide starting ~4" below the
 // shoulder, centre chest ~8.5", chest logos ~4"), and matching the Figma
-// placement cards (Left Chest on the viewer's left). Defining them on the
+// placement cards (Left Chest is the wearer's left, i.e. the viewer's right, 8 Dec 2026). Defining them on the
 // garment rather than on a photo means the SAME spec lands on the same
 // spot of the flat tee in the popup (editor-surface.ts) and of every model
 // photo here -- the earlier per-photo boxes covered ~94% of the torso for
@@ -90,8 +90,8 @@ const TORSO_PLACEMENTS: Partial<Record<PlacementType, PlacementBox>> = {
   // frame as Full Front (Fix List 2.2: it used to be a taller 38 x 44 frame starting higher).
   FULL_FRONT: { xPct: 0.1346, yPct: 0.2568, widthPct: 0.7308 },
   CENTER_FRONT: { xPct: 0.1346, yPct: 0.2568, widthPct: 0.7308 },
-  LEFT_CHEST: { xPct: 0.1154, yPct: 0.2568, widthPct: 0.2692 },
-  RIGHT_CHEST: { xPct: 0.6154, yPct: 0.2568, widthPct: 0.2692 },
+  LEFT_CHEST: { xPct: 0.6154, yPct: 0.2568, widthPct: 0.2692 },
+  RIGHT_CHEST: { xPct: 0.1154, yPct: 0.2568, widthPct: 0.2692 },
   FULL_BACK: { xPct: 0.1346, yPct: 0.2568, widthPct: 0.7308 },
   CENTER_BACK: { xPct: 0.145, yPct: 0.18, widthPct: 0.71 },
 };
@@ -137,8 +137,8 @@ export function getTemplateTorsoFrame(
 const FITTED_BOXES: Record<PlacementType, PlacementBox> = {
   CENTER_FRONT: { xPct: 0.34, yPct: 0.4, widthPct: 0.32 },
   FULL_FRONT: { xPct: 0.2, yPct: 0.36, widthPct: 0.6 },
-  LEFT_CHEST: { xPct: 0.3, yPct: 0.38, widthPct: 0.14 },
-  RIGHT_CHEST: { xPct: 0.56, yPct: 0.38, widthPct: 0.14 },
+  LEFT_CHEST: { xPct: 0.56, yPct: 0.38, widthPct: 0.14 },
+  RIGHT_CHEST: { xPct: 0.3, yPct: 0.38, widthPct: 0.14 },
   // BACK boxes below are calibrated separately from FRONT -- the back
   // template has different photo framing than the front template, so
   // identical (xPct, yPct) values do NOT land on the same physical body
@@ -154,8 +154,8 @@ const FITTED_BOXES: Record<PlacementType, PlacementBox> = {
 const OVERSIZED_BOXES: Record<PlacementType, PlacementBox> = {
   CENTER_FRONT: { xPct: 0.33, yPct: 0.4, widthPct: 0.34 },
   FULL_FRONT: { xPct: 0.18, yPct: 0.36, widthPct: 0.64 },
-  LEFT_CHEST: { xPct: 0.3, yPct: 0.38, widthPct: 0.15 },
-  RIGHT_CHEST: { xPct: 0.55, yPct: 0.38, widthPct: 0.15 },
+  LEFT_CHEST: { xPct: 0.55, yPct: 0.38, widthPct: 0.15 },
+  RIGHT_CHEST: { xPct: 0.3, yPct: 0.38, widthPct: 0.15 },
   CENTER_BACK: { xPct: 0.33, yPct: 0.38, widthPct: 0.34 },
   FULL_BACK: { xPct: 0.18, yPct: 0.34, widthPct: 0.64 },
   LEFT_SLEEVE: { xPct: 0.126, yPct: 0.473, widthPct: 0.094 },
@@ -199,14 +199,19 @@ export function getPlacementSide(placement: PlacementType): GarmentSide {
   return PLACEMENT_SIDES[placement];
 }
 
+// The Oversized White back photo is turned, so a print centred on the frame the owner drew looks left of the body.
+// The PHOTO frame is therefore moved right by this much; the popup (flat tee) keeps the owner's frame, so the dashed
+// frame stays centred on the flat tee and the same drag lands a little further right on the photo (8 Dec 2026).
+const TALL_BACK_PHOTO_SHIFT = 0.025;
 export function getPlacementBox(
   product: ProductType,
   color: GarmentColor,
   placement: PlacementType,
+  opts?: { forEditor?: boolean },
 ): PlacementBox {
   if (isTallBackFrame(product, color, placement)) {
     const { xPct, yPct, widthPct } = TALL_BACK_FRAME;
-    return { xPct, yPct, widthPct };
+    return { xPct: opts?.forEditor ? xPct : xPct + TALL_BACK_PHOTO_SHIFT, yPct, widthPct };
   }
   const torso = TORSO_PLACEMENTS[placement];
   if (torso) {

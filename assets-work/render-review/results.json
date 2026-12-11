@@ -1,0 +1,2102 @@
+[
+  {
+    "id": "FITTED_WHITE_FULL_FRONT_transparent-logo",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": -2,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 224227,
+    "luminance": {
+      "artwork": 163.4,
+      "flat": 163.4,
+      "rendered": 165.5
+    },
+    "luminanceRatioRenderedToArtwork": 1.013,
+    "luminanceRatioRenderedToFlat": 1.013,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        214,
+        144,
+        149
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_FRONT_white-background",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": -2,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 280900,
+    "luminance": {
+      "artwork": 177.7,
+      "flat": 177.7,
+      "rendered": 174.7
+    },
+    "luminanceRatioRenderedToArtwork": 0.983,
+    "luminanceRatioRenderedToFlat": 0.983,
+    "meanRgb": {
+      "artwork": [
+        178,
+        178,
+        178
+      ],
+      "rendered": [
+        175,
+        175,
+        175
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_FRONT_thin-lines",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 1364,
+    "luminance": {
+      "artwork": 44.1,
+      "flat": 44.4,
+      "rendered": 143
+    },
+    "luminanceRatioRenderedToArtwork": 3.241,
+    "luminanceRatioRenderedToFlat": 3.222,
+    "meanRgb": {
+      "artwork": [
+        117,
+        12,
+        20
+      ],
+      "rendered": [
+        164,
+        133,
+        137
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_FRONT_dark-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": -2,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 278402,
+    "luminance": {
+      "artwork": 14.1,
+      "flat": 14.1,
+      "rendered": 24.1
+    },
+    "luminanceRatioRenderedToArtwork": 1.715,
+    "luminanceRatioRenderedToFlat": 1.714,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        18,
+        24,
+        40
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_FRONT_light-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": -2,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 43924,
+    "luminance": {
+      "artwork": 251,
+      "flat": 250.8,
+      "rendered": 242.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.966,
+    "luminanceRatioRenderedToFlat": 0.967,
+    "meanRgb": {
+      "artwork": [
+        255,
+        252,
+        234
+      ],
+      "rendered": [
+        246,
+        244,
+        228
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_CENTER_FRONT_transparent-logo",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 38852,
+    "luminance": {
+      "artwork": 163.8,
+      "flat": 163.8,
+      "rendered": 166.3
+    },
+    "luminanceRatioRenderedToArtwork": 1.015,
+    "luminanceRatioRenderedToFlat": 1.015,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        146
+      ],
+      "rendered": [
+        214,
+        145,
+        150
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_CENTER_FRONT_white-background",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 48832,
+    "luminance": {
+      "artwork": 177.2,
+      "flat": 177.2,
+      "rendered": 176.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.995,
+    "luminanceRatioRenderedToFlat": 0.995,
+    "meanRgb": {
+      "artwork": [
+        177,
+        177,
+        177
+      ],
+      "rendered": [
+        176,
+        176,
+        176
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_CENTER_FRONT_thin-lines",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 17,
+    "luminance": {
+      "artwork": 2.5,
+      "flat": 3.6,
+      "rendered": 44.1
+    },
+    "luminanceRatioRenderedToArtwork": 17.448,
+    "luminanceRatioRenderedToFlat": 12.299,
+    "meanRgb": {
+      "artwork": [
+        3,
+        3,
+        3
+      ],
+      "rendered": [
+        44,
+        44,
+        45
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_CENTER_FRONT_dark-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 48364,
+    "luminance": {
+      "artwork": 14.1,
+      "flat": 14.1,
+      "rendered": 23.9
+    },
+    "luminanceRatioRenderedToArtwork": 1.697,
+    "luminanceRatioRenderedToFlat": 1.697,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        18,
+        24,
+        40
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_CENTER_FRONT_light-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 6812,
+    "luminance": {
+      "artwork": 251.3,
+      "flat": 251,
+      "rendered": 247.6
+    },
+    "luminanceRatioRenderedToArtwork": 0.985,
+    "luminanceRatioRenderedToFlat": 0.986,
+    "meanRgb": {
+      "artwork": [
+        255,
+        253,
+        236
+      ],
+      "rendered": [
+        251,
+        249,
+        234
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_LEFT_CHEST_transparent-logo",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 30777,
+    "luminance": {
+      "artwork": 164.1,
+      "flat": 164.1,
+      "rendered": 168.1
+    },
+    "luminanceRatioRenderedToArtwork": 1.024,
+    "luminanceRatioRenderedToFlat": 1.024,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        216,
+        147,
+        153
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_LEFT_CHEST_white-background",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37636,
+    "luminance": {
+      "artwork": 174.5,
+      "flat": 174.5,
+      "rendered": 172.2
+    },
+    "luminanceRatioRenderedToArtwork": 0.987,
+    "luminanceRatioRenderedToFlat": 0.987,
+    "meanRgb": {
+      "artwork": [
+        175,
+        175,
+        175
+      ],
+      "rendered": [
+        172,
+        172,
+        172
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_LEFT_CHEST_thin-lines",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 1,
+    "luminance": {
+      "artwork": 0,
+      "flat": 0,
+      "rendered": 221.9
+    },
+    "luminanceRatioRenderedToArtwork": 221.929,
+    "luminanceRatioRenderedToFlat": 221.929,
+    "meanRgb": {
+      "artwork": [
+        0,
+        0,
+        0
+      ],
+      "rendered": [
+        221,
+        222,
+        224
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_LEFT_CHEST_dark-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37460,
+    "luminance": {
+      "artwork": 13.9,
+      "flat": 13.9,
+      "rendered": 23.5
+    },
+    "luminanceRatioRenderedToArtwork": 1.693,
+    "luminanceRatioRenderedToFlat": 1.692,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        18,
+        23,
+        39
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_LEFT_CHEST_light-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 5176,
+    "luminance": {
+      "artwork": 251.4,
+      "flat": 251.1,
+      "rendered": 245.1
+    },
+    "luminanceRatioRenderedToArtwork": 0.975,
+    "luminanceRatioRenderedToFlat": 0.976,
+    "meanRgb": {
+      "artwork": [
+        255,
+        253,
+        235
+      ],
+      "rendered": [
+        248,
+        246,
+        231
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_RIGHT_CHEST_transparent-logo",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 30777,
+    "luminance": {
+      "artwork": 164.1,
+      "flat": 164.1,
+      "rendered": 169.7
+    },
+    "luminanceRatioRenderedToArtwork": 1.034,
+    "luminanceRatioRenderedToFlat": 1.034,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        218,
+        148,
+        155
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_RIGHT_CHEST_white-background",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37636,
+    "luminance": {
+      "artwork": 174.5,
+      "flat": 174.5,
+      "rendered": 171.9
+    },
+    "luminanceRatioRenderedToArtwork": 0.985,
+    "luminanceRatioRenderedToFlat": 0.985,
+    "meanRgb": {
+      "artwork": [
+        175,
+        175,
+        175
+      ],
+      "rendered": [
+        172,
+        172,
+        172
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_RIGHT_CHEST_thin-lines",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 1,
+    "luminance": {
+      "artwork": 0,
+      "flat": 0,
+      "rendered": 207.2
+    },
+    "luminanceRatioRenderedToArtwork": 207.228,
+    "luminanceRatioRenderedToFlat": 207.228,
+    "meanRgb": {
+      "artwork": [
+        0,
+        0,
+        0
+      ],
+      "rendered": [
+        207,
+        207,
+        209
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_RIGHT_CHEST_dark-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37460,
+    "luminance": {
+      "artwork": 13.9,
+      "flat": 13.9,
+      "rendered": 23.9
+    },
+    "luminanceRatioRenderedToArtwork": 1.72,
+    "luminanceRatioRenderedToFlat": 1.719,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        18,
+        24,
+        40
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_RIGHT_CHEST_light-art",
+    "size": "1162x2370",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 5176,
+    "luminance": {
+      "artwork": 251.4,
+      "flat": 251.1,
+      "rendered": 245.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.976,
+    "luminanceRatioRenderedToFlat": 0.977,
+    "meanRgb": {
+      "artwork": [
+        255,
+        253,
+        235
+      ],
+      "rendered": [
+        247,
+        247,
+        232
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_BACK_transparent-logo",
+    "size": "1378x2690",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -7,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 403034,
+    "luminance": {
+      "artwork": 163.3,
+      "flat": 162.4,
+      "rendered": 168
+    },
+    "luminanceRatioRenderedToArtwork": 1.029,
+    "luminanceRatioRenderedToFlat": 1.034,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        217,
+        146,
+        153
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_BACK_white-background",
+    "size": "1378x2690",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 506944,
+    "luminance": {
+      "artwork": 178.2,
+      "flat": 176.1,
+      "rendered": 173.9
+    },
+    "luminanceRatioRenderedToArtwork": 0.976,
+    "luminanceRatioRenderedToFlat": 0.987,
+    "meanRgb": {
+      "artwork": [
+        178,
+        178,
+        178
+      ],
+      "rendered": [
+        174,
+        174,
+        174
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_BACK_thin-lines",
+    "size": "1378x2690",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 15923,
+    "luminance": {
+      "artwork": 37.8,
+      "flat": 37.7,
+      "rendered": 49.9
+    },
+    "luminanceRatioRenderedToArtwork": 1.322,
+    "luminanceRatioRenderedToFlat": 1.325,
+    "meanRgb": {
+      "artwork": [
+        54,
+        31,
+        32
+      ],
+      "rendered": [
+        64,
+        44,
+        45
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_BACK_dark-art",
+    "size": "1378x2690",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 502014,
+    "luminance": {
+      "artwork": 14.1,
+      "flat": 14,
+      "rendered": 24.3
+    },
+    "luminanceRatioRenderedToArtwork": 1.726,
+    "luminanceRatioRenderedToFlat": 1.736,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        19,
+        24,
+        40
+      ]
+    }
+  },
+  {
+    "id": "FITTED_WHITE_FULL_BACK_light-art",
+    "size": "1378x2690",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 13,
+      "dRight": -7,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 80197,
+    "luminance": {
+      "artwork": 250.9,
+      "flat": 240.3,
+      "rendered": 234.1
+    },
+    "luminanceRatioRenderedToArtwork": 0.933,
+    "luminanceRatioRenderedToFlat": 0.974,
+    "meanRgb": {
+      "artwork": [
+        255,
+        252,
+        234
+      ],
+      "rendered": [
+        237,
+        236,
+        219
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_FRONT_transparent-logo",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 226783,
+    "luminance": {
+      "artwork": 163.4,
+      "flat": 163.3,
+      "rendered": 156.1
+    },
+    "luminanceRatioRenderedToArtwork": 0.956,
+    "luminanceRatioRenderedToFlat": 0.956,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        205,
+        134,
+        140
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_FRONT_white-background",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 284089,
+    "luminance": {
+      "artwork": 177.7,
+      "flat": 177.7,
+      "rendered": 166.1
+    },
+    "luminanceRatioRenderedToArtwork": 0.935,
+    "luminanceRatioRenderedToFlat": 0.935,
+    "meanRgb": {
+      "artwork": [
+        178,
+        178,
+        178
+      ],
+      "rendered": [
+        166,
+        166,
+        166
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_FRONT_thin-lines",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 1433,
+    "luminance": {
+      "artwork": 42.6,
+      "flat": 42.5,
+      "rendered": 39.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.925,
+    "luminanceRatioRenderedToFlat": 0.927,
+    "meanRgb": {
+      "artwork": [
+        113,
+        11,
+        19
+      ],
+      "rendered": [
+        98,
+        13,
+        20
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_FRONT_dark-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 281553,
+    "luminance": {
+      "artwork": 14.1,
+      "flat": 14.1,
+      "rendered": 16
+    },
+    "luminanceRatioRenderedToArtwork": 1.138,
+    "luminanceRatioRenderedToFlat": 1.138,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        10,
+        16,
+        32
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_FRONT_light-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 44420,
+    "luminance": {
+      "artwork": 250.9,
+      "flat": 250.6,
+      "rendered": 232.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.926,
+    "luminanceRatioRenderedToFlat": 0.927,
+    "meanRgb": {
+      "artwork": [
+        255,
+        252,
+        234
+      ],
+      "rendered": [
+        236,
+        234,
+        217
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_CENTER_FRONT_transparent-logo",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 39919,
+    "luminance": {
+      "artwork": 163.8,
+      "flat": 163.7,
+      "rendered": 157.2
+    },
+    "luminanceRatioRenderedToArtwork": 0.96,
+    "luminanceRatioRenderedToFlat": 0.96,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        146
+      ],
+      "rendered": [
+        206,
+        135,
+        141
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_CENTER_FRONT_white-background",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 50167,
+    "luminance": {
+      "artwork": 177.3,
+      "flat": 177.3,
+      "rendered": 167.7
+    },
+    "luminanceRatioRenderedToArtwork": 0.946,
+    "luminanceRatioRenderedToFlat": 0.946,
+    "meanRgb": {
+      "artwork": [
+        177,
+        177,
+        177
+      ],
+      "rendered": [
+        168,
+        168,
+        168
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_CENTER_FRONT_thin-lines",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 11,
+      "dTop": 11,
+      "dRight": -11,
+      "dBottom": -15
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 7,
+    "luminance": {
+      "artwork": 0.6,
+      "flat": 0.6,
+      "rendered": 5.4
+    },
+    "luminanceRatioRenderedToArtwork": 5.429,
+    "luminanceRatioRenderedToFlat": 5.429,
+    "meanRgb": {
+      "artwork": [
+        1,
+        1,
+        1
+      ],
+      "rendered": [
+        5,
+        5,
+        5
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_CENTER_FRONT_dark-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 49699,
+    "luminance": {
+      "artwork": 14.1,
+      "flat": 14.1,
+      "rendered": 15.2
+    },
+    "luminanceRatioRenderedToArtwork": 1.079,
+    "luminanceRatioRenderedToFlat": 1.079,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        9,
+        15,
+        31
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_CENTER_FRONT_light-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 7121,
+    "luminance": {
+      "artwork": 251.3,
+      "flat": 250.6,
+      "rendered": 233.7
+    },
+    "luminanceRatioRenderedToArtwork": 0.93,
+    "luminanceRatioRenderedToFlat": 0.933,
+    "meanRgb": {
+      "artwork": [
+        255,
+        253,
+        235
+      ],
+      "rendered": [
+        237,
+        235,
+        219
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_LEFT_CHEST_transparent-logo",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 31717,
+    "luminance": {
+      "artwork": 164.1,
+      "flat": 164.1,
+      "rendered": 156.5
+    },
+    "luminanceRatioRenderedToArtwork": 0.953,
+    "luminanceRatioRenderedToFlat": 0.954,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        205,
+        135,
+        141
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_LEFT_CHEST_white-background",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 38809,
+    "luminance": {
+      "artwork": 174.6,
+      "flat": 174.6,
+      "rendered": 164.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.941,
+    "luminanceRatioRenderedToFlat": 0.941,
+    "meanRgb": {
+      "artwork": [
+        175,
+        175,
+        175
+      ],
+      "rendered": [
+        164,
+        164,
+        164
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_LEFT_CHEST_thin-lines",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 9,
+      "dTop": 10,
+      "dRight": -9,
+      "dBottom": -14
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 5,
+    "luminance": {
+      "artwork": 0.8,
+      "flat": 0.8,
+      "rendered": 4.8
+    },
+    "luminanceRatioRenderedToArtwork": 4.814,
+    "luminanceRatioRenderedToFlat": 4.814,
+    "meanRgb": {
+      "artwork": [
+        1,
+        1,
+        1
+      ],
+      "rendered": [
+        5,
+        5,
+        4
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_LEFT_CHEST_dark-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 38621,
+    "luminance": {
+      "artwork": 13.9,
+      "flat": 13.9,
+      "rendered": 16
+    },
+    "luminanceRatioRenderedToArtwork": 1.147,
+    "luminanceRatioRenderedToFlat": 1.147,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        10,
+        16,
+        32
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_LEFT_CHEST_light-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 5401,
+    "luminance": {
+      "artwork": 251.3,
+      "flat": 250.5,
+      "rendered": 230.1
+    },
+    "luminanceRatioRenderedToArtwork": 0.916,
+    "luminanceRatioRenderedToFlat": 0.918,
+    "meanRgb": {
+      "artwork": [
+        255,
+        253,
+        235
+      ],
+      "rendered": [
+        233,
+        231,
+        215
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_RIGHT_CHEST_transparent-logo",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 31717,
+    "luminance": {
+      "artwork": 164.1,
+      "flat": 164.1,
+      "rendered": 158.5
+    },
+    "luminanceRatioRenderedToArtwork": 0.966,
+    "luminanceRatioRenderedToFlat": 0.966,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        207,
+        137,
+        143
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_RIGHT_CHEST_white-background",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 38809,
+    "luminance": {
+      "artwork": 174.6,
+      "flat": 174.6,
+      "rendered": 165.7
+    },
+    "luminanceRatioRenderedToArtwork": 0.949,
+    "luminanceRatioRenderedToFlat": 0.949,
+    "meanRgb": {
+      "artwork": [
+        175,
+        175,
+        175
+      ],
+      "rendered": [
+        166,
+        166,
+        166
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_RIGHT_CHEST_thin-lines",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 8,
+      "dTop": 10,
+      "dRight": -11,
+      "dBottom": -14
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 5,
+    "luminance": {
+      "artwork": 0.8,
+      "flat": 0.8,
+      "rendered": 15.8
+    },
+    "luminanceRatioRenderedToArtwork": 15.765,
+    "luminanceRatioRenderedToFlat": 15.765,
+    "meanRgb": {
+      "artwork": [
+        1,
+        1,
+        1
+      ],
+      "rendered": [
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_RIGHT_CHEST_dark-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 38621,
+    "luminance": {
+      "artwork": 13.9,
+      "flat": 13.9,
+      "rendered": 15.2
+    },
+    "luminanceRatioRenderedToArtwork": 1.089,
+    "luminanceRatioRenderedToFlat": 1.089,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        9,
+        15,
+        31
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_RIGHT_CHEST_light-art",
+    "size": "1162x2446",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 5401,
+    "luminance": {
+      "artwork": 251.3,
+      "flat": 250.5,
+      "rendered": 232.6
+    },
+    "luminanceRatioRenderedToArtwork": 0.925,
+    "luminanceRatioRenderedToFlat": 0.928,
+    "meanRgb": {
+      "artwork": [
+        255,
+        253,
+        235
+      ],
+      "rendered": [
+        235,
+        234,
+        218
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_BACK_transparent-logo",
+    "size": "1378x2903",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 1,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 367886,
+    "luminance": {
+      "artwork": 163.3,
+      "flat": 163.2,
+      "rendered": 156.6
+    },
+    "luminanceRatioRenderedToArtwork": 0.959,
+    "luminanceRatioRenderedToFlat": 0.959,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        204,
+        136,
+        141
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_BACK_white-background",
+    "size": "1378x2903",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 1,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 462400,
+    "luminance": {
+      "artwork": 178.1,
+      "flat": 177.7,
+      "rendered": 163.6
+    },
+    "luminanceRatioRenderedToArtwork": 0.919,
+    "luminanceRatioRenderedToFlat": 0.921,
+    "meanRgb": {
+      "artwork": [
+        178,
+        178,
+        178
+      ],
+      "rendered": [
+        164,
+        164,
+        164
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_BACK_thin-lines",
+    "size": "1378x2903",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 1,
+      "dRight": -1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 13493,
+    "luminance": {
+      "artwork": 37.2,
+      "flat": 37,
+      "rendered": 15.6
+    },
+    "luminanceRatioRenderedToArtwork": 0.418,
+    "luminanceRatioRenderedToFlat": 0.42,
+    "meanRgb": {
+      "artwork": [
+        54,
+        30,
+        32
+      ],
+      "rendered": [
+        26,
+        11,
+        12
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_BACK_dark-art",
+    "size": "1378x2903",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 1,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 457957,
+    "luminance": {
+      "artwork": 14.1,
+      "flat": 14.1,
+      "rendered": 14.8
+    },
+    "luminanceRatioRenderedToArtwork": 1.051,
+    "luminanceRatioRenderedToFlat": 1.049,
+    "meanRgb": {
+      "artwork": [
+        8,
+        14,
+        31
+      ],
+      "rendered": [
+        9,
+        15,
+        31
+      ]
+    }
+  },
+  {
+    "id": "FITTED_BLACK_FULL_BACK_light-art",
+    "size": "1378x2903",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 1,
+      "dRight": 0,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 72816,
+    "luminance": {
+      "artwork": 250.9,
+      "flat": 249.1,
+      "rendered": 229.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.914,
+    "luminanceRatioRenderedToFlat": 0.921,
+    "meanRgb": {
+      "artwork": [
+        255,
+        252,
+        234
+      ],
+      "rendered": [
+        232,
+        231,
+        214
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_WHITE_FULL_FRONT_transparent-logo",
+    "size": "1238x2394",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 269996,
+    "luminance": {
+      "artwork": 163.3,
+      "flat": 163.3,
+      "rendered": 167.5
+    },
+    "luminanceRatioRenderedToArtwork": 1.026,
+    "luminanceRatioRenderedToFlat": 1.026,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        217,
+        145,
+        152
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_WHITE_CENTER_FRONT_transparent-logo",
+    "size": "1238x2394",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": 1,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 46943,
+    "luminance": {
+      "artwork": 163.7,
+      "flat": 163.7,
+      "rendered": 167.4
+    },
+    "luminanceRatioRenderedToArtwork": 1.023,
+    "luminanceRatioRenderedToFlat": 1.023,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        146
+      ],
+      "rendered": [
+        215,
+        146,
+        151
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_WHITE_LEFT_CHEST_transparent-logo",
+    "size": "1238x2394",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37323,
+    "luminance": {
+      "artwork": 164,
+      "flat": 164,
+      "rendered": 168.4
+    },
+    "luminanceRatioRenderedToArtwork": 1.027,
+    "luminanceRatioRenderedToFlat": 1.027,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        216,
+        147,
+        154
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_WHITE_RIGHT_CHEST_transparent-logo",
+    "size": "1238x2394",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37323,
+    "luminance": {
+      "artwork": 164,
+      "flat": 164,
+      "rendered": 169.7
+    },
+    "luminanceRatioRenderedToArtwork": 1.035,
+    "luminanceRatioRenderedToFlat": 1.035,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        217,
+        148,
+        155
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_WHITE_FULL_BACK_transparent-logo",
+    "size": "1332x2426",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": 0,
+      "dRight": -5,
+      "dBottom": 0
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 400825,
+    "luminance": {
+      "artwork": 163.3,
+      "flat": 162.9,
+      "rendered": 168.5
+    },
+    "luminanceRatioRenderedToArtwork": 1.032,
+    "luminanceRatioRenderedToFlat": 1.034,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        218,
+        146,
+        153
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_BLACK_FULL_FRONT_transparent-logo",
+    "size": "1238x2309",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": -1,
+      "dRight": -1,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 269996,
+    "luminance": {
+      "artwork": 163.3,
+      "flat": 163.3,
+      "rendered": 156.9
+    },
+    "luminanceRatioRenderedToArtwork": 0.961,
+    "luminanceRatioRenderedToFlat": 0.961,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        205,
+        135,
+        141
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_BLACK_CENTER_FRONT_transparent-logo",
+    "size": "1238x2309",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 0,
+      "dTop": -1,
+      "dRight": 0,
+      "dBottom": -1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 47297,
+    "luminance": {
+      "artwork": 163.7,
+      "flat": 163.7,
+      "rendered": 157.9
+    },
+    "luminanceRatioRenderedToArtwork": 0.965,
+    "luminanceRatioRenderedToFlat": 0.965,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        146
+      ],
+      "rendered": [
+        206,
+        137,
+        141
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_BLACK_LEFT_CHEST_transparent-logo",
+    "size": "1238x2309",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": -1,
+      "dTop": 1,
+      "dRight": 0,
+      "dBottom": 2
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37323,
+    "luminance": {
+      "artwork": 164,
+      "flat": 164,
+      "rendered": 156.9
+    },
+    "luminanceRatioRenderedToArtwork": 0.957,
+    "luminanceRatioRenderedToFlat": 0.957,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        204,
+        136,
+        142
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_BLACK_RIGHT_CHEST_transparent-logo",
+    "size": "1238x2309",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 1,
+      "dRight": 2,
+      "dBottom": 2
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 37323,
+    "luminance": {
+      "artwork": 164,
+      "flat": 164,
+      "rendered": 159.3
+    },
+    "luminanceRatioRenderedToArtwork": 0.971,
+    "luminanceRatioRenderedToFlat": 0.972,
+    "meanRgb": {
+      "artwork": [
+        214,
+        142,
+        147
+      ],
+      "rendered": [
+        207,
+        138,
+        145
+      ]
+    }
+  },
+  {
+    "id": "OVERSIZED_BLACK_FULL_BACK_transparent-logo",
+    "size": "1332x2437",
+    "format": "png",
+    "hasAlpha": true,
+    "placementOffsetPx": {
+      "dLeft": 1,
+      "dTop": 0,
+      "dRight": 2,
+      "dBottom": 1
+    },
+    "alphaPixelsChanged": 0,
+    "printPixelsOutsideGarment": 0,
+    "pixelsOutsideFrame": 0,
+    "sampledPixels": 376502,
+    "luminance": {
+      "artwork": 163.3,
+      "flat": 163.3,
+      "rendered": 155.4
+    },
+    "luminanceRatioRenderedToArtwork": 0.951,
+    "luminanceRatioRenderedToFlat": 0.952,
+    "meanRgb": {
+      "artwork": [
+        214,
+        141,
+        146
+      ],
+      "rendered": [
+        204,
+        133,
+        140
+      ]
+    }
+  }
+]

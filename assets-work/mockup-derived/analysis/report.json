@@ -1,0 +1,130 @@
+{
+  "TGFM White": {
+    "size": "581x1185",
+    "banding": {
+      "rowsMeasured": 611,
+      "highPassStdDev": 1.012,
+      "peakToPeak": 9.79,
+      "signFlipsPer100Rows": 47.8
+    },
+    "edges": {
+      "semiTransparentPx": 9244,
+      "hardEdgePx": 0,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 991,
+      "fringeChecked": 4621
+    }
+  },
+  "TGFM White Back": {
+    "size": "689x1345",
+    "banding": {
+      "rowsMeasured": 667,
+      "highPassStdDev": 0.75,
+      "peakToPeak": 9.06,
+      "signFlipsPer100Rows": 21
+    },
+    "edges": {
+      "semiTransparentPx": 206917,
+      "hardEdgePx": 13,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 416,
+      "fringeChecked": 4696
+    }
+  },
+  "TGFM Black": {
+    "size": "1118x2353",
+    "banding": {
+      "rowsMeasured": 1928,
+      "highPassStdDev": 0.604,
+      "peakToPeak": 5.4,
+      "signFlipsPer100Rows": 15.5
+    },
+    "edges": {
+      "semiTransparentPx": 50437,
+      "hardEdgePx": 0,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 1,
+      "fringeChecked": 7550
+    }
+  },
+  "TGFM Black Back": {
+    "size": "683x1439",
+    "banding": {
+      "rowsMeasured": 1402,
+      "highPassStdDev": 0.785,
+      "peakToPeak": 10.37,
+      "signFlipsPer100Rows": 22
+    },
+    "edges": {
+      "semiTransparentPx": 153051,
+      "hardEdgePx": 20,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 716,
+      "fringeChecked": 5317
+    }
+  },
+  "Oversized White": {
+    "size": "619x1197",
+    "banding": {
+      "rowsMeasured": 624,
+      "highPassStdDev": 0.736,
+      "peakToPeak": 7.2,
+      "signFlipsPer100Rows": 59.1
+    },
+    "edges": {
+      "semiTransparentPx": 7390,
+      "hardEdgePx": 0,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 1183,
+      "fringeChecked": 3677
+    }
+  },
+  "Oversized White Back": {
+    "size": "666x1213",
+    "banding": {
+      "rowsMeasured": 677,
+      "highPassStdDev": 0.941,
+      "peakToPeak": 14.1,
+      "signFlipsPer100Rows": 22.3
+    },
+    "edges": {
+      "semiTransparentPx": 198409,
+      "hardEdgePx": 12,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 481,
+      "fringeChecked": 3564
+    }
+  },
+  "Oversized Black": {
+    "size": "646x1205",
+    "banding": {
+      "rowsMeasured": 1068,
+      "highPassStdDev": 1.041,
+      "peakToPeak": 11.42,
+      "signFlipsPer100Rows": 45.2
+    },
+    "edges": {
+      "semiTransparentPx": 7451,
+      "hardEdgePx": 0,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 2356,
+      "fringeChecked": 3718
+    }
+  },
+  "Oversized Black Back": {
+    "size": "716x1310",
+    "banding": {
+      "rowsMeasured": 1265,
+      "highPassStdDev": 0.744,
+      "peakToPeak": 11.89,
+      "signFlipsPer100Rows": 20.1
+    },
+    "edges": {
+      "semiTransparentPx": 143508,
+      "hardEdgePx": 12,
+      "hardToSemiRatio": 0,
+      "fringePxOnDarkEdges": 500,
+      "fringeChecked": 3655
+    }
+  }
+}

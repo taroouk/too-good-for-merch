@@ -1,0 +1,74 @@
+{
+  "FITTED_WHITE": {
+    "size": "877x1793",
+    "torsoBodyWidthPct": 0.512,
+    "torsoCenterPct": 0.489,
+    "box": {
+      "xPct": 0.259,
+      "yPct": 0.33,
+      "widthPct": 0.4608
+    },
+    "squareBottomPctOfH": 0.555,
+    "pctInsideGarment": 99.93,
+    "clearancePx": {
+      "left": 191,
+      "right": 206,
+      "top": 48,
+      "bottom": 167
+    }
+  },
+  "FITTED_BLACK": {
+    "size": "865x1819",
+    "torsoBodyWidthPct": 0.54,
+    "torsoCenterPct": 0.488,
+    "box": {
+      "xPct": 0.245,
+      "yPct": 0.33,
+      "widthPct": 0.4859
+    },
+    "squareBottomPctOfH": 0.561,
+    "pctInsideGarment": 100,
+    "clearancePx": {
+      "left": 196,
+      "right": 211,
+      "top": 50,
+      "bottom": 401
+    }
+  },
+  "OVERSIZED_WHITE": {
+    "size": "902x1743",
+    "torsoBodyWidthPct": 0.564,
+    "torsoCenterPct": 0.498,
+    "box": {
+      "xPct": 0.2444,
+      "yPct": 0.33,
+      "widthPct": 0.5079
+    },
+    "squareBottomPctOfH": 0.593,
+    "pctInsideGarment": 100,
+    "clearancePx": {
+      "left": 191,
+      "right": 192,
+      "top": 72,
+      "bottom": 401
+    }
+  },
+  "OVERSIZED_BLACK": {
+    "size": "1024x1536",
+    "torsoBodyWidthPct": 0.477,
+    "torsoCenterPct": 0.493,
+    "box": {
+      "xPct": 0.2788,
+      "yPct": 0.33,
+      "widthPct": 0.4289
+    },
+    "squareBottomPctOfH": 0.616,
+    "pctInsideGarment": 100,
+    "clearancePx": {
+      "left": 170,
+      "right": 175,
+      "top": 39,
+      "bottom": 401
+    }
+  }
+}

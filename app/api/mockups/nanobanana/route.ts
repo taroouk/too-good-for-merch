@@ -7,7 +7,7 @@ import { rateLimit, rateLimitByKey } from "src/lib/rate-limit-db";
 import { canAccessBuild } from "src/studio/permissions";
 import { resolveMockupActor } from "src/lib/mockups/actor";
 import { resolveGeminiEndpoint } from "src/lib/mockups/gemini-endpoint";
-import { usesGeminiBase } from "src/lib/mockups/preview-base";
+import { usesGeminiBase, usesGeminiPrint } from "src/lib/mockups/preview-base";
 import {
   AI_MOCKUP_DAY_MS,
   AI_MOCKUP_GLOBAL_LIMIT_MESSAGE,
@@ -46,6 +46,7 @@ import {
   scaleResolvedPlacement,
   getTemplateReferenceWidth,
 } from "src/studio/render";
+import { printRefinePrompt, printRegion, printWasPreserved, relativeRect, spliceRefined } from "src/studio/render/gemini-print";
 
 export const runtime = "nodejs";
 // 60s is the highest value guaranteed to be valid on every Vercel plan tier
@@ -452,6 +453,117 @@ function logGeminiResponse({
   console.info("Nano Banana parsed image location:", parsedImageLocation);
 }
 
+// One HTTP call to Gemini for an image, with the bounded inner retry for transient (5xx / "deadline") failures. Returns the
+// image bytes, or a Response for the terminal failure so the caller can pass it on as it is.
+async function callGeminiImage(apiKey: string, model: string, requestBody: string): Promise<Buffer | Response> {
+  let geminiRes: Response;
+  let responseBody: string;
+  for (let attempt = 1; ; attempt++) {
+    geminiRes = await fetch(GEMINI_INTERACTIONS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: requestBody,
+      signal: AbortSignal.timeout(60_000),
+    });
+    responseBody = await geminiRes.text();
+
+    if (geminiRes.ok) break;
+
+    const retryable = isRetryableGeminiFailure(geminiRes.status, responseBody);
+    if (!retryable || attempt >= MAX_GEMINI_ATTEMPTS) {
+      logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
+      // The technical detail is logged above; the customer only ever
+      // sees the friendly message.
+      console.error("[mockup] Gemini request failed:", geminiFailureMessage(responseBody, geminiRes.statusText));
+      return apiError(PREVIEW_FAILED_MESSAGE, geminiRes.status >= 400 && geminiRes.status < 600 ? geminiRes.status : 502);
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
+  }
+
+  const data = parseGeminiJson(responseBody);
+  const generated = generatedImageFromResponse(data);
+
+  if (!generated) {
+    logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
+    console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
+    return apiError(PREVIEW_FAILED_MESSAGE, 500);
+  }
+
+  logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: generated.location });
+
+  if (generated.url) {
+    // Was previously unbounded -- an unresponsive/slow host serving
+    // Gemini's returned image URL could hang this request indefinitely,
+    // on top of (and independent from) the bounded Gemini call/retry
+    // budget above. Bounded to the same 60s per-call ceiling used for
+    // the Gemini request itself.
+    const remoteRes = await fetch(generated.url, { signal: AbortSignal.timeout(60_000) });
+    if (!remoteRes.ok) {
+      console.error("[mockup] Could not download the generated garment image.");
+      return apiError(PREVIEW_FAILED_MESSAGE, 502);
+    }
+    const remoteBytes = new Uint8Array(await remoteRes.arrayBuffer());
+    return Buffer.from(remoteBytes);
+  }
+  if (generated.data) {
+    return Buffer.from(generated.data, "base64");
+  }
+  console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
+    return apiError(PREVIEW_FAILED_MESSAGE, 500);
+}
+
+// Gemini "print" step (see src/studio/render/gemini-print.ts). Returns the image with the refined print spliced in, or null
+// when Gemini failed or changed the design (the caller then keeps the exact composite).
+async function refinePrintWithGemini(
+  composite: Buffer,
+  frames: Array<{ left: number; top: number; width: number; height: number }>,
+  ctx: { product: string; color: string; side: "front" | "back" },
+): Promise<Buffer | null> {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) return null;
+    const model = process.env.GEMINI_IMAGE_MODEL?.trim() || DEFAULT_GEMINI_IMAGE_MODEL;
+    const meta = await sharp(composite).metadata();
+    if (!meta.width || !meta.height) return null;
+    // What Gemini sees (print + fabric around it) and the smaller area that is actually replaced.
+    const sendRegion = printRegion(frames, meta.width, meta.height, 0.12);
+    const spliceRegion = printRegion(frames, meta.width, meta.height, 0.04);
+    const crop = await sharp(composite).extract(sendRegion).flatten({ background: "#ffffff" }).png().toBuffer();
+    const frame = squareFrameFor(sendRegion.width, sendRegion.height);
+    const padded = await padCropToSquare(crop, frame);
+    const small = await sharp(padded)
+      .resize({ width: GEMINI_INPUT_MAX_SIDE, height: GEMINI_INPUT_MAX_SIDE, fit: "inside", withoutEnlargement: true })
+      .png({ compressionLevel: 3 })
+      .toBuffer();
+    const body = JSON.stringify({
+      model,
+      input: [
+        { type: "text", text: printRefinePrompt({ product: ctx.product, color: ctx.color, view: ctx.side }) },
+        { type: "image", mime_type: "image/png", data: small.toString("base64") },
+      ],
+      response_format: { type: "image", mime_type: "image/jpeg" },
+      generation_config: { temperature: 0 },
+    });
+    const answer = await callGeminiImage(apiKey, model, body);
+    if (answer instanceof Response) return null;
+    const refinedCrop = await cropOutOfSquare(answer, frame);
+    const check = await printWasPreserved(crop, refinedCrop);
+    if (!check.ok) {
+      console.warn("[mockup] Gemini changed the print; keeping the exact composite.", check);
+      return null;
+    }
+    const inner = await sharp(refinedCrop).extract(relativeRect(sendRegion, spliceRegion)).png().toBuffer();
+    return await spliceRefined(composite, inner, spliceRegion);
+  } catch (err) {
+    console.error("[mockup] Gemini print step failed; keeping the exact composite:", err);
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   try {
     // M3: who is calling comes from the DATABASE (blocked -> signed out, current role), never from the session token's frozen claims.
@@ -712,66 +824,7 @@ export async function POST(req: Request) {
       // caller instead, since only the caller knows which fallback, if any,
       // should run next) -- actually returns a Response for the terminal
       // failure case so the caller can propagate it as-is.
-      async function callGemini(requestBody: string): Promise<Buffer | Response> {
-        let geminiRes: Response;
-        let responseBody: string;
-        for (let attempt = 1; ; attempt++) {
-          geminiRes = await fetch(GEMINI_INTERACTIONS_ENDPOINT, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey,
-            },
-            body: requestBody,
-            signal: AbortSignal.timeout(60_000),
-          });
-          responseBody = await geminiRes.text();
-
-          if (geminiRes.ok) break;
-
-          const retryable = isRetryableGeminiFailure(geminiRes.status, responseBody);
-          if (!retryable || attempt >= MAX_GEMINI_ATTEMPTS) {
-            logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
-            // The technical detail is logged above; the customer only ever
-            // sees the friendly message.
-            console.error("[mockup] Gemini request failed:", geminiFailureMessage(responseBody, geminiRes.statusText));
-            return apiError(PREVIEW_FAILED_MESSAGE, geminiRes.status >= 400 && geminiRes.status < 600 ? geminiRes.status : 502);
-          }
-
-          await new Promise((resolve) => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-        }
-
-        const data = parseGeminiJson(responseBody);
-        const generated = generatedImageFromResponse(data);
-
-        if (!generated) {
-          logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: null });
-          console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
-          return apiError(PREVIEW_FAILED_MESSAGE, 500);
-        }
-
-        logGeminiResponse({ model, status: geminiRes.status, statusText: geminiRes.statusText, body: responseBody, parsedImageLocation: generated.location });
-
-        if (generated.url) {
-          // Was previously unbounded -- an unresponsive/slow host serving
-          // Gemini's returned image URL could hang this request indefinitely,
-          // on top of (and independent from) the bounded Gemini call/retry
-          // budget above. Bounded to the same 60s per-call ceiling used for
-          // the Gemini request itself.
-          const remoteRes = await fetch(generated.url, { signal: AbortSignal.timeout(60_000) });
-          if (!remoteRes.ok) {
-            console.error("[mockup] Could not download the generated garment image.");
-            return apiError(PREVIEW_FAILED_MESSAGE, 502);
-          }
-          const remoteBytes = new Uint8Array(await remoteRes.arrayBuffer());
-          return Buffer.from(remoteBytes);
-        }
-        if (generated.data) {
-          return Buffer.from(generated.data, "base64");
-        }
-        console.error("[mockup] Gemini returned no image:", geminiNoImageMessage(data));
-          return apiError(PREVIEW_FAILED_MESSAGE, 500);
-      }
+      const callGemini = (requestBody: string) => callGeminiImage(apiKey, model, requestBody);
 
       // The print itself is NEVER drawn by Gemini. Gemini only makes the BLANK
       // garment photorealistic (a single simple image: no artwork to compose,
@@ -798,7 +851,7 @@ export async function POST(req: Request) {
     let finalImage: Buffer = template;
     let usedPrompt: string | null = null;
     let usedModel = "photo-composite";
-    if (useGemini) {
+    if (useGemini && !usesGeminiPrint()) {
       const generatedBase = await geminiBlankBase(templateMeta.width);
       if (generatedBase instanceof Response) return generatedBase;
       finalImage = generatedBase.base;
@@ -828,6 +881,17 @@ export async function POST(req: Request) {
         print.artwork,
         scaleResolvedPlacement(print.resolved, outputFactor),
       );
+    }
+
+    // "gemini-print": the exact print is already on the photo. Gemini only makes it look printed on the fabric, inside a crop
+    // around the print; the answer is used only if it still shows the same print in the same place, otherwise the exact
+    // composite stays as it is. Nothing outside the print frame is ever changed.
+    if (useGemini && usesGeminiPrint()) {
+      const refined = await refinePrintWithGemini(finalImage, prints.map((p) => scaleResolvedPlacement(p.resolved, outputFactor).clip!), { product, color, side });
+      if (refined) {
+        finalImage = refined;
+        usedModel = process.env.GEMINI_IMAGE_MODEL?.trim() || DEFAULT_GEMINI_IMAGE_MODEL;
+      }
     }
 
     // Stored compressed (WebP, <=1600px): the PNG straight out of the

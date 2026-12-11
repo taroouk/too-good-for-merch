@@ -1,0 +1,661 @@
+diff --git a/app/api/payments/paymob/webhook/route.ts b/app/api/payments/paymob/webhook/route.ts
+index 93ce51d..856349f 100644
+--- a/app/api/payments/paymob/webhook/route.ts
++++ b/app/api/payments/paymob/webhook/route.ts
+@@ -13,7 +13,16 @@ import {
+   verifyPaymobHmac,
+   webhookEventKey,
+ } from "src/lib/payments/paymob";
+-import { claimWebhookEvent, isWebhookEventProcessed, refundedOrderUpdate } from "src/lib/payments/webhook-event";
++import {
++  claimWebhookEvent,
++  isWebhookEventProcessed,
++  lateSuccessAfterRefund,
++  lateSuccessNoteBody,
++  mergeAttemptMetadata,
++  refundAttemptMetadata,
++  refundAuditMetadata,
++  refundedOrderUpdate,
++} from "src/lib/payments/webhook-event";
+ import { rateLimitHeaders } from "src/lib/rate-limit";
+ import { rateLimit } from "src/lib/rate-limit-db";
+ import { findSupersedingPaidOrder, orderBuildIds } from "src/lib/orders/superseded";
+@@ -151,6 +160,9 @@ export async function POST(req: Request) {
+   let duplicateDesignPayment: { orderNumber: string } | null = null;
+   // Set inside the transaction below when a concurrent delivery of this same event already finished it.
+   let processedByConcurrentDelivery = false;
++  // Set inside the transaction below when a successful transaction arrives for an order that is already REFUNDED. REFUNDED is
++  // terminal: the order, the payment attempt, the bag and the confirmation e-mail are all left alone.
++  let successAfterRefund = false;
+ 
+   await prisma.$transaction(async (tx) => {
+     // Every branch below is a read-then-write on the order's payment state,
+@@ -180,6 +192,16 @@ export async function POST(req: Request) {
+         where: { id: current.id },
+         data: refundedOrderUpdate(current, transactionId),
+       });
++      // The order keeps the original charge id; the refund's own id is recorded in the audit log (and, below, on the attempt).
++      await tx.adminAuditLog.create({
++        data: {
++          orderId: current.id,
++          action: "PAYMOB_REFUND_RECORDED",
++          previousValue: current.paymobTransactionId,
++          newValue: transactionId,
++          metadata: refundAuditMetadata(current, transactionId) as Prisma.InputJsonValue,
++        },
++      });
+     } else if (succeeded) {
+       // classifySuccessfulPayment reads `current` -- fetched above under
+       // this same transaction's `FOR UPDATE` lock -- so a concurrent
+@@ -187,7 +209,50 @@ export async function POST(req: Request) {
+       // never both observe the pre-write state; see its own comment.
+       const classification = classifySuccessfulPayment(current, transactionId);
+ 
+-      if (classification.isDuplicateCharge) {
++      if (classification.afterRefund) {
++        // Out-of-order delivery: the refund was processed first. Never move a REFUNDED order back to PAID. Record it once per
++        // incoming transaction (a redelivery of the same late success must not add a second record).
++        successAfterRefund = true;
++        const late = lateSuccessAfterRefund(current, transactionId);
++        const already = await tx.adminAuditLog.findFirst({
++          where: { orderId: current.id, action: "PAYMOB_SUCCESS_AFTER_REFUND", newValue: transactionId },
++          select: { id: true },
++        });
++        if (!already) {
++          if (late.possibleSecondCharge) {
++            console.warn("PAYMOB_POSSIBLE_DOUBLE_CHARGE_AFTER_REFUND", {
++              orderId: current.id,
++              orderNumber: current.orderNumber,
++              storedTransactionId: late.storedTransactionId,
++              chargeRecorded: late.chargeRecorded,
++              incomingTransactionId: late.incomingTransactionId,
++            });
++            await tx.adminNote.create({
++              data: {
++                orderId: current.id,
++                body: lateSuccessNoteBody(late),
++              },
++            });
++          }
++          await tx.adminAuditLog.create({
++            data: {
++              orderId: current.id,
++              action: "PAYMOB_SUCCESS_AFTER_REFUND",
++              previousValue: late.storedTransactionId,
++              newValue: transactionId,
++              metadata: {
++                storedTransactionId: late.storedTransactionId,
++                chargeRecorded: late.chargeRecorded,
++                // null when no charge was ever recorded (the stored id may then be the refund's id)
++                originalChargeTransactionId: late.originalChargeTransactionId,
++                incomingTransactionId: late.incomingTransactionId,
++                possibleSecondCharge: late.possibleSecondCharge,
++                note: "A successful Paymob transaction arrived for an order that was already REFUNDED. The order was not changed.",
++              } as Prisma.InputJsonValue,
++            },
++          });
++        }
++      } else if (classification.isDuplicateCharge) {
+         console.warn("PAYMOB_POSSIBLE_DOUBLE_CHARGE", {
+           orderId: current.id,
+           orderNumber: current.orderNumber,
+@@ -268,10 +333,12 @@ export async function POST(req: Request) {
+       });
+     }
+ 
+-    const attempt = await tx.paymentAttempt.findFirst({
+-      where: { orderId: current.id },
+-      orderBy: { createdAt: "desc" },
+-    });
++    const attempt = successAfterRefund
++      ? null
++      : await tx.paymentAttempt.findFirst({
++          where: { orderId: current.id },
++          orderBy: { createdAt: "desc" },
++        });
+     if (attempt) {
+       await tx.paymentAttempt.update({
+         where: { id: attempt.id },
+@@ -282,7 +349,10 @@ export async function POST(req: Request) {
+               ? PaymentAttemptStatus.FAILED
+               : PaymentAttemptStatus.PENDING,
+           failureReason: failed ? paymentFailureReason(object) : null,
+-          metadata: { transactionId, paymobOrderId } as Prisma.InputJsonValue,
++          // Existing metadata is kept. A refund records its own id as refundTransactionId and never replaces the charge's.
++          metadata: (refunded
++            ? refundAttemptMetadata(attempt.metadata, transactionId, paymobOrderId)
++            : mergeAttemptMetadata(attempt.metadata, { transactionId, paymobOrderId })) as Prisma.InputJsonValue,
+         },
+       });
+     }
+@@ -306,7 +376,8 @@ export async function POST(req: Request) {
+   // After the payment state is durably committed: tell the customer. Fully
+   // isolated -- never throws, and is idempotent per order, so a Paymob
+   // redelivery can't email twice or fail the webhook.
+-  if (succeeded) {
++  // A late success for a REFUNDED order sends no e-mail and touches no bag.
++  if (succeeded && !refunded && !successAfterRefund) {
+     // No "your order is confirmed" e-mail for a payment that is under review as a possible duplicate.
+     if (!duplicateDesignPayment) await sendOrderConfirmationEmail(order.id);
+     await removePaidBagItem(order.id);
+diff --git a/scripts/isolation/qa/double-payment.mjs b/scripts/isolation/qa/double-payment.mjs
+index 7ae3a7f..162952d 100644
+--- a/scripts/isolation/qa/double-payment.mjs
++++ b/scripts/isolation/qa/double-payment.mjs
+@@ -1,6 +1,6 @@
+ // QA for: stored terms consent on retry, one live payment per design, webhook handling of a design paid twice.
+ // Usage (each part needs a FRESH isolated server started with --qa-routes, because the checkout endpoint is rate limited):
+-//   node scripts/isolation/qa/double-payment.mjs terms | live | webhook-seq | webhook-rev | webhook-concurrent
++//   node scripts/isolation/qa/double-payment.mjs terms | live | webhook-seq | webhook-rev | webhook-concurrent | webhook-refund
+ // WHAT THIS PROVES: this application's decisions, against the in-memory fake database. WHAT IT DOES NOT PROVE: PostgreSQL row
+ // locks / isolation, or anything about Paymob. Webhook payloads are signed LOCALLY with a throwaway secret that only the
+ // isolated copy knows (PAYMOB_HMAC_SECRET set by --qa-routes); nothing is sent to Paymob and no Paymob key exists here.
+@@ -28,9 +28,9 @@ const KEYS = ["amount_cents", "created_at", "currency", "error_occured", "has_pa
+ const nested = (o, path) => path.split(".").reduce((v, k) => (v && typeof v === "object" ? v[k] : ""), o);
+ const secret = "qa-local-hmac-secret-not-a-real-key";
+ let txCounter = 880000;
+-const webhook = async (orderNumber, { amountCents = 49500, success = true, validSignature = true, currency = "EGP" } = {}) => {
+-  const id = ++txCounter;
+-  const obj = { id, amount_cents: amountCents, currency, success, pending: false, error_occured: false, has_parent_transaction: false, is_3d_secure: true, is_auth: false, is_capture: false, is_refunded: false, is_standalone_payment: true, is_voided: false, integration_id: 1, owner: 1, created_at: "2026-11-09T10:00:00.000000", order: { id: id * 10, merchant_order_id: orderNumber }, source_data: { pan: "2346", sub_type: "MasterCard", type: "card" } };
++const webhook = async (orderNumber, { amountCents = 49500, success = true, validSignature = true, currency = "EGP", id: fixedId, refunded = false, createdAt = "2026-11-09T10:00:00.000000" } = {}) => {
++  const id = fixedId ?? ++txCounter;
++  const obj = { id, amount_cents: amountCents, currency, success, pending: false, error_occured: false, has_parent_transaction: false, is_3d_secure: true, is_auth: false, is_capture: false, is_refunded: refunded, is_standalone_payment: true, is_voided: false, integration_id: 1, owner: 1, created_at: createdAt, order: { id: id * 10, merchant_order_id: orderNumber }, source_data: { pan: "2346", sub_type: "MasterCard", type: "card" } };
+   const hmac = createHmac("sha512", secret).update(KEYS.map((k) => String(nested(obj, k) ?? "")).join("")).digest("hex");
+   const res = await fetch(`${base}/api/payments/paymob/webhook?hmac=${validSignature ? hmac : "0".repeat(128)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "TRANSACTION", obj }) });
+   return { status: res.status, json: await res.json().catch(() => null), transactionId: id };
+@@ -198,3 +198,76 @@ if (part === "admin" || part === "admin-moveon") {
+     ok("the audit entry and the note are still stored, PAID unchanged", (await inspect(flaggedId))[flaggedId].audits.includes("PAYMOB_DUPLICATE_DESIGN_PAYMENT") && (await inspect(flaggedId))[flaggedId].paymentStatus === "PAID");
+   }
+ }
++
++// ---- H3: REFUNDED is terminal for webhook processing (an out-of-order success must not move the order back to PAID)
++if (part === "webhook-refund") {
++  const count = (list, action) => list.filter((a) => a === action).length;
++  const bagHas = async (...ids) => { const b = (await post("/api/qa-sim/inspect", { orderIds: [] })).json.bagBuildIds; return ids.every((i) => b.includes(i)); };
++
++  console.log("-- A. paid, refunded, then a late success with a DIFFERENT transaction id");
++  const A = IDS.orderWebhook1, AN = "TGFM-5031";
++  const paidA = await webhook(AN, { id: 700001 });
++  const stA = (await inspect(A))[A];
++  ok("setup: charge 700001 marks the order PAID with its transaction id and a paidAt", paidA.status === 200 && stA.paymentStatus === "PAID" && stA.paymobTransactionId === "700001" && stA.paidAt, JSON.stringify(stA));
++  const refundA = await webhook(AN, { id: 700001, refunded: true });
++  const rA = (await inspect(A))[A];
++  ok("refund event: REFUNDED, refundedAt set, ORIGINAL charge id still on the order", refundA.status === 200 && rA.paymentStatus === "REFUNDED" && rA.refundedAt && rA.paymobTransactionId === "700001", JSON.stringify(rA));
++  const refundEntry = rA.auditDetails.find((a) => a.action === "PAYMOB_REFUND_RECORDED");
++  ok("refund event is in the audit log with the refund transaction id", refundEntry?.newValue === "700001" && refundEntry?.metadata?.refundTransactionId === "700001", JSON.stringify(refundEntry));
++  ok("refund audit entry (paid order): chargeRecorded=true and the stored id IS reported as the original charge", refundEntry?.metadata?.chargeRecorded === true && refundEntry.metadata.originalChargeTransactionId === "700001" && refundEntry.metadata.storedTransactionId === "700001", JSON.stringify(refundEntry));
++  ok("refund event: attempt metadata keeps the charge id and records refundTransactionId", rA.attempts[0].metadata?.transactionId === "700001" && rA.attempts[0].metadata?.refundTransactionId === "700001", JSON.stringify(rA.attempts[0]));
++  await post("/api/qa-sim/add-bag-item", { orderId: A });
++  const emailsBefore = count(rA.audits, "EMAIL_FAILED");
++  const lateA = await webhook(AN, { id: 700002 });
++  const lA = (await inspect(A))[A];
++  ok("late success (different txn): 200 acknowledged", lateA.status === 200 && !lateA.json?.duplicate, JSON.stringify(lateA.json));
++  ok("order stays REFUNDED; status, paidAt, refundedAt and the charge transaction id are untouched", lA.paymentStatus === "REFUNDED" && lA.status === rA.status && String(lA.paidAt) === String(rA.paidAt) && String(lA.refundedAt) === String(rA.refundedAt) && lA.paymobTransactionId === "700001", JSON.stringify(lA));
++  ok("payment attempt untouched (same status and metadata)", JSON.stringify(lA.attempts) === JSON.stringify(rA.attempts), JSON.stringify([rA.attempts, lA.attempts]));
++  ok("no confirmation e-mail was attempted and the bag item was NOT cleared", count(lA.audits, "EMAIL_FAILED") === emailsBefore && (await bagHas(IDS.webhookBuild)), JSON.stringify(lA.audits));
++  const lateEntry = lA.auditDetails.find((a) => a.action === "PAYMOB_SUCCESS_AFTER_REFUND");
++  ok("PAYMOB_SUCCESS_AFTER_REFUND recorded, flagged as a possible second charge, with both ids", lateEntry?.metadata?.possibleSecondCharge === true && lateEntry.metadata.originalChargeTransactionId === "700001" && lateEntry.metadata.chargeRecorded === true && lateEntry.metadata.storedTransactionId === "700001" && lateEntry.metadata.incomingTransactionId === "700002" && lateEntry.newValue === "700002", JSON.stringify(lateEntry));
++  ok("an admin note tells the team to check Paymob for a second charge", lA.notes.some((n) => /different transaction from the original charge \(700001\)/.test(n) && /left REFUNDED/.test(n)), JSON.stringify(lA.notes));
++  const again = await webhook(AN, { id: 700002 });
++  const l2 = (await inspect(A))[A];
++  ok("the SAME late success delivered again is acknowledged as a duplicate and adds nothing", again.json?.duplicate === true && count(l2.audits, "PAYMOB_SUCCESS_AFTER_REFUND") === 1 && l2.notes.length === lA.notes.length, JSON.stringify(again.json));
++  const lateSame = await webhook(AN, { id: 700002, amountCents: 49500, success: true });
++  ok("(same payload again, third time) still exactly one record", count((await inspect(A))[A].audits, "PAYMOB_SUCCESS_AFTER_REFUND") === 1 && lateSame.status === 200);
++  const refundAgain = await webhook(AN, { id: 700003, refunded: true });
++  const r2 = (await inspect(A))[A];
++  ok("a second refund event: still REFUNDED, refundedAt unchanged, charge id unchanged, its own id recorded", refundAgain.status === 200 && r2.paymentStatus === "REFUNDED" && String(r2.refundedAt) === String(rA.refundedAt) && r2.paymobTransactionId === "700001" && r2.attempts[0].metadata?.refundTransactionId === "700003" && r2.attempts[0].metadata?.transactionId === "700001", JSON.stringify(r2.attempts[0]));
++
++  console.log("-- B. paid, refunded, then a late success with the SAME transaction id (a stale copy of the charge)");
++  const B = IDS.orderWebhook2, BN = "TGFM-5032";
++  await webhook(BN, { id: 700011 }); await webhook(BN, { id: 700011, refunded: true });
++  const rB = (await inspect(B))[B];
++  const exactCopy = await webhook(BN, { id: 700011 });
++  ok("an exact redelivery of the original charge event is just a processed duplicate (nothing recorded)", exactCopy.json?.duplicate === true && (await inspect(B))[B].auditDetails.every((a) => a.action !== "PAYMOB_SUCCESS_AFTER_REFUND"));
++  const lateB = await webhook(BN, { id: 700011, createdAt: "2026-11-09T10:05:00.000000" });
++  const lB = (await inspect(B))[B];
++  const entryB = lB.auditDetails.find((a) => a.action === "PAYMOB_SUCCESS_AFTER_REFUND");
++  ok("same-id late success: order stays REFUNDED and untouched", lateB.status === 200 && lB.paymentStatus === "REFUNDED" && lB.paymobTransactionId === "700011" && String(lB.paidAt) === String(rB.paidAt), JSON.stringify(lB));
++  ok("recorded, but NOT flagged as a second charge, and no admin note", entryB?.metadata?.possibleSecondCharge === false && lB.notes.length === rB.notes.length, JSON.stringify(entryB));
++
++  console.log("-- C. refund seen BEFORE the payment (existing behavior preserved; reported, not changed)");
++  const C = IDS.orderWebhook3, CN = "TGFM-5033";
++  const refundFirst = await webhook(CN, { id: 700021, refunded: true });
++  const rC = (await inspect(C))[C];
++  ok("refund on an order never seen as paid: REFUNDED, the empty transaction column is filled with the incoming id (as before)", refundFirst.status === 200 && rC.paymentStatus === "REFUNDED" && rC.paymobTransactionId === "700021", JSON.stringify(rC));
++  const refundEntryC = rC.auditDetails.find((x) => x.action === "PAYMOB_REFUND_RECORDED");
++  ok("refund-before-payment audit entry: refundTransactionId=700021, chargeRecorded=false, originalChargeTransactionId=null (the refund id is NOT labelled the charge), no legacy chargeTransactionId key", refundEntryC?.metadata?.refundTransactionId === "700021" && refundEntryC.metadata.chargeRecorded === false && refundEntryC.metadata.originalChargeTransactionId === null && refundEntryC.metadata.storedTransactionId === null && !("chargeTransactionId" in refundEntryC.metadata), JSON.stringify(refundEntryC));
++  const lateC = await webhook(CN, { id: 700022 });
++  const lC = (await inspect(C))[C];
++  ok("the success that then arrives does NOT resurrect it: still REFUNDED, no paidAt, no PAID", lateC.status === 200 && lC.paymentStatus === "REFUNDED" && !lC.paidAt, JSON.stringify(lC));
++  const lateEntryC = lC.auditDetails.find((a) => a.action === "PAYMOB_SUCCESS_AFTER_REFUND");
++  ok("it is recorded and flagged as a POSSIBLE second charge, but the stored (refund) id is NOT labelled the original charge: chargeRecorded=false, originalChargeTransactionId=null, storedTransactionId=700021", lateEntryC?.metadata?.possibleSecondCharge === true && lateEntryC.metadata.chargeRecorded === false && lateEntryC.metadata.originalChargeTransactionId === null && lateEntryC.metadata.storedTransactionId === "700021", JSON.stringify(lateEntryC));
++  ok("its admin note says the original charge ID is unknown and the stored id may be the refund id (no 'original charge (700021)')", lC.notes.some((n) => /never recorded as paid/.test(n) && /original charge ID is unknown/.test(n) && /may be the refund transaction ID/.test(n) && /700021/.test(n)) && !lC.notes.some((n) => /from the original charge \(/.test(n)), JSON.stringify(lC.notes));
++
++  console.log("-- D. regression guards: normal payments and duplicate-charge detection still work");
++  const D = IDS.orderLive1;
++  const normal = await webhook("TGFM-5001", { id: 700031 });
++  const dd = (await inspect(D))[D];
++  ok("an ordinary success on a PENDING order is PAID with the attempt SUCCEEDED and metadata merged", normal.status === 200 && dd.paymentStatus === "PAID" && dd.paymobTransactionId === "700031" && dd.attempts[0].status === "SUCCEEDED" && dd.attempts[0].metadata?.transactionId === "700031", JSON.stringify(dd));
++  await webhook("TGFM-5001", { id: 700032 });
++  const dd2 = (await inspect(D))[D];
++  ok("a second, different success on a PAID order is still flagged PAYMOB_POSSIBLE_DOUBLE_CHARGE and not applied", dd2.audits.includes("PAYMOB_POSSIBLE_DOUBLE_CHARGE") && dd2.paymobTransactionId === "700031" && !dd2.audits.includes("PAYMOB_SUCCESS_AFTER_REFUND"), JSON.stringify(dd2.audits));
++}
+diff --git a/scripts/isolation/qa/overlay/app/api/qa-sim/inspect/route.ts b/scripts/isolation/qa/overlay/app/api/qa-sim/inspect/route.ts
+index be63637..3d4957a 100644
+--- a/scripts/isolation/qa/overlay/app/api/qa-sim/inspect/route.ts
++++ b/scripts/isolation/qa/overlay/app/api/qa-sim/inspect/route.ts
+@@ -20,7 +20,9 @@ export async function POST(req: Request) {
+     prisma.adminAuditLog.findMany({ where: { orderId: { in: mine } } }),
+     prisma.paymentAttempt.findMany({ where: { orderId: { in: mine } } }),
+   ]);
++  const bag = await prisma.bagItem.findMany({ where: { userId } });
+   return NextResponse.json({
++    bagBuildIds: bag.map((item) => item.buildId),
+     orders: orders.map((order) => ({
+       id: order.id,
+       orderNumber: order.orderNumber,
+@@ -28,11 +30,15 @@ export async function POST(req: Request) {
+       paymentStatus: order.paymentStatus,
+       totalCents: order.totalCents,
+       confirmationEmailSentAt: order.confirmationEmailSentAt,
++      paidAt: order.paidAt,
++      refundedAt: order.refundedAt,
++      paymobTransactionId: order.paymobTransactionId,
+       termsAcceptedAt: order.termsAcceptedAt,
+       termsVersion: order.termsVersion,
+       notes: notes.filter((note) => note.orderId === order.id).map((note) => note.body),
+       audits: audits.filter((audit) => audit.orderId === order.id).map((audit) => audit.action),
+-      attempts: attempts.filter((attempt) => attempt.orderId === order.id).map((attempt) => ({ status: attempt.status, hasLink: Boolean(attempt.paymentUrl) })),
++      auditDetails: audits.filter((audit) => audit.orderId === order.id).map((audit) => ({ action: audit.action, previousValue: audit.previousValue, newValue: audit.newValue, metadata: audit.metadata })),
++      attempts: attempts.filter((attempt) => attempt.orderId === order.id).map((attempt) => ({ status: attempt.status, hasLink: Boolean(attempt.paymentUrl), metadata: attempt.metadata, failureReason: attempt.failureReason })),
+     })),
+   });
+ }
+diff --git a/src/lib/payments/__tests__/paymob.test.ts b/src/lib/payments/__tests__/paymob.test.ts
+index e3df48b..13894aa 100644
+--- a/src/lib/payments/__tests__/paymob.test.ts
++++ b/src/lib/payments/__tests__/paymob.test.ts
+@@ -280,7 +280,7 @@ export async function runAll() {
+         const now = new Date("2026-01-01T00:00:00Z");
+         const first = classifySuccessfulPayment(pending, "txn-A", now);
+         assert.equal(first.isDuplicateCharge, false);
+-        if (first.isDuplicateCharge) throw new Error("unreachable");
++        if (first.isDuplicateCharge || first.afterRefund) throw new Error("unreachable");
+         assert.deepEqual(first.update, {
+           paymentStatus: PaymentStatus.PAID,
+           status: OrderStatus.PAID,
+@@ -299,7 +299,34 @@ export async function runAll() {
+           paidAt: now,
+         };
+         const second = classifySuccessfulPayment(afterFirstCharge, "txn-B", now);
+-        assert.deepEqual(second, { isDuplicateCharge: true });
++        assert.deepEqual(second, { afterRefund: false, isDuplicateCharge: true });
++      },
++
++      "classifySuccessfulPayment: a REFUNDED order is terminal -- a late success (any transaction id) yields no update and is not a duplicate charge"() {
++        const refunded = {
++          paymentStatus: PaymentStatus.REFUNDED,
++          paymobTransactionId: "txn-A",
++          status: OrderStatus.PAID,
++          paidAt: new Date("2026-01-01T00:00:00Z"),
++        };
++        for (const id of ["txn-A", "txn-B", null]) {
++          assert.deepEqual(classifySuccessfulPayment(refunded, id, new Date("2026-02-01T00:00:00Z")), {
++            afterRefund: true,
++            isDuplicateCharge: false,
++          });
++        }
++      },
++
++      "classifySuccessfulPayment: every other payment state still behaves as before (UNPAID/PENDING/FAILED -> PAID)"() {
++        for (const paymentStatus of [PaymentStatus.UNPAID, PaymentStatus.PENDING, PaymentStatus.FAILED]) {
++          const r = classifySuccessfulPayment(
++            { paymentStatus, paymobTransactionId: null, status: OrderStatus.NEW, paidAt: null },
++            "txn-A",
++            new Date("2026-01-01T00:00:00Z"),
++          );
++          assert.equal(r.afterRefund, false);
++          assert.equal(r.isDuplicateCharge, false);
++        }
+       },
+ 
+       "classifySuccessfulPayment: a retried delivery of the SAME transaction id is idempotent, not a double charge"() {
+@@ -312,7 +339,7 @@ export async function runAll() {
+         };
+         const retry = classifySuccessfulPayment(afterFirstCharge, "txn-A", new Date("2026-01-01T00:05:00Z"));
+         assert.equal(retry.isDuplicateCharge, false);
+-        if (retry.isDuplicateCharge) throw new Error("unreachable");
++        if (retry.isDuplicateCharge || retry.afterRefund) throw new Error("unreachable");
+         // paidAt is preserved from the first charge, not reset to the retry's `now`.
+         assert.deepEqual(retry.update.paidAt, now);
+         assert.equal(retry.update.paymobTransactionId, "txn-A");
+@@ -457,7 +484,7 @@ export async function runAll() {
+         };
+         const result = classifySuccessfulPayment(current, "txn-A", new Date());
+         assert.equal(result.isDuplicateCharge, false);
+-        if (result.isDuplicateCharge) throw new Error("unreachable");
++        if (result.isDuplicateCharge || result.afterRefund) throw new Error("unreachable");
+         assert.equal(result.update.status, OrderStatus.IN_PRODUCTION);
+       },
+     });
+diff --git a/src/lib/payments/__tests__/webhook-event.test.ts b/src/lib/payments/__tests__/webhook-event.test.ts
+index 63c72e6..640a55c 100644
+--- a/src/lib/payments/__tests__/webhook-event.test.ts
++++ b/src/lib/payments/__tests__/webhook-event.test.ts
+@@ -11,7 +11,17 @@
+ import assert from "node:assert/strict";
+ import { OrderStatus, PaymentStatus } from "@prisma/client";
+ import { classifySuccessfulPayment } from "../paymob";
+-import { claimWebhookEvent, isWebhookEventProcessed, refundedOrderUpdate, type WebhookEventStore } from "../webhook-event";
++import {
++  claimWebhookEvent,
++  isWebhookEventProcessed,
++  lateSuccessAfterRefund,
++  lateSuccessNoteBody,
++  mergeAttemptMetadata,
++  refundAttemptMetadata,
++  refundAuditMetadata,
++  refundedOrderUpdate,
++  type WebhookEventStore,
++} from "../webhook-event";
+ import { runSuite } from "../../../testing/test-harness";
+ 
+ type Row = { eventKey: string; processed: boolean; processedAt: Date | null; validSignature: boolean; errorMessage: string | null };
+@@ -69,7 +79,7 @@ function makeShop() {
+         throw new Error("simulated DB timeout inside the transaction");
+       }
+       const classification = classifySuccessfulPayment(order, transactionId);
+-      if (!classification.isDuplicateCharge) Object.assign(order, classification.update);
++      if (!classification.isDuplicateCharge && !classification.afterRefund) Object.assign(order, classification.update);
+       const row = store.rows.get(eventKey)!;
+       row.processed = true;
+       row.processedAt = new Date();
+@@ -119,7 +129,7 @@ function makeConcurrentShop(kind: "success" | "refund") {
+         sideEffects.refundWrites += 1;
+       } else {
+         const c = classifySuccessfulPayment(order, transactionId);
+-        if (!c.isDuplicateCharge) Object.assign(order, c.update);
++        if (!c.isDuplicateCharge && !c.afterRefund) Object.assign(order, c.update);
+         // the route's "this design was also paid on another order" flag: one note + one audit row per processing
+         sideEffects.adminNotes += 1;
+         sideEffects.auditRows += 1;
+@@ -240,7 +250,7 @@ export async function runAll() {
+     async "refundedAt is set by the first refund and NOT changed when the refund webhook is redelivered or repeated"() {
+       const firstAt = new Date("2026-11-10T10:00:00.000Z");
+       const laterAt = new Date("2026-11-12T15:30:00.000Z");
+-      const order = { refundedAt: null as Date | null };
++      const order = { refundedAt: null as Date | null, paymobTransactionId: "tx-charge" as string | null };
+ 
+       const first = refundedOrderUpdate(order, "tx-refund-1", firstAt);
+       assert.equal(first.paymentStatus, PaymentStatus.REFUNDED);
+@@ -252,10 +262,106 @@ export async function runAll() {
+         const again = refundedOrderUpdate(order, txId, laterAt);
+         assert.equal(again.paymentStatus, PaymentStatus.REFUNDED);
+         assert.equal(again.refundedAt.getTime(), firstAt.getTime(), "refundedAt must keep the first refund time");
+-        assert.equal(again.paymobTransactionId, txId);
++        assert.equal(again.paymobTransactionId, "tx-charge", "a refund event never replaces the original charge id");
+       }
+     },
+ 
++    async "refund event: the original charge id is kept; an empty charge id (refund before payment) is filled as before"() {
++      const withCharge = refundedOrderUpdate({ refundedAt: null, paymobTransactionId: "tx-charge" }, "tx-refund");
++      assert.equal(withCharge.paymobTransactionId, "tx-charge");
++      assert.equal(withCharge.paymentStatus, PaymentStatus.REFUNDED);
++      const refundFirst = refundedOrderUpdate({ refundedAt: null, paymobTransactionId: null }, "tx-refund");
++      assert.equal(refundFirst.paymobTransactionId, "tx-refund");
++      const noId = refundedOrderUpdate({ refundedAt: null, paymobTransactionId: "tx-charge" }, null);
++      assert.equal(noId.paymobTransactionId, "tx-charge");
++    },
++
++    async "refundAuditMetadata: paidAt set -> the stored id is the original charge; paidAt null -> the original charge id is null and no refund id is labelled a charge"() {
++      const paid = refundAuditMetadata({ paymobTransactionId: "tx-A", paidAt: new Date("2026-11-01T00:00:00Z") }, "tx-R");
++      assert.deepEqual(paid, {
++        refundTransactionId: "tx-R",
++        chargeRecorded: true,
++        storedTransactionId: "tx-A",
++        originalChargeTransactionId: "tx-A",
++      });
++      const beforePayment = refundAuditMetadata({ paymobTransactionId: null, paidAt: null }, "tx-R");
++      assert.deepEqual(beforePayment, {
++        refundTransactionId: "tx-R",
++        chargeRecorded: false,
++        storedTransactionId: null,
++        originalChargeTransactionId: null,
++      });
++      // a stored id with no paidAt is never promoted to "original charge"
++      const odd = refundAuditMetadata({ paymobTransactionId: "tx-X", paidAt: null }, "tx-R");
++      assert.equal(odd.originalChargeTransactionId, null);
++      assert.equal(odd.storedTransactionId, "tx-X");
++      assert.equal(odd.refundTransactionId, "tx-R");
++      assert.equal("chargeTransactionId" in odd, false);
++    },
++
++    async "lateSuccessAfterRefund (paidAt present): the stored id is the original charge; same id is not a second charge, a different id is a POSSIBLE one"() {
++      const paidAt = new Date("2026-11-01T00:00:00Z");
++      assert.deepEqual(lateSuccessAfterRefund({ paymobTransactionId: "tx-A", paidAt }, "tx-A"), {
++        storedTransactionId: "tx-A",
++        chargeRecorded: true,
++        originalChargeTransactionId: "tx-A",
++        incomingTransactionId: "tx-A",
++        possibleSecondCharge: false,
++      });
++      const diff = lateSuccessAfterRefund({ paymobTransactionId: "tx-A", paidAt }, "tx-B");
++      assert.equal(diff.possibleSecondCharge, true);
++      assert.equal(diff.originalChargeTransactionId, "tx-A");
++      assert.equal(lateSuccessAfterRefund({ paymobTransactionId: null, paidAt }, "tx-B").possibleSecondCharge, false);
++      assert.equal(lateSuccessAfterRefund({ paymobTransactionId: "tx-A", paidAt }, null).possibleSecondCharge, false);
++    },
++
++    async "lateSuccessAfterRefund (paidAt null): the original charge id is unknown and the stored id is never labelled as the charge"() {
++      const late = lateSuccessAfterRefund({ paymobTransactionId: "tx-refund", paidAt: null }, "tx-B");
++      assert.equal(late.chargeRecorded, false);
++      assert.equal(late.originalChargeTransactionId, null);
++      assert.equal(late.storedTransactionId, "tx-refund");
++      assert.equal(late.possibleSecondCharge, true, "still only a possibility, flagged as before");
++      assert.equal(lateSuccessAfterRefund({ paymobTransactionId: "tx-refund", paidAt: null }, "tx-refund").possibleSecondCharge, false);
++      assert.equal(lateSuccessAfterRefund({ paymobTransactionId: null, paidAt: null }, "tx-B").originalChargeTransactionId, null);
++    },
++
++    async "lateSuccessNoteBody: names an original charge only when paidAt is set; otherwise says it is unknown; always 'possible', never asserts a second charge"() {
++      const paid = lateSuccessNoteBody(lateSuccessAfterRefund({ paymobTransactionId: "tx-A", paidAt: new Date() }, "tx-B"));
++      assert.match(paid, /different transaction from the original charge \(tx-A\)/);
++      assert.match(paid, /possible second charge/);
++      const unpaid = lateSuccessNoteBody(lateSuccessAfterRefund({ paymobTransactionId: "tx-R", paidAt: null }, "tx-B"));
++      assert.match(unpaid, /never recorded as paid/);
++      assert.match(unpaid, /original charge ID is unknown/);
++      assert.match(unpaid, /stored transaction ID \(tx-R\) may be the refund transaction ID/);
++      assert.doesNotMatch(unpaid, /from the original charge \(/);
++      assert.match(unpaid, /possible second charge/);
++      for (const text of [paid, unpaid]) assert.doesNotMatch(text, /was charged twice|second charge (occurred|was made)|confirmed/i);
++    },
++
++    async "attempt metadata: existing fields survive; a refund records refundTransactionId and keeps the charge transactionId"() {
++      const existing = { transactionId: "tx-charge", paymobOrderId: "po1", custom: "keep-me", nested: { a: 1 } };
++      assert.deepEqual(mergeAttemptMetadata(existing, { transactionId: "tx-2", paymobOrderId: "po1" }), {
++        transactionId: "tx-2",
++        paymobOrderId: "po1",
++        custom: "keep-me",
++        nested: { a: 1 },
++      });
++      assert.deepEqual(refundAttemptMetadata(existing, "tx-refund", "po1"), {
++        transactionId: "tx-charge",
++        paymobOrderId: "po1",
++        custom: "keep-me",
++        nested: { a: 1 },
++        refundTransactionId: "tx-refund",
++      });
++      // null / non-object existing metadata (a fresh attempt) does not throw
++      assert.deepEqual(refundAttemptMetadata(null, "tx-refund", "po1"), {
++        transactionId: "tx-refund",
++        paymobOrderId: "po1",
++        refundTransactionId: "tx-refund",
++      });
++      assert.deepEqual(mergeAttemptMetadata("junk", { transactionId: "t" }), { transactionId: "t" });
++    },
++
+     async "errors other than a unique violation are not swallowed"() {
+       const store = makeStore();
+       store.create = async () => {
+diff --git a/src/lib/payments/paymob.ts b/src/lib/payments/paymob.ts
+index 600b9cb..fa99874 100644
+--- a/src/lib/payments/paymob.ts
++++ b/src/lib/payments/paymob.ts
+@@ -461,8 +461,11 @@ export function classifyTransaction(object: Record<string, unknown>): Transactio
+ }
+ 
+ export type SuccessfulPaymentClassification =
+-  | { isDuplicateCharge: true }
++  // REFUNDED is terminal for webhook processing: a late success must not touch the order (see the route).
++  | { afterRefund: true; isDuplicateCharge: false }
++  | { afterRefund: false; isDuplicateCharge: true }
+   | {
++      afterRefund: false;
+       isDuplicateCharge: false;
+       update: {
+         paymentStatus: typeof PaymentStatus.PAID;
+@@ -498,6 +501,10 @@ export function classifySuccessfulPayment(
+   transactionId: string | null,
+   now: Date = new Date(),
+ ): SuccessfulPaymentClassification {
++  if (current.paymentStatus === PaymentStatus.REFUNDED) {
++    return { afterRefund: true, isDuplicateCharge: false };
++  }
++
+   const isDuplicateCharge =
+     current.paymentStatus === PaymentStatus.PAID &&
+     current.paymobTransactionId != null &&
+@@ -505,10 +512,11 @@ export function classifySuccessfulPayment(
+     current.paymobTransactionId !== transactionId;
+ 
+   if (isDuplicateCharge) {
+-    return { isDuplicateCharge: true };
++    return { afterRefund: false, isDuplicateCharge: true };
+   }
+ 
+   return {
++    afterRefund: false,
+     isDuplicateCharge: false,
+     update: {
+       paymentStatus: PaymentStatus.PAID,
+diff --git a/src/lib/payments/webhook-event.ts b/src/lib/payments/webhook-event.ts
+index e5dbde8..fb641bc 100644
+--- a/src/lib/payments/webhook-event.ts
++++ b/src/lib/payments/webhook-event.ts
+@@ -60,12 +60,88 @@ export async function isWebhookEventProcessed(store: Pick<WebhookEventStore, "fi
+   return Boolean(row && (row.processed || row.processedAt));
+ }
+ 
+-// The order columns a processed REFUND event writes. refundedAt is when the refund FIRST landed: a redelivery or a
+-// second refund event for an already refunded order keeps it (the route calls this with the row read under the lock).
+-export function refundedOrderUpdate(current: { refundedAt: Date | null }, transactionId: string | null, now: Date = new Date()) {
++// The order columns a processed REFUND event writes. REFUNDED is terminal for webhook processing. refundedAt is when
++// the refund FIRST landed (a redelivery or a second refund event keeps it). paymobTransactionId is the ORIGINAL CHARGE
++// reference: a refund event never replaces one that is already recorded (the refund's own id is kept in
++// PaymentAttempt.metadata.refundTransactionId and the audit log instead). Only when no charge id was ever recorded
++// (refund seen before the payment) does the incoming id fill the empty column, exactly as before.
++export function refundedOrderUpdate(
++  current: { refundedAt: Date | null; paymobTransactionId?: string | null },
++  transactionId: string | null,
++  now: Date = new Date(),
++) {
+   return {
+     paymentStatus: PaymentStatus.REFUNDED,
+     refundedAt: current.refundedAt ?? now,
+-    paymobTransactionId: transactionId,
++    paymobTransactionId: current.paymobTransactionId ?? transactionId,
++  };
++}
++
++// Audit metadata for a REFUND event. `refundTransactionId` is always the refund event's own id. The stored id is only
++// reported as the ORIGINAL CHARGE when a charge was recorded (paidAt set); on a refund seen before any payment the stored
++// column is empty or may hold a refund id, so the original charge id is null and `chargeRecorded` is false.
++export function refundAuditMetadata(
++  current: { paymobTransactionId: string | null; paidAt: Date | null },
++  refundTransactionId: string | null,
++) {
++  const storedTransactionId = current.paymobTransactionId ?? null;
++  const chargeRecorded = current.paidAt != null;
++  return {
++    refundTransactionId,
++    chargeRecorded,
++    storedTransactionId,
++    originalChargeTransactionId: chargeRecorded ? storedTransactionId : null,
++  };
++}
++
++// A successful transaction that arrives for an order that is already REFUNDED. The order is left alone; this says
++// what to record. `paidAt` tells whether a successful charge was ever recorded on this order: only then is the stored
++// transaction id the ORIGINAL CHARGE id. With no paidAt (a refund seen before any payment) the stored id may be the
++// refund's own id, so it is reported as `storedTransactionId` and the original charge id is unknown (null).
++// `possibleSecondCharge` is only a possibility (two different ids), never a confirmed second charge.
++export function lateSuccessAfterRefund(
++  current: { paymobTransactionId: string | null; paidAt: Date | null },
++  incomingTransactionId: string | null,
++) {
++  const storedTransactionId = current.paymobTransactionId ?? null;
++  const chargeRecorded = current.paidAt != null;
++  return {
++    storedTransactionId,
++    chargeRecorded,
++    originalChargeTransactionId: chargeRecorded ? storedTransactionId : null,
++    incomingTransactionId,
++    possibleSecondCharge:
++      storedTransactionId != null && incomingTransactionId != null && storedTransactionId !== incomingTransactionId,
++  };
++}
++
++// The admin note for a late success that may be a second charge. Worded as a possibility, and it only calls the stored
++// id an "original charge" when a charge was recorded (paidAt set).
++export function lateSuccessNoteBody(late: ReturnType<typeof lateSuccessAfterRefund>) {
++  const incoming = late.incomingTransactionId ?? "unknown";
++  if (late.chargeRecorded) {
++    return `A successful Paymob payment (transaction ${incoming}) arrived for this REFUNDED order and is a different transaction from the original charge (${late.storedTransactionId}). The order was left REFUNDED. Check Paymob for a possible second charge.`;
++  }
++  return `A successful Paymob payment (transaction ${incoming}) arrived for this REFUNDED order. This order was never recorded as paid, so the original charge ID is unknown; the stored transaction ID (${late.storedTransactionId}) may be the refund transaction ID. The order was left REFUNDED. Check Paymob for a possible second charge.`;
++}
++
++function asRecord(value: unknown): Record<string, unknown> {
++  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
++}
++
++// PaymentAttempt.metadata after a webhook: whatever is already stored is kept, `patch` is layered on top.
++export function mergeAttemptMetadata(existing: unknown, patch: Record<string, unknown>) {
++  return { ...asRecord(existing), ...patch };
++}
++
++// Metadata for a REFUND event: keeps the charge's `transactionId` (never replaced by the refund's id) and records the
++// refund id under `refundTransactionId`.
++export function refundAttemptMetadata(existing: unknown, refundTransactionId: string | null, paymobOrderId: string) {
++  const base = asRecord(existing);
++  return {
++    ...base,
++    transactionId: base.transactionId ?? refundTransactionId,
++    paymobOrderId,
++    refundTransactionId,
+   };
+ }
+diff --git a/scripts/isolation/qa/overlay/app/api/qa-sim/add-bag-item/route.ts b/scripts/isolation/qa/overlay/app/api/qa-sim/add-bag-item/route.ts
+new file mode 100644
+index 0000000..28736db
+--- /dev/null
++++ b/scripts/isolation/qa/overlay/app/api/qa-sim/add-bag-item/route.ts
+@@ -0,0 +1,19 @@
++// ISOLATED-COPY ONLY (installed by run-isolated.mjs --qa-routes). Puts the build of the signed-in customer's own order back in
++// their bag, so a test can check whether a later webhook wrongly clears it. Not part of the application.
++import { NextResponse } from "next/server";
++import { prisma } from "src/lib/prisma";
++import { getUserId } from "src/studio/authz";
++
++export const dynamic = "force-dynamic";
++
++export async function POST(req: Request) {
++  if (process.env.TGFM_FAKE_QA !== "1") return NextResponse.json({ error: "Not found" }, { status: 404 });
++  const userId = await getUserId();
++  if (!userId) return NextResponse.json({ error: "Sign in" }, { status: 401 });
++  const { orderId } = (await req.json().catch(() => ({}))) as { orderId?: string };
++  const order = orderId ? await prisma.order.findFirst({ where: { id: orderId, userId } }) : null;
++  if (!order?.buildId) return NextResponse.json({ error: "Order not found" }, { status: 404 });
++  const existing = await prisma.bagItem.findFirst({ where: { userId, buildId: order.buildId } });
++  if (!existing) await prisma.bagItem.create({ data: { userId, buildId: order.buildId, size: "M" } });
++  return NextResponse.json({ ok: true });
++}

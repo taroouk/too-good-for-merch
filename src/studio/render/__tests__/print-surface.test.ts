@@ -22,7 +22,9 @@ export async function runAll() {
         for (const color of COLORS) {
           if (color === "WHITE") assert.equal(getPrintSurface(product, color, "FULL_FRONT"), null);
           // Fix List 3.1: back prints are rendered straight on (no perspective).
-          assert.equal(getPrintSurface(product, color, "FULL_BACK"), null);
+          // 8 Dec 2026: only the Oversized White Full Back follows the turn of its photo (mildly).
+          const turned = product === "OVERSIZED" && color === "WHITE";
+          assert.equal(getPrintSurface(product, color, "FULL_BACK") !== null, turned);
           assert.equal(getPrintSurface(product, color, "CENTER_BACK"), null);
           const surface = getAngledBackSurface(product, color, "FULL_BACK")!;
           for (const [u, v] of surface) assert.ok(u >= 0 && u <= 1 && v >= 0 && v <= 1, `${product}/${color}: ${u},${v}`);
@@ -46,7 +48,7 @@ export async function runAll() {
           assert.ok(Math.abs((Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180) / Math.PI - degrees) < 1e-6, `${placement}: angle`);
           if (placement.endsWith("CHEST")) centres.push(box.yPct / aspects[product] + (q[0][1] + q[2][1]) / 2);
         }
-        assert.ok(centres[1] < centres[0], "the right chest sits higher than the left, with the shoulder line");
+        assert.ok(centres[0] < centres[1], "the chest on the viewer's right (Left Chest, wearer's left) sits higher, with the shoulder line");
       }
     },
 

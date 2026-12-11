@@ -102,7 +102,8 @@ export async function runAll() {
         const side = getPlacementSide(placement);
         const templateFrame = getTemplateGarmentFrame(product, color, side);
         const editorFrame = getEditorMappingFrame(product, color, side);
-        const templateBox = getPlacementBox(product, color, placement);
+        // forEditor: the photo frame of the turned Oversized White back is deliberately moved right of the popup's (8 Dec 2026).
+        const templateBox = getPlacementBox(product, color, placement, { forEditor: true });
         const editorBox = getEditorPlacementBox(product, color, placement);
 
         const templateU = (templateBox.xPct - templateFrame.xPct) / templateFrame.widthPct;
@@ -206,13 +207,13 @@ export async function runAll() {
       }
     },
 
-    "LEFT_CHEST stays left of RIGHT_CHEST, and the two never overlap"() {
+    "RIGHT_CHEST (the wearer's right) stays left of LEFT_CHEST on the picture, and the two never overlap"() {
       for (const product of PRODUCTS) {
         for (const color of COLORS) {
           const left = getEditorPlacementBox(product, color, "LEFT_CHEST");
           const right = getEditorPlacementBox(product, color, "RIGHT_CHEST");
           assert.ok(
-            left.xPct + left.widthPct <= right.xPct + 1e-9,
+            right.xPct + right.widthPct <= left.xPct + 1e-9,
             `LEFT_CHEST overlaps RIGHT_CHEST for ${product}/${color}`,
           );
         }

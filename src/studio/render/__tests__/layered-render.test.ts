@@ -71,8 +71,8 @@ export async function runAll() {
       const right = await markerCentre(out.data, [0, 200, 0]);
       assert.ok(left, "left-chest artwork missing from output");
       assert.ok(right, "right-chest artwork missing from output");
-      // Left Chest is on the viewer's left, Right Chest on the right, same height.
-      assert.ok(left!.cx < 0.5 && right!.cx > 0.5, `expected left<0.5<right, got ${left!.cx} / ${right!.cx}`);
+      // Left Chest is the wearer's left (the viewer's right), Right Chest the wearer's right, same height.
+      assert.ok(right!.cx < 0.5 && left!.cx > 0.5, `expected right<0.5<left, got ${right!.cx} / ${left!.cx}`);
       assert.ok(Math.abs(left!.cy - right!.cy) < 0.03, `chests at different heights: ${left!.cy} vs ${right!.cy}`);
     },
 

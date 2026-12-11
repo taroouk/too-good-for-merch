@@ -29,7 +29,8 @@ export const MAX_ARTWORK_LAYERS = 4;
 //      photo's transparent background (restoreTemplateAlpha).
 //   3: the Oversized back print frames were resized (white and black).
 //   4: Oversized White back print area redrawn (tall frame, turned into the body).
-export const MOCKUP_PIPELINE_VERSION = 4;
+//   5: Left / Right Chest swapped to the wearer's left / right.
+export const MOCKUP_PIPELINE_VERSION = 6;
 
 function stampPipelineVersion(core: string): string {
   return computeMockupFingerprint({

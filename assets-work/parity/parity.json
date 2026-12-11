@@ -1,0 +1,8180 @@
+{
+  "maxima": {
+    "before": {
+      "vcentre": "7.01%",
+      "height": "14%",
+      "top": "2.78%",
+      "hcentre": "0.15%",
+      "width": "0.12%"
+    },
+    "after": {
+      "vcentre": "0.1%",
+      "height": "0.08%",
+      "top": "0.08%",
+      "hcentre": "0.15%",
+      "width": "0.12%"
+    }
+  },
+  "rows": [
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 3.16,
+      "height": 6.27,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 0.02,
+      "height": 0.08,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 3.24,
+      "height": 3.86,
+      "top": 1.31
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 0.07,
+      "height": 0.05,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 3.13,
+      "height": 5.14,
+      "top": 0.56
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 0.04,
+      "height": 0.07,
+      "top": 0.08
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 6.37,
+      "height": 12.7,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 0.03,
+      "height": 0,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 6.37,
+      "height": 7.55,
+      "top": 2.6
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 6.27,
+      "height": 10.13,
+      "top": 1.2
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 0.08,
+      "height": 0.03,
+      "top": 0.07
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 4.44,
+      "height": 8.84,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 0,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 4.36,
+      "height": 5.27,
+      "top": 1.73
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 0.08,
+      "height": 0.06,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 4.42,
+      "height": 7.14,
+      "top": 0.85
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 1.63,
+      "height": 3.22,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 0.05,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 1.63,
+      "height": 1.93,
+      "top": 0.67
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 0.05,
+      "height": 0.03,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 1.52,
+      "height": 2.57,
+      "top": 0.24
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 0.06,
+      "height": 0.03,
+      "top": 0.08
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 0.99,
+      "height": 1.93,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.11,
+      "vcentre": 0.04,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 0.99,
+      "height": 1.22,
+      "top": 0.38
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.08,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 0.96,
+      "height": 1.58,
+      "top": 0.17
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.09,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 2.59,
+      "height": 5.17,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 2.51,
+      "height": 3.07,
+      "top": 0.97
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.1,
+      "height": 0.06,
+      "top": 0.07
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 2.63,
+      "height": 4.2,
+      "top": 0.53
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 5.26,
+      "height": 10.51,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.07,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 5.26,
+      "height": 6.31,
+      "top": 2.1
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 5.22,
+      "height": 8.41,
+      "top": 1.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0,
+      "height": 0.06,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 3.64,
+      "height": 7.28,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 3.64,
+      "height": 4.37,
+      "top": 1.46
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 3.61,
+      "height": 5.82,
+      "top": 0.69
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.05,
+      "height": 0.02,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 1.3,
+      "height": 2.59,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 1.3,
+      "height": 1.62,
+      "top": 0.49
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 1.26,
+      "height": 2.1,
+      "top": 0.21
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.04,
+      "height": 0.01,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.81,
+      "height": 1.62,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.03,
+      "height": 0.05,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.81,
+      "height": 0.97,
+      "top": 0.32
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.85,
+      "height": 1.29,
+      "top": 0.21
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.07,
+      "height": 0.04,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 2.59,
+      "height": 5.17,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 2.51,
+      "height": 3.07,
+      "top": 0.97
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.1,
+      "height": 0.06,
+      "top": 0.07
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 2.63,
+      "height": 4.2,
+      "top": 0.53
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 5.26,
+      "height": 10.51,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.07,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 5.26,
+      "height": 6.31,
+      "top": 2.1
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 5.22,
+      "height": 8.41,
+      "top": 1.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0,
+      "height": 0.06,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 3.64,
+      "height": 7.28,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 3.64,
+      "height": 4.37,
+      "top": 1.46
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 3.61,
+      "height": 5.82,
+      "top": 0.69
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.05,
+      "height": 0.02,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 1.3,
+      "height": 2.59,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 1.3,
+      "height": 1.62,
+      "top": 0.49
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 1.26,
+      "height": 2.1,
+      "top": 0.21
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.04,
+      "height": 0.01,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.81,
+      "height": 1.62,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.13,
+      "width": 0.07,
+      "vcentre": 0.03,
+      "height": 0.05,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.81,
+      "height": 0.97,
+      "top": 0.32
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.1,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.85,
+      "height": 1.29,
+      "top": 0.21
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.07,
+      "height": 0.04,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.99,
+      "height": 2.02,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.01,
+      "height": 0.06,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.99,
+      "height": 1.21,
+      "top": 0.38
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.01,
+      "height": 0.04,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 1.03,
+      "height": 1.62,
+      "top": 0.23
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.06,
+      "height": 0.05,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 1.92,
+      "height": 3.88,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.04,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 2,
+      "height": 2.42,
+      "top": 0.79
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.04,
+      "height": 0.08,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 1.96,
+      "height": 3.07,
+      "top": 0.43
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.01,
+      "height": 0.06,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 1.31,
+      "height": 2.67,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.06,
+      "height": 0.07,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 1.39,
+      "height": 1.7,
+      "top": 0.54
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.02,
+      "height": 0.05,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 1.44,
+      "height": 2.26,
+      "top": 0.31
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.07,
+      "height": 0.07,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.48,
+      "height": 1.01,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.48,
+      "height": 0.61,
+      "top": 0.18
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.53,
+      "height": 0.81,
+      "top": 0.13
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.04,
+      "height": 0.03,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.28,
+      "height": 0.61,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.11,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.28,
+      "height": 0.36,
+      "top": 0.1
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.04,
+      "width": 0.06,
+      "vcentre": 0.01,
+      "height": 0.01,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.33,
+      "height": 0.48,
+      "top": 0.08
+    },
+    {
+      "product": "FITTED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.09,
+      "vcentre": 0.03,
+      "height": 0.02,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 1.54,
+      "height": 3.05,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0.05,
+      "height": 0.07,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 1.46,
+      "height": 1.73,
+      "top": 0.6
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 1.5,
+      "height": 2.31,
+      "top": 0.35
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.01,
+      "height": 0.08,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 2.99,
+      "height": 5.93,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 2.99,
+      "height": 3.62,
+      "top": 1.18
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 3.03,
+      "height": 4.78,
+      "top": 0.64
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.05,
+      "height": 0.01,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 2.12,
+      "height": 4.2,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0.04,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 2.04,
+      "height": 2.42,
+      "top": 0.83
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0.05,
+      "height": 0.08,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 2.16,
+      "height": 3.39,
+      "top": 0.46
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.07,
+      "height": 0.06,
+      "top": 0.05
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0.74,
+      "height": 1.44,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0.74,
+      "height": 0.87,
+      "top": 0.31
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.78,
+      "height": 1.15,
+      "top": 0.2
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0.45,
+      "height": 0.87,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0.45,
+      "height": 0.52,
+      "top": 0.19
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.15,
+      "width": 0.08,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.49,
+      "height": 0.69,
+      "top": 0.15
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.11,
+      "vcentre": 0.05,
+      "height": 0.02,
+      "top": 0.06
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 3.51,
+      "height": 7,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 3.47,
+      "height": 4.15,
+      "top": 1.39
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 3.52,
+      "height": 5.62,
+      "top": 0.72
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 7.01,
+      "height": 14,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 6.97,
+      "height": 8.38,
+      "top": 2.78
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 6.99,
+      "height": 11.15,
+      "top": 1.41
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 4.89,
+      "height": 9.77,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0,
+      "height": 0.01,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 4.93,
+      "height": 5.88,
+      "top": 1.99
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.01,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 4.87,
+      "height": 7.78,
+      "top": 0.98
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 1.74,
+      "height": 3.46,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 1.74,
+      "height": 2.08,
+      "top": 0.7
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 1.76,
+      "height": 2.77,
+      "top": 0.37
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 1.04,
+      "height": 2.08,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 1.08,
+      "height": 1.29,
+      "top": 0.44
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 1.02,
+      "height": 1.65,
+      "top": 0.2
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 3.51,
+      "height": 7,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 3.47,
+      "height": 4.15,
+      "top": 1.39
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 3.52,
+      "height": 5.62,
+      "top": 0.72
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 7.01,
+      "height": 14,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 6.97,
+      "height": 8.38,
+      "top": 2.78
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 6.99,
+      "height": 11.15,
+      "top": 1.41
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 4.89,
+      "height": 9.77,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0,
+      "height": 0.01,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 4.93,
+      "height": 5.88,
+      "top": 1.99
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.01,
+      "top": 0.04
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 4.87,
+      "height": 7.78,
+      "top": 0.98
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 1.74,
+      "height": 3.46,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 1.74,
+      "height": 2.08,
+      "top": 0.7
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 1.76,
+      "height": 2.77,
+      "top": 0.37
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 1.04,
+      "height": 2.08,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.03,
+      "vcentre": 0,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 1.08,
+      "height": 1.29,
+      "top": 0.44
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 1.02,
+      "height": 1.65,
+      "top": 0.2
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.03,
+      "width": 0.05,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 1.28,
+      "height": 2.6,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.03,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 1.28,
+      "height": 1.56,
+      "top": 0.5
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0.01,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 1.33,
+      "height": 2.08,
+      "top": 0.3
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.02,
+      "height": 0.02,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 2.61,
+      "height": 5.27,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 2.57,
+      "height": 3.11,
+      "top": 1.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0.04,
+      "height": 0.03,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 2.59,
+      "height": 4.15,
+      "top": 0.52
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.03,
+      "height": 0.04,
+      "top": 0.01
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 1.8,
+      "height": 3.63,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.04,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 1.84,
+      "height": 2.16,
+      "top": 0.75
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 1.85,
+      "height": 2.94,
+      "top": 0.38
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.02,
+      "height": 0.01,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.65,
+      "height": 1.34,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0.69,
+      "height": 0.82,
+      "top": 0.28
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.63,
+      "height": 1.04,
+      "top": 0.11
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.03,
+      "height": 0.01,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.39,
+      "height": 0.82,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0.43,
+      "height": 0.48,
+      "top": 0.19
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0,
+      "top": 0.03
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.37,
+      "height": 0.61,
+      "top": 0.06
+    },
+    {
+      "product": "FITTED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.07,
+      "width": 0.03,
+      "vcentre": 0.03,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 3.34,
+      "height": 6.77,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 0.08,
+      "height": 0.07,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 3.42,
+      "height": 4.16,
+      "top": 1.34
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0,
+      "height": 0.06,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 3.42,
+      "height": 5.55,
+      "top": 0.64
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 0,
+      "height": 0.08,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 6.8,
+      "height": 13.7,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 6.8,
+      "height": 8.16,
+      "top": 2.73
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.03,
+      "height": 0.05,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 6.8,
+      "height": 10.93,
+      "top": 1.34
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 0.03,
+      "height": 0.01,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 4.72,
+      "height": 9.54,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 0.06,
+      "height": 0.03,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 4.89,
+      "height": 5.79,
+      "top": 1.99
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.1,
+      "height": 0.05,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 4.72,
+      "height": 7.67,
+      "top": 0.89
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 0.06,
+      "height": 0.01,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 1.69,
+      "height": 3.47,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 0.02,
+      "height": 0.05,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 1.69,
+      "height": 2.08,
+      "top": 0.65
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 1.77,
+      "height": 2.77,
+      "top": 0.38
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 0.06,
+      "height": 0.04,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 0.99,
+      "height": 2.08,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.09,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.99,
+      "height": 1.18,
+      "top": 0.4
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.03,
+      "height": 0.05,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 0.99,
+      "height": 1.63,
+      "top": 0.18
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.11,
+      "vcentre": 0.03,
+      "height": 0.01,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.17,
+      "height": 0.31,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.17,
+      "height": 0.12,
+      "top": 0.11
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0,
+      "height": 0.08,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.13,
+      "height": 0.22,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.04,
+      "height": 0.05,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.32,
+      "height": 0.63,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.41,
+      "height": 0.41,
+      "top": 0.2
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.07,
+      "height": 0,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.29,
+      "height": 0.6,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.05,
+      "height": 0.06,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.26,
+      "height": 0.5,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.18,
+      "height": 0.27,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.06,
+      "height": 0.01,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.23,
+      "height": 0.3,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.01,
+      "height": 0.07,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.09,
+      "height": 0.16,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0,
+      "height": 0.01,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.01,
+      "height": 0.06,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.08,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.05,
+      "height": 0.19,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.04,
+      "height": 0.06,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.04,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.12,
+      "height": 0.07,
+      "top": 0.09
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.07,
+      "height": 0.01,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.01,
+      "height": 0.15,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.04,
+      "height": 0.07,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.17,
+      "height": 0.31,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.17,
+      "height": 0.12,
+      "top": 0.11
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0,
+      "height": 0.08,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.13,
+      "height": 0.22,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.04,
+      "height": 0.05,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.32,
+      "height": 0.63,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.41,
+      "height": 0.41,
+      "top": 0.2
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.07,
+      "height": 0,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.29,
+      "height": 0.6,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.05,
+      "height": 0.06,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.26,
+      "height": 0.5,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.18,
+      "height": 0.27,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.06,
+      "height": 0.01,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.23,
+      "height": 0.3,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.01,
+      "height": 0.07,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.09,
+      "height": 0.16,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0,
+      "height": 0.01,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.01,
+      "height": 0.06,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.08,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.05,
+      "height": 0.19,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.04,
+      "height": 0.06,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.04,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.12,
+      "height": 0.07,
+      "top": 0.09
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0.12,
+      "vcentre": 0.07,
+      "height": 0.01,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.01,
+      "height": 0.15,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.08,
+      "vcentre": 0.04,
+      "height": 0.07,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.06,
+      "height": 0.08,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.06,
+      "height": 0.05,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.1,
+      "height": 0.06,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.18,
+      "height": 0.32,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.05,
+      "height": 0.06,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.1,
+      "height": 0.09,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.14,
+      "height": 0.12,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.02,
+      "height": 0.08,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.07,
+      "height": 0.11,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.02,
+      "height": 0.07,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.15,
+      "height": 0.16,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.07,
+      "height": 0.06,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.12,
+      "height": 0.22,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.03,
+      "height": 0.07,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.04,
+      "height": 0.04,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.04,
+      "height": 0.02,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0,
+      "height": 0.03,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.03,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.03,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.07,
+      "vcentre": 0.01,
+      "height": 0.02,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.11,
+      "height": 0.05,
+      "top": 0.09
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.14,
+      "width": 0.04,
+      "vcentre": 0.09,
+      "height": 0.02,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "WHITE",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.01,
+      "width": 0.06,
+      "vcentre": 0.02,
+      "height": 0.08,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 2.27,
+      "height": 4.64,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 0.06,
+      "height": 0.03,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 2.35,
+      "height": 2.81,
+      "top": 0.94
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 0.01,
+      "height": 0.01,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 2.31,
+      "height": 3.8,
+      "top": 0.41
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 4.59,
+      "height": 9.27,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 0.08,
+      "height": 0.06,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 4.74,
+      "height": 5.62,
+      "top": 1.93
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 0.07,
+      "height": 0.02,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 4.63,
+      "height": 7.45,
+      "top": 0.9
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 0.04,
+      "height": 0.02,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 3.26,
+      "height": 6.61,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 0.01,
+      "height": 0.08,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 3.34,
+      "height": 3.94,
+      "top": 1.37
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 0.07,
+      "height": 0.02,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 3.3,
+      "height": 5.2,
+      "top": 0.7
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 1.11,
+      "height": 2.32,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 0.05,
+      "height": 0.02,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 1.11,
+      "height": 1.33,
+      "top": 0.45
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 0.05,
+      "height": 0.07,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 1.07,
+      "height": 1.82,
+      "top": 0.16
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 0.09,
+      "height": 0.04,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 0.62,
+      "height": 1.33,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.09,
+      "width": 0.05,
+      "vcentre": 0.08,
+      "height": 0.07,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 0.7,
+      "height": 0.77,
+      "top": 0.31
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.02,
+      "vcentre": 0,
+      "height": 0.07,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 0.66,
+      "height": 1.12,
+      "top": 0.09
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_BACK",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.05,
+      "width": 0.09,
+      "vcentre": 0.04,
+      "height": 0,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.18,
+      "height": 0.22,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.07,
+      "height": 0,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.1,
+      "height": 0.1,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.21,
+      "height": 0.24,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.1,
+      "height": 0.07,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.29,
+      "height": 0.45,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.07,
+      "height": 0.01,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.13,
+      "height": 0.21,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.09,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.16,
+      "height": 0.33,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.06,
+      "height": 0.03,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.24,
+      "height": 0.34,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.08,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.24,
+      "height": 0.21,
+      "top": 0.13
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.08,
+      "height": 0.02,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.19,
+      "height": 0.28,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.08,
+      "height": 0.03,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.03,
+      "height": 0.08,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.05,
+      "height": 0.01,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.03,
+      "height": 0.12,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.09,
+      "height": 0.05,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.06,
+      "height": 0.01,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.04,
+      "height": 0.1,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "FULL_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.18,
+      "height": 0.22,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.07,
+      "height": 0,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.1,
+      "height": 0.1,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0.03,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.21,
+      "height": 0.24,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.1,
+      "height": 0.07,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.29,
+      "height": 0.45,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.07,
+      "height": 0.01,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.13,
+      "height": 0.21,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.09,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.16,
+      "height": 0.33,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.06,
+      "height": 0.03,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.24,
+      "height": 0.34,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.08,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.24,
+      "height": 0.21,
+      "top": 0.13
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.08,
+      "height": 0.02,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.19,
+      "height": 0.28,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.08,
+      "height": 0.03,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.03,
+      "height": 0.08,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.05,
+      "height": 0.01,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.03,
+      "height": 0.12,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.02,
+      "height": 0.03,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.09,
+      "height": 0.05,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.12,
+      "width": 0,
+      "vcentre": 0.06,
+      "height": 0.01,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.01,
+      "height": 0,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.04,
+      "vcentre": 0.02,
+      "height": 0.04,
+      "top": 0
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.04,
+      "height": 0.1,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "CENTER_FRONT",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0.02,
+      "width": 0.1,
+      "vcentre": 0.01,
+      "height": 0.05,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.03,
+      "height": 0.06,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.07,
+      "height": 0.02,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0.04,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.07,
+      "height": 0.01,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0,
+      "height": 0.05,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "square",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.04,
+      "height": 0.01,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0,
+      "height": 0.13,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.08,
+      "height": 0.04,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0,
+      "height": 0.08,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.08,
+      "height": 0.02,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.11,
+      "height": 0.1,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:2",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0.03,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.02,
+      "height": 0.09,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.08,
+      "height": 0.03,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.14,
+      "height": 0.12,
+      "top": 0.08
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.08,
+      "height": 0.05,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.09,
+      "height": 0.1,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "tall 1:1.4",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0.01,
+      "top": 0.03
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.01,
+      "height": 0.11,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.03,
+      "height": 0.07,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.07,
+      "height": 0.1,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.05,
+      "height": 0.07,
+      "top": 0.01
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.06,
+      "height": 0.03,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "wide 2:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.08,
+      "height": 0.01,
+      "top": 0.07
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.01,
+      "height": 0.1,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 1,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.03,
+      "vcentre": 0.03,
+      "height": 0.07,
+      "top": 0.06
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "before",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.01,
+      "height": 0.06,
+      "top": 0.04
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.6,
+      "drag": [
+        0,
+        0
+      ],
+      "tag": "after",
+      "hcentre": 0.1,
+      "width": 0.02,
+      "vcentre": 0.03,
+      "height": 0.04,
+      "top": 0.05
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "before",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0.02,
+      "height": 0.08,
+      "top": 0.02
+    },
+    {
+      "product": "OVERSIZED",
+      "color": "BLACK",
+      "placement": "LEFT_CHEST",
+      "aspect": "banner 3:1",
+      "scale": 0.8,
+      "drag": [
+        0.02,
+        -0.015
+      ],
+      "tag": "after",
+      "hcentre": 0,
+      "width": 0.02,
+      "vcentre": 0,
+      "height": 0.06,
+      "top": 0.03
+    }
+  ]
+}

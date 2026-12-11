@@ -235,7 +235,7 @@ export function getEditorPlacementBox(
   const side = getPlacementSide(placement);
   const editorFrame = getEditorMappingFrame(product, color, side);
   const templateFrame = getTemplateGarmentFrame(product, color, side);
-  const box = getPlacementBox(resolveProduct(product), resolveColor(color), placement);
+  const box = getPlacementBox(resolveProduct(product), resolveColor(color), placement, { forEditor: true });
 
   const widthRatio = editorFrame.widthPct / templateFrame.widthPct;
   const heightRatio = editorFrame.heightPct / templateFrame.heightPct;

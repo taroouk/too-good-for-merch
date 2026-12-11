@@ -1,0 +1,22 @@
+FILES EXCLUDED FROM FINAL_APP_AND_TESTS.diff (all still exist locally; nothing was deleted)
+
+1. assets-work/ (63 MB, 337 files): image-measurement/comparison/review work. Not imported by app, build, tsc, tests or e2e (only 2 code comments mention it: src/studio/render/fabric-shading.ts, src/studio/render/placement-config.ts). run-isolated.mjs already excludes it from test copies.
+   assets-work/fullback/  18 files, 8.1M
+   assets-work/mockup-derived/  32 files,  27M
+   assets-work/newphotos/  9 files, 4.4M
+   assets-work/parity/  3 files, 1.2M
+   assets-work/render-review/  194 files,  18M
+   assets-work/shading-review/  80 files, 4.3M
+
+2. Earlier reports / context notes (not application code):
+   FULL_AUDIT_REPORT.md
+   NEXT_CHAT_CONTEXT.md
+   PROJECT_HANDOVER_REPORT.md
+
+3. Earlier diffs (superseded by FINAL_APP_AND_TESTS.diff):
+   FULL_REMEDIATION.diff
+   H3_REVIEW.diff
+
+4. Generated test output (git-ignored): e2e/test-results/, e2e/playwright-report/, e2e/node_modules/
+
+5. FINAL_* (this report, this list, the diff itself)

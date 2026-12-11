@@ -24,7 +24,7 @@ const FITTED_WHITE: Quad = [[0.025, 0], [0.945, 0.09], [0.915, 0.935], [0.065, 1
 const FITTED_BLACK: Quad = [[0.02, 0], [0.945, 0.095], [0.855, 0.925], [0.08, 1]];
 // Kept close to the frame so the print lands where the customer placed it in the popup (a stronger turn pulled
 // the far edge up to ~18% inside the chosen frame).
-const OVERSIZED_WHITE: Quad = [[0.03, 0], [1, 0.035], [0.965, 0.99], [0, 1]];
+const OVERSIZED_WHITE: Quad = [[0.03, 0.02], [0.96, 0], [0.91, 1], [0, 0.98]];
 const OVERSIZED_BLACK: Quad = [[0.005, 0], [1, 0.03], [0.983, 0.99], [0.012, 1]];
 
 // Front photos where the model leans: the shoulders and collar rise to the
@@ -69,7 +69,9 @@ function leaningSurface(product: ProductType, color: GarmentColor, placement: Pl
 // ever needs them again, but no longer used for rendering.
 export function getPrintSurface(product: ProductType, color: GarmentColor, placement: PlacementType): Quad | null {
   if (getPlacementSide(placement) === "front") return leaningSurface(product, color, placement);
-  // The Oversized White back print is shown straight on too (7 Dec 2026): it lands exactly in the frame chosen in the popup.
+  // The Oversized White back follows the turn of the photo a little (8 Dec 2026): same frame as the popup, but the
+  // print is drawn on the turned back, not flat over it.
+  if (product === "OVERSIZED" && color === "WHITE" && placement === "FULL_BACK") return OVERSIZED_WHITE;
   return null;
 }
 

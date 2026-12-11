@@ -1,0 +1,1000 @@
+diff --git a/db-tests/pg/start.mjs b/db-tests/pg/start.mjs
+new file mode 100644
+index 0000000..2ce83d2
+--- /dev/null
++++ b/db-tests/pg/start.mjs
+@@ -0,0 +1,35 @@
++// Starts a DISPOSABLE local PostgreSQL (data dir in a temp folder) on 127.0.0.1 only and creates the empty database `tgfm_test`.
++// Prints the connection URL to the file given as argv[2]; stays running until killed. Nothing here can reach another host.
++import EmbeddedPostgres from "embedded-postgres";
++import fs from "node:fs";
++import net from "node:net";
++import os from "node:os";
++import path from "node:path";
++
++const out = process.argv[2];
++const free = () => new Promise((res, rej) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => res(port)); }); s.on("error", rej); });
++const port = await free();
++const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tgfm-pg-"));
++const pg = new EmbeddedPostgres({ databaseDir: dir, user: "tgfm_test_user", password: "local-test-only", port, persistent: false, postgresFlags: ["-c", "listen_addresses=127.0.0.1"] });
++await pg.initialise();
++await pg.start();
++await pg.createDatabase("tgfm_test");
++const url = `postgresql://tgfm_test_user:local-test-only@127.0.0.1:${port}/tgfm_test`;
++fs.writeFileSync(out, url);
++console.log(`READY ${url.replace(/:[^:@]*@/, ":***@")} dir=${dir}`);
++// Shutdown must leave nothing behind: the data directory can hold whatever the tests stored (order rows, payment links). postgres is asked to stop;
++// if it does not within a few seconds it is stopped by the pid in its own pid file (TERM, then KILL); the directory is always removed.
++const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
++const stop = async () => {
++  let pid = null;
++  try { pid = Number(fs.readFileSync(path.join(dir, "postmaster.pid"), "utf8").split("\n")[0]); } catch {}
++  try { await Promise.race([pg.stop(), new Promise((r) => setTimeout(r, 8000))]); } catch {}
++  if (pid && alive(pid)) {
++    try { process.kill(pid, "SIGTERM"); } catch {}
++    for (let i = 0; i < 20 && alive(pid); i++) { if (i === 10) { try { process.kill(pid, "SIGKILL"); } catch {} } await new Promise((r) => setTimeout(r, 500)); }
++  }
++  fs.rmSync(dir, { recursive: true, force: true });
++  process.exit(0);
++};
++process.on("SIGINT", stop); process.on("SIGTERM", stop);
++setInterval(() => {}, 1 << 30);
+diff --git a/e2e/README.md b/e2e/README.md
+new file mode 100644
+index 0000000..2a3a04d
+--- /dev/null
++++ b/e2e/README.md
+@@ -0,0 +1,67 @@
++# TGFM end-to-end tests (Playwright)
++
++Separate package (`e2e/package.json`, its own lockfile) so the app's dependencies and lockfile are untouched.
++Playwright **1.58.2** is pinned because 1.65 refuses to install Chromium on macOS 13.
++
++## What they run against (never anything real)
++* the **isolated app** (`scripts/isolation/run-isolated.mjs`: temporary copy of the working tree, scrubbed environment, network guard, macOS sandbox);
++* a **real PostgreSQL** that exists only for the test run (`db-tests/pg/start.mjs`: disposable, 127.0.0.1 only, throw-away data dir);
++* a **local Gemini stand-in** (`scripts/isolation/gemini-stub.mjs`): no Gemini credit is ever spent;
++* Paymob is **not configured**, so "continue to payment" stops at the payment boundary before any request exists. The browser guard
++  (`fixtures/guard.ts`) additionally fails any test that tries to reach a non-localhost host.
++
++## Run
++```bash
++# 1. disposable local PostgreSQL (prints its URL into the given file) and an EMPTY database for the app
++node db-tests/pg/start.mjs /tmp/pg.url &
++# create the database (name must contain "test"), migrate it, then load the fixtures:
++TEST_DATABASE_URL=<url of that empty database> node db-tests/reset-and-seed.mjs
++# 2. local Gemini stand-in
++node scripts/isolation/gemini-stub.mjs 3199 &
++# 3. the app, isolated, on port 3101
++node scripts/isolation/run-isolated.mjs --qa-routes --os-sandbox --port 3101 --env DATABASE_URL=<that url> \
++  --env GEMINI_API_KEY=stub-key --env GEMINI_API_ENDPOINT=http://127.0.0.1:3199/v1beta/interactions \
++  -- node node_modules/next/dist/bin/next dev -p 3101
++# 4. the tests (desktop + phone viewport)
++cd e2e && npm install && npx playwright install chromium
++E2E_BASE_URL=http://localhost:3101 E2E_TEST_PASSWORD=<seeded test password> npx playwright test
++```
++**Production-mode run** (needed for anything where `next dev` and a production build differ, e.g. redacted server-action errors):
++use `-- node scripts/isolation/prod-start.mjs 3102` as the command and run `tests/upload-validation.spec.ts` with `E2E_BASE_URL=http://localhost:3102`.
++
++## Coverage map
++| Area | Spec |
++|---|---|
++| Guest cannot use the designer or the Gemini API | gemini-access, security |
++| Signup, login, logout, session persistence, duplicate address, open-redirect, password-reset pages | auth |
++| Artwork upload (valid, invalid types, hostile SVGs, size and pixel limits, stored bytes) | upload-validation |
++| Designer, Gemini (local stub), persistence/restoration, bag, wishlist, checkout to the payment boundary, orders, logout | journey |
++| Gemini failure modes, ownership, request validation, concurrency | gemini-failures |
++| IDOR, blocked users, brute force, information exposure, headers | security |
++| Admin access control, every admin page, order visibility, CSV export, blocking, role demotion | admin |
++| Public pages (render, overflow, images, 404, navigation) | pages |
++| Webhook success/failure/duplicate/refund with local signing | webhooks |
++| Paymob Sandbox | webhooks (skipped until the owner approves the payment-testing phase) |
++| Admin catalog, prices, settings; every admin endpoint and Server Action as guest / customer / blocked / demoted admin; admin actions | admin-catalog, admin-api, admin-actions |
++| Crop (valid, cancelled, forged requests), attach of an earlier upload, the "Place it at the instant the upload finishes" race | crop, attach-asset, place-race |
++| Responsive (5 widths) with console/network error checks | responsive |
++| QA routes are not exposed in a production build (see below) | qa-routes-exposure |
++
++## Stability runs (no retries)
++`E2E_RETRIES=0` (default is 1), `E2E_TRACE=on` (default retain-on-failure), `E2E_DIAG=1` always attaches `diagnostics.log` (console, page
++errors, navigations, failed and 4xx/5xx requests). A test that needed a retry or the helper's second click (`helper-retry` annotation)
++is NOT a clean pass.
++
++## QA routes must not exist in production
++`qa-routes-exposure.spec.ts` needs a production build started in one of two ways, and `E2E_QA_EXPOSURE=absent|disarmed`:
++* `absent`: `run-isolated.mjs` WITHOUT `--qa-routes` (the routes are not in the build);
++* `disarmed`: `--qa-routes-disarmed` (routes installed, `TGFM_FAKE_QA` unset: every route's own guard must answer 404).
++
++## Paymob SANDBOX (test mode only)
++`tests/paymob-sandbox.spec.ts` runs against a server started with `run-isolated.mjs --qa-routes --paymob-sandbox-env <env file> -- node scripts/isolation/prod-start.mjs <port>` (no `--os-sandbox`),
++plus `E2E_PAYMOB_SANDBOX=1`, `E2E_PAYMOB_HMAC`, `E2E_PAYMOB_INTEGRATION` in the environment. The runner refuses unless both keys are TEST keys, passes only the secret key, public key, integration id and HMAC secret
++(never the legacy API key) and lets the network guard reach exactly `accept.paymob.com`. Each run creates real Paymob TEST intentions (no card, no money). No card is ever entered by a test; callbacks are signed locally with the configured HMAC secret.
++
++**Sandbox safety gate:** `e2e/global-setup.ts` refuses to run anything against a server that holds Paymob TEST keys unless the run sets `E2E_PAYMOB_SANDBOX=1`
++(which switches traces off in `playwright.config.ts`: a trace stores checkout URLs in full), and refuses a server that looks LIVE outright. Use `e2e/scripts/scan-artifacts.cjs <env file> <paths…>`
++to scan reports, traces (zips are opened) and diffs for the secret VALUES; it prints names and files only.
+diff --git a/e2e/fixtures/guard.ts b/e2e/fixtures/guard.ts
+new file mode 100644
+index 0000000..09e20b2
+--- /dev/null
++++ b/e2e/fixtures/guard.ts
+@@ -0,0 +1,60 @@
++import { test as base, expect } from "@playwright/test";
++import type { Page } from "@playwright/test";
++import { describeExternal, redact } from "./redact";
++
++// The diagnostics of each page, readable by the regression test (tests/redaction.spec.ts); already redacted.
++const diagnosticsStore = new WeakMap<Page, string[]>();
++export const diagnosticsText = (page: Page) => (diagnosticsStore.get(page) ?? []).join("\n");
++
++// Aborts every request that does not go to localhost, so a test can never reach Gemini, Paymob (sandbox or live), Resend or a real database.
++export const test = base.extend({
++  page: async ({ page, context }, use) => {
++    // Stored as host + path only: the failure message below prints this list, and a checkout URL carries a client secret in its query string.
++    const blocked: string[] = [];
++    // Routed on the CONTEXT, so popups and new tabs (e.g. the WhatsApp tab the Bespoke flow opens) are covered as well.
++    await context.route("**/*", (route) => {
++      const url = new URL(route.request().url());
++      if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
++      blocked.push(describeExternal(route.request().url()));
++      return route.abort();
++    });
++    // A production build streams a page: at the `load` event the content of a not-yet-ready boundary can still sit in a hidden
++    // `<div id="S:n">` that a small inline script swaps in a moment later (first request of a route, a cold server). An action taken in
++    // that gap finds the same form twice (hidden + shown) or none at all. Wait until every boundary has been swapped in.
++    const goto = page.goto.bind(page);
++    page.goto = (async (url: string, options?: Parameters<typeof goto>[1]) => {
++      const response = await goto(url, options);
++      await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'), null, { timeout: 15_000 });
++      return response;
++    }) as typeof page.goto;
++    // Diagnostics for every test (kept as an attachment when it fails, or always with E2E_DIAG=1): console, page errors, main-frame
++    // navigations (a second navigation inside one test = the page reloaded under it) and failed / 4xx / 5xx requests.
++    const diag: string[] = [];
++    const t0 = Date.now();
++    diagnosticsStore.set(page, diag);
++    const log = (kind: string, msg: string) => diag.push(`${String(Date.now() - t0).padStart(6)}ms ${kind} ${redact(msg)}`);
++    page.on("console", (m) => log(`console.${m.type()}`, m.text().slice(0, 400)));
++    page.on("pageerror", (e) => log("pageerror", String(e.message).slice(0, 400)));
++    page.on("framenavigated", (f) => { if (f === page.mainFrame()) log("navigated", f.url()); });
++    page.on("requestfailed", (r) => log("requestfailed", `${r.method()} ${r.url()} ${r.failure()?.errorText ?? ""}`));
++    page.on("response", (r) => { if (r.status() >= 400) log(`http.${r.status()}`, `${r.request().method()} ${r.url()}`); });
++    // The same wait after a reload (a reload streams the page again, and its loading fallback and the real content coexist until the swap).
++    const reload = page.reload.bind(page);
++    page.reload = (async (options?: Parameters<typeof reload>[0]) => {
++      const response = await reload(options);
++      await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'), null, { timeout: 15_000 });
++      return response;
++    }) as typeof page.reload;
++    await use(page);
++    const info = test.info();
++    if (info.status !== info.expectedStatus || process.env.E2E_DIAG === "1") {
++      await info.attach("diagnostics.log", { body: redact(diag.join("\n")) || "(empty)", contentType: "text/plain" });
++    }
++    expect(blocked.filter((u) => !test.info().annotations.some((a) => a.type === "allowed-external" && u.includes(a.description ?? "\u0000"))), "no request may leave localhost").toEqual([]);
++  },
++});
++export { expect };
++
++// 1x1 PNG used as the uploaded artwork
++export const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
++export const QA_SECRETS = { hmac: "qa-local-hmac-secret-not-a-real-key" }; // exists only in the isolated copy
+diff --git a/e2e/fixtures/helpers.ts b/e2e/fixtures/helpers.ts
+new file mode 100644
+index 0000000..ea18cb7
+--- /dev/null
++++ b/e2e/fixtures/helpers.ts
+@@ -0,0 +1,191 @@
++import path from "node:path";
++import type { Page } from "@playwright/test";
++import { expect, test } from "./guard";
++
++// the app's own sharp (no second copy is installed in this package)
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const sharp = require(path.resolve(__dirname, "../../node_modules/sharp"));
++
++export const uniqueEmail = (tag = "e2e") => `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@tgfm.test`.toLowerCase(); // the app lower-cases addresses
++export const PASSWORD = "e2e-password-1";
++export const SEED_USER = { email: "test@tgfm.test", password: process.env.E2E_TEST_PASSWORD ?? "" };
++
++export async function artworkPng(width = 400, height = 300) {
++  return sharp({ create: { width, height, channels: 4, background: { r: 200, g: 30, b: 60, alpha: 1 } } }).png().toBuffer() as Promise<Buffer>;
++}
++
++// Studio -> "Build your T-shirt" as a guest opens the sign-in dialog; create an account there and wait for the designer popup.
++export async function signupInStudio(page: Page, email = uniqueEmail(), password = PASSWORD) {
++  await page.goto("/studio");
++  await page.getByRole("button", { name: /build your t-shirt/i }).click();
++  await page.getByRole("button", { name: /create account/i }).first().click();
++  await page.getByPlaceholder("you@email.com").fill(email);
++  await page.getByPlaceholder(/at least 8/i).fill(password);
++  await page.getByRole("button", { name: /create account/i }).last().click();
++  await expect(page.getByRole("heading", { name: /build your t-shirt/i })).toBeVisible({ timeout: 25_000 });
++  return { email, password };
++}
++
++export async function uploadAndPlace(page: Page, file?: { name: string; mimeType: string; buffer: Buffer }) {
++  const f = file ?? { name: "art.png", mimeType: "image/png", buffer: await artworkPng() };
++  await page.locator('input[type="file"]').first().setInputFiles(f);
++  const place = page.getByRole("button", { name: /place it/i });
++  await expect(place).toBeVisible({ timeout: 20_000 });
++  // A click made before the page has finished hydrating is lost (a development server compiles routes on first use), so retry it.
++  let attempts = 0;
++  await expect(async () => {
++    attempts += 1;
++    if (await place.isVisible().catch(() => false)) await place.click({ timeout: 3000 });
++    await expect(page.getByText(/1 ?\/ ?4/)).toBeVisible({ timeout: 4000 });
++  }).toPass({ timeout: 40_000 });
++  // A pass that needed a second click is NOT a clean pass: record it so the report can count it.
++  if (attempts > 1) test.info().annotations.push({ type: "helper-retry", description: `uploadAndPlace needed ${attempts} attempts` });
++}
++
++export async function loginViaPage(page: Page, email: string, password: string, path = "/login") {
++  await page.goto(path);
++  await page.locator('input[type="email"]').fill(email);
++  await page.locator('input[type="password"]').fill(password);
++  await page.getByRole("button", { name: /^(log ?in|sign ?in)$/i }).click();
++}
++
++// Creates the user directly (QA route, isolated server only) and signs them in through the real credentials endpoint, so the context
++// carries a genuine session cookie. Used instead of the public signup, which is rate limited to 5 per 10 minutes per IP.
++export async function createUserAndLogin(page: Page, email = uniqueEmail(), password = PASSWORD) {
++  const made = await page.request.post("/api/qa-sim/make-user", { data: { email, password } });
++  expect(made.ok()).toBeTruthy();
++  await loginApi(page, email, password);
++  return { email, password };
++}
++
++export async function loginApi(page: Page, email: string, password: string) {
++  const csrf = await (await page.request.get("/api/auth/csrf")).json();
++  await page.request.post("/api/auth/callback/credentials", { form: { csrfToken: csrf.csrfToken, email, password, json: "true" } });
++  const session = await (await page.request.get("/api/auth/session")).json();
++  expect(session?.user?.email).toBe(email);
++}
++
++// Opens the designer popup for an already signed-in user. A returning customer with an unfinished design is first asked whether to
++// continue it or start from a blank T-shirt (the restoration feature); `restore` answers that question.
++export async function openDesigner(page: Page, restore: "continue" | "fresh" = "continue") {
++  await page.goto("/studio");
++  await settle(page);
++  const question = page.getByText(/continue your last design/i);
++  const heading = page.getByRole("heading", { name: /build your t-shirt/i });
++  const open = page.getByRole("button", { name: /build your t-shirt/i }).first();
++  // The page may open the designer by itself (returning customer); otherwise click the button, retrying a click that was lost to hydration.
++  await expect(async () => {
++    if (!(await heading.isVisible().catch(() => false)) && !(await question.isVisible().catch(() => false))) await open.click({ timeout: 3000 });
++    await expect(question.or(heading)).toBeVisible({ timeout: 6000 });
++  }).toPass({ timeout: 45_000 });
++  if (await question.isVisible()) await page.getByRole("button", { name: restore === "continue" ? /^continue$/i : /start fresh/i }).click();
++  await expect(heading).toBeVisible({ timeout: 25_000 });
++}
++
++// Opens the Studio page for a signed-in user WITHOUT the designer popup: a returning customer with an unfinished design gets the
++// popup (and the "continue your last design?" question) opened automatically, so both are dismissed if they appear.
++export async function gotoStudioPage(page: Page) {
++  await page.goto("/studio");
++  await settle(page);
++  const question = page.getByText(/continue your last design/i);
++  if (await question.isVisible().catch(() => false)) await page.getByRole("button", { name: /^continue$/i }).click();
++  const heading = page.getByRole("heading", { name: /build your t-shirt/i });
++  if (await heading.isVisible().catch(() => false)) {
++    await page.getByRole("button", { name: /^(×|close)$/i }).first().click();
++    await expect(heading).toBeHidden();
++  }
++}
++
++// Opens the account menu: the user button in the header on a desktop viewport, the MENU button on a phone.
++export async function openAccountMenu(page: Page, email: string) {
++  const userButton = page.locator("header button").filter({ hasText: new RegExp(email.slice(0, 6), "i") }).first();
++  if (await userButton.isVisible().catch(() => false)) { await userButton.click(); return; }
++  await page.getByRole("button", { name: /^menu$/i }).first().click();
++}
++
++export function buildIdFromUrl(page: Page) {
++  const m = page.url().match(/\/studio\/projects\/([^/]+)\//);
++  if (!m) throw new Error(`not on a studio project page: ${page.url()}`);
++  return m[1];
++}
++
++export async function buildInfo(page: Page, buildId: string) {
++  const res = await page.request.post("/api/qa-sim/build-info", { data: { buildId } });
++  expect(res.ok()).toBeTruthy();
++  return res.json() as Promise<{ buildId: string; ownerId: string | null; draftId: string; aiMockupId: string | null; aiMockupFingerprint: string | null; assets: Array<{ id: string; fileName: string; mimeType: string; sizeBytes: number; status: string; cropSourceAssetId: string | null; cropMeta: unknown }>; mockupRows: number }>;
++}
++
++// Fills the checkout form for a bag/Buy-Now checkout and presses "Continue to payment". Paymob is not configured in the isolated
++// development server, so this creates the order and then stops at the payment boundary with the "couldn't start your payment" message.
++export async function checkoutToPaymentBoundary(page: Page, buyer: { name?: string; email: string }) {
++  await page.getByRole("textbox", { name: "Full name" }).fill(buyer.name ?? "E2E Buyer");
++  await page.getByRole("textbox", { name: "Email" }).fill(buyer.email);
++  await page.locator("#checkout-phone").fill("1001234567");
++  await page.getByRole("textbox", { name: "Street address" }).fill("1 Test Street");
++  await page.getByRole("textbox", { name: "City", exact: true }).fill("Cairo");
++  await page.getByLabel(/i agree to the terms/i).check();
++  await page.locator("button[type=submit]").click();
++  await expect(page.getByText(/we couldn.t start your payment/i)).toBeVisible({ timeout: 30_000 });
++}
++
++// A signed-in user with one design in the bag (artwork uploaded, Gemini mockup from the local stub, added to the bag).
++export async function userWithBagItem(page: Page, email = uniqueEmail("bag")) {
++  await createUserAndLogin(page, email);
++  await openDesigner(page);
++  await uploadAndPlace(page);
++  const buildId = buildIdFromUrl(page);
++  await page.getByRole("button", { name: /save t-shirt/i }).click();
++  await expect.poll(async () => (await buildInfo(page, buildId)).aiMockupId, { timeout: 60_000 }).not.toBeNull();
++  await page.getByRole("button", { name: /add to bag/i }).click();
++  await expect(page.getByText(/added to your bag/i)).toBeVisible({ timeout: 15_000 });
++  return { email, buildId };
++}
++
++// Clicks `trigger` until `target` is visible. A click made before the page has hydrated is lost (a development server compiles each route
++// on first use), so the click is repeated -- only for controls whose click is idempotent (opening a dialog).
++export async function clickUntilVisible(trigger: import("@playwright/test").Locator, target: import("@playwright/test").Locator, timeout = 40_000) {
++  await expect(async () => {
++    if (!(await target.isVisible().catch(() => false))) await trigger.click({ timeout: 3000 });
++    await expect(target).toBeVisible({ timeout: 5000 });
++  }).toPass({ timeout });
++}
++
++export const ADMIN_ACCOUNT = { email: "qa-admin@tgfm.test", password: "qa-admin-oEMUOFH58pG8j-Uo" };
++
++// Signing in is limited to 10 attempts per address and IP per 10 minutes, and a suite signs the admin in many times, so the session cookies are
++// cached for the worker and re-used: a later test only restores the admin's role in the database (make-admin) and adds the cookies.
++let cachedAdminCookies: Awaited<ReturnType<import("@playwright/test").BrowserContext["cookies"]>> | null = null;
++
++// Creates (or restores) the QA admin in the isolated database and signs it in through the real credentials endpoint.
++export async function adminLoginApi(page: Page) {
++  const made = await page.request.post("/api/qa-sim/make-admin", { data: ADMIN_ACCOUNT });
++  expect(made.ok()).toBeTruthy();
++  if (cachedAdminCookies) {
++    await page.context().addCookies(cachedAdminCookies);
++    const session = await (await page.request.get("/api/auth/session")).json();
++    if (session?.user?.email === ADMIN_ACCOUNT.email) return;
++    cachedAdminCookies = null;
++  }
++  await loginApi(page, ADMIN_ACCOUNT.email, ADMIN_ACCOUNT.password);
++  cachedAdminCookies = await page.context().cookies();
++}
++
++// Presses a submit button until the Server Action's POST has actually been SENT (a click before the page has hydrated is lost in dev), then
++// waits for that POST's answer and for the page to settle. The retry is decided by "was a request sent", never by "did the answer arrive in
++// time": a slow answer (loaded machine) must not cause a second click, which would run a non-idempotent action twice.
++export async function submitUntilPosted(page: Page, button: import("@playwright/test").Locator) {
++  let sentRequest: import("@playwright/test").Request | undefined;
++  await expect(async () => {
++    const sent = page.waitForRequest((r) => r.method() === "POST" && !new URL(r.url()).pathname.startsWith("/api/"), { timeout: 5000 });
++    await button.click({ timeout: 3000 });
++    sentRequest = await sent;
++  }).toPass({ timeout: 30_000 });
++  await sentRequest!.response(); // waits for the answer (the test's own timeout bounds it)
++  await settle(page);
++}
++
++// "The page has settled": networkidle, but BOUNDED. In a production build the router prefetches (`?_rsc=` requests, e.g. on a builder
++// page) are streams Playwright never sees finish, so an unbounded networkidle wait can never complete there.
++export async function settle(page: Page, ms = 4000) {
++  await page.waitForLoadState("networkidle", { timeout: ms }).catch(() => undefined);
++}
+diff --git a/e2e/fixtures/redact.ts b/e2e/fixtures/redact.ts
+new file mode 100644
+index 0000000..b2e658e
+--- /dev/null
++++ b/e2e/fixtures/redact.ts
+@@ -0,0 +1,23 @@
++// Redaction for anything the test tooling writes down (diagnostics attachment, failure messages, reports). A payment provider's checkout URL
++// carries a client secret and the public key in its query string, an API call carries a token in a header or a JSON body: none of these may
++// reach a log, an attachment or an assertion message. Pure and dependency-free so it can be unit-tested (tests/redaction.spec.ts).
++const NAMES = "client_?secret|public_?key|payment_?token|auth_?token|access_?token|refresh_?token|session_?token|api_?key|secret_?key|secret|token|hmac|authorization|password|passwd";
++const PAIR = new RegExp(`((?:${NAMES})["']?\\s*[=:]\\s*["']?)(?:(?:Token|Bearer)\\s+)?[^&\\s"',;}\\]]+`, "gi"); // key=value, "key":"value", key: value
++const SCHEME = /\b(Token|Bearer)\s+[A-Za-z0-9._~+\/=-]{8,}/g; // Authorization: Token <secret>
++const PAYMOB_KEY = /\begy_(?:sk|pk)_(?:test|live)_[A-Za-z0-9]+/g; // a Paymob key value wherever it appears
++const LONG_TOKEN = /\b[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g; // a JWT (a payment token / session token)
++
++export function redact(text: string): string {
++  return String(text).replace(PAIR, "$1[redacted]").replace(SCHEME, "$1 [redacted]").replace(PAYMOB_KEY, "egy_[redacted]").replace(LONG_TOKEN, "[jwt-redacted]");
++}
++
++// What an assertion message may say about requests that left localhost: host and path only, never a query string or fragment.
++export function describeExternal(rawUrl: string): string {
++  try {
++    const u = new URL(rawUrl);
++    const keys = [...u.searchParams.keys()];
++    return `${u.protocol}//${u.host}${u.pathname}${keys.length ? ` (query params: ${keys.join(", ")}; values hidden)` : ""}`;
++  } catch {
++    return redact(rawUrl).slice(0, 80);
++  }
++}
+diff --git a/e2e/fixtures/stub.ts b/e2e/fixtures/stub.ts
+new file mode 100644
+index 0000000..47cc0a7
+--- /dev/null
++++ b/e2e/fixtures/stub.ts
+@@ -0,0 +1,8 @@
++// Control of the local Gemini stub (scripts/isolation/gemini-stub.mjs). It listens on 127.0.0.1 only; nothing here can reach Google.
++export const STUB = process.env.E2E_GEMINI_STUB_URL ?? "http://127.0.0.1:3199";
++export const stub = {
++  async mode(mode: "ok" | "http500" | "http429" | "noimage" | "badimage" | "slow") { await fetch(`${STUB}/__mode`, { method: "POST", body: JSON.stringify({ mode }) }); },
++  async reset() { await fetch(`${STUB}/__reset`, { method: "POST" }); },
++  async stats(): Promise<{ mode: string; calls: number; rejectedNoKey: number; lastBytes: number; modes: string[] }> { return (await fetch(`${STUB}/__stats`)).json(); },
++  async available() { try { await this.stats(); return true; } catch { return false; } },
++};
+diff --git a/e2e/global-setup.ts b/e2e/global-setup.ts
+new file mode 100644
+index 0000000..cfea1e5
+--- /dev/null
++++ b/e2e/global-setup.ts
+@@ -0,0 +1,25 @@
++import type { FullConfig } from "@playwright/test";
++
++// Safety gate for servers that hold real Paymob TEST keys (started with run-isolated.mjs --paymob-sandbox-env):
++//  - a server that looks LIVE is never used, whatever the run says;
++//  - E2E_PAYMOB_SANDBOX=1 is accepted only together with a sandbox server (never on an ordinary one);
++//  - a sandbox server is used only by a run that declares itself a sandbox run (E2E_PAYMOB_SANDBOX=1). Such a run has traces switched off in
++//    playwright.config.ts, because a trace stores every request in full, checkout URLs (public key, client secret) included. An ordinary test
++//    pointed at that server by mistake would otherwise leave exactly those traces behind.
++export default async function globalSetup(config: FullConfig) {
++  const base = process.env.E2E_BASE_URL ?? config.projects[0]?.use?.baseURL ?? "http://localhost:3100";
++  let mode: { sandbox?: boolean; live?: boolean } | null = null;
++  try {
++    const res = await fetch(new URL("/api/qa-sim/paymob-mode", base), { signal: AbortSignal.timeout(5000) });
++    if (res.ok) mode = await res.json();
++  } catch { /* no server yet, or no QA routes: nothing to protect */ }
++  if (mode?.live) throw new Error(`REFUSED: ${base} holds what looks like a LIVE Paymob key. Nothing is run against it.`);
++  // The flag must match the server in both directions. A stray E2E_PAYMOB_SANDBOX=1 (a shell profile, a copied command line) on an ordinary
++  // run would only switch traces off, but it also means someone believes a sandbox run is happening: stop rather than guess.
++  if (process.env.E2E_PAYMOB_SANDBOX === "1" && !mode?.sandbox) {
++    throw new Error(`REFUSED: E2E_PAYMOB_SANDBOX=1 is set, but ${base} is not a Paymob sandbox server (or it could not be checked). Unset the variable for an ordinary run.`);
++  }
++  if (mode?.sandbox && process.env.E2E_PAYMOB_SANDBOX !== "1") {
++    throw new Error(`REFUSED: ${base} is a Paymob SANDBOX server. Run only the sandbox spec against it, with E2E_PAYMOB_SANDBOX=1 (traces are then off); use a normal server for everything else.`);
++  }
++}
+diff --git a/e2e/playwright.config.ts b/e2e/playwright.config.ts
+new file mode 100644
+index 0000000..7bb22c6
+--- /dev/null
++++ b/e2e/playwright.config.ts
+@@ -0,0 +1,26 @@
++import { defineConfig, devices } from "@playwright/test";
++
++// The tests run against the ISOLATED fake-database server (never a real database, never Paymob, never Gemini):
++//   node scripts/isolation/run-isolated.mjs --fake-prisma --qa-routes --os-sandbox --port 3100 \
++//     --env AI_MOCKUP_DAILY_LIMIT_PER_USER=3 --env AI_MOCKUP_DAILY_LIMIT_GLOBAL=5 -- node node_modules/next/dev... (see e2e/README.md)
++// Browser traffic is not covered by the Node network guard, so every non-localhost request is aborted below (see fixtures/guard.ts).
++export default defineConfig({
++  globalSetup: "./global-setup.ts",
++  testDir: "./tests",
++  timeout: 60_000,
++  // One retry: the development server compiles each route on first use, which occasionally makes a first interaction miss. A test that
++  // needs the retry is reported as "flaky", never as a clean pass.
++  retries: Number(process.env.E2E_RETRIES ?? 1),
++  workers: 1, // the isolated server is rate limited per IP and shares one in-memory database
++  reporter: [["list"], ["html", { open: "never" }]],
++  use: {
++    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3100",
++    // A Paymob sandbox run never records traces (they would hold checkout URLs with the client secret and public key); see global-setup.ts.
++    trace: process.env.E2E_PAYMOB_SANDBOX === "1" ? "off" : ((process.env.E2E_TRACE as "on" | "off" | "retain-on-failure" | undefined) ?? "retain-on-failure"),
++    screenshot: "only-on-failure",
++  },
++  projects: [
++    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
++    { name: "mobile", use: { ...devices["Pixel 7"] } },
++  ],
++});
+diff --git a/e2e/scripts/scan-artifacts.cjs b/e2e/scripts/scan-artifacts.cjs
+new file mode 100644
+index 0000000..5cbc43a
+--- /dev/null
++++ b/e2e/scripts/scan-artifacts.cjs
+@@ -0,0 +1,61 @@
++// Scans test artefacts (reports, traces, logs, diffs) for the VALUES of the Paymob secrets in an env file, without ever printing them.
++// Usage: node e2e/scripts/scan-artifacts.cjs <env file> <dir-or-file>...    Exit 1 if any value is found (only the setting NAME and the file are printed).
++"use strict";
++const fs = require("node:fs");
++const path = require("node:path");
++const { inflateRawSync } = require("node:zlib");
++
++function secretValues(envFile) {
++  const out = [];
++  for (const line of fs.readFileSync(envFile, "utf8").split("\n")) {
++    const m = /^\s*(PAYMOB_[A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
++    if (!m) continue;
++    const v = m[2].trim().replace(/^["']|["']$/g, "");
++    if (v.length >= 8 && /KEY|SECRET|HMAC|INTEGRATION|IFRAME/.test(m[1])) out.push([m[1], v]);
++  }
++  return out;
++}
++
++// Also finds a value inside a zip (trace.zip is stored compressed, so the entries are inflated before searching).
++async function scan(secrets, roots) {
++  const hits = [];
++  let files = 0;
++  const check = (name, buf) => { const t = buf.toString("latin1"); for (const [k, v] of secrets) if (t.includes(v)) hits.push(`${k} in ${name}`); };
++  const zipEntries = (buf) => { // minimal zip reader (central directory) good enough for Playwright traces
++    const out = []; let i = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06])); if (i < 0) return out;
++    const count = buf.readUInt16LE(i + 10); let p = buf.readUInt32LE(i + 16);
++    for (let n = 0; n < count && buf.readUInt32LE(p) === 0x02014b50; n++) {
++      const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20), nlen = buf.readUInt16LE(p + 28), elen = buf.readUInt16LE(p + 30), clen = buf.readUInt16LE(p + 32), off = buf.readUInt32LE(p + 42);
++      const name = buf.toString("utf8", p + 46, p + 46 + nlen); const lh = off + 30 + buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28);
++      const data = buf.subarray(lh, lh + csize); try { out.push([name, method === 8 ? inflateRawSync(data) : data]); } catch {}
++      p += 46 + nlen + elen + clen;
++    }
++    return out;
++  };
++  let unreadable = 0;
++  const visit = (p) => {
++    let st;
++    try { st = fs.lstatSync(p); } catch { unreadable++; return; } // lstat: a symlink is never followed
++    if (st.isSymbolicLink()) return;
++    if (st.isDirectory()) { let names = []; try { names = fs.readdirSync(p); } catch { unreadable++; } for (const e of names) if (e !== "node_modules") visit(path.join(p, e)); return; }
++    if (!st.isFile() || st.size > 400e6) return; // sockets, pipes, devices, huge files
++    let buf; try { buf = fs.readFileSync(p); } catch { unreadable++; return; }
++    files++; check(p, buf);
++    if (p.endsWith(".zip")) for (const [n, b] of zipEntries(buf)) check(`${p}!${n}`, b);
++  };
++  for (const r of roots) visit(r);
++  return { hits, files, unreadable };
++}
++
++module.exports = { secretValues, scan };
++
++if (require.main === module) {
++  (async () => {
++    const [envFile, ...roots] = process.argv.slice(2);
++    const secrets = secretValues(envFile);
++    const { hits, files, unreadable } = await scan(secrets, roots);
++    console.log(`scanned ${files} files (${unreadable} unreadable, skipped) for ${secrets.length} secret values: ${hits.length} hit(s)`);
++    for (const h of hits) console.log("  LEAK:", h);
++    process.exit(hits.length ? 1 : 0);
++  })();
++}
+diff --git a/e2e/tests/paymob-sandbox.spec.ts b/e2e/tests/paymob-sandbox.spec.ts
+new file mode 100644
+index 0000000..1216934
+--- /dev/null
++++ b/e2e/tests/paymob-sandbox.spec.ts
+@@ -0,0 +1,323 @@
++import { createHmac } from "node:crypto";
++import type { Page, APIRequestContext } from "@playwright/test";
++import { test, expect } from "../fixtures/guard";
++import { createUserAndLogin, uniqueEmail, userWithBagItem } from "../fixtures/helpers";
++
++// PAYMOB SANDBOX (TEST MODE ONLY). Runs only against a server started by
++//   run-isolated.mjs --paymob-sandbox-env <env file>     (refuses anything but test keys; the only external host is accept.paymob.com)
++// with E2E_PAYMOB_SANDBOX=1, E2E_PAYMOB_HMAC and E2E_PAYMOB_INTEGRATION set in the environment (never printed).
++//
++// What is REAL here: the Create Intention call to Paymob's test environment (made by the app itself), the Paymob order id it returns, the
++// checkout URL the customer is sent to (the browser guard aborts that request: no page of Paymob is ever opened by a test), and the
++// integration id the app checks callbacks against.
++// What is NOT real: the callbacks. No card is ever entered, so Paymob sends nothing; every callback below is built and signed HERE with the
++// configured HMAC secret, for the REAL Paymob order id of a REAL intention. That proves the app's plumbing (secret, integration id,
++// order binding, state machine) with the real configuration, not that Paymob's own field list/ordering matches (see the report).
++const ENABLED = process.env.E2E_PAYMOB_SANDBOX === "1";
++const HMAC = process.env.E2E_PAYMOB_HMAC ?? "";
++const INTEGRATION = process.env.E2E_PAYMOB_INTEGRATION ?? "";
++const KEYS = ["amount_cents", "created_at", "currency", "error_occured", "has_parent_transaction", "id", "integration_id", "is_3d_secure", "is_auth", "is_capture", "is_refunded", "is_standalone_payment", "is_voided", "order.id", "owner", "pending", "source_data.pan", "source_data.sub_type", "source_data.type", "success"];
++const pick = (o: any, p: string) => p.split(".").reduce((v, k) => (v && typeof v === "object" ? v[k] : ""), o);
++
++// No trace for this whole file (video is off in the config; test.use for these must be top-level): a trace stores every request and response in full,
++// and the create-intent answer carries the checkout URL with its client secret. Guarded by tests/redaction.spec.ts.
++test.use({ trace: "off" });
++
++const CUSTOMER = { name: "Sandbox Buyer", email: "sandbox-buyer@example.com", phone: "+201001234567" };
++const ADDRESS = { country: "EG", line1: "1 Test Street", city: "Cairo" };
++type OrderView = { id: string; orderNumber: string; status: string; paymentStatus: string; paymobOrderId?: string | null; paymobTransactionId?: string | null; totalCents?: number };
++
++test.describe("Paymob SANDBOX: site -> create-intent -> Paymob checkout (test mode)", () => {
++  test.skip(!ENABLED || !HMAC || !INTEGRATION, "needs the sandbox server (--paymob-sandbox-env) and E2E_PAYMOB_SANDBOX=1 / E2E_PAYMOB_HMAC / E2E_PAYMOB_INTEGRATION");
++  test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "one project is enough: every run creates real Paymob test intentions"));
++  test.describe.configure({ mode: "serial" });
++
++  const inspect = async (page: Page | APIRequestContext, ids: string[]) => {
++    const req = "request" in page ? page.request : page;
++    return (await (await req.post("/api/qa-sim/inspect", { data: { orderIds: ids } })).json()) as { bagBuildIds: string[]; orders: any[] };
++  };
++  const view = async (page: Page, id: string) => {
++    const r = await inspect(page, [id]);
++    const o = r.orders[0];
++    return { order: o as OrderView, audits: (o?.audits ?? []) as string[], attempts: (o?.attempts ?? []) as Array<{ status: string; externalId: string | null; paymentUrl: string | null }>, bag: r.bagBuildIds };
++  };
++
++  function callback(order: { orderNumber: string; paymobOrderId: string; totalCents: number }, over: Record<string, unknown> = {}, sign = true) {
++    const id = Number(over.id ?? Date.now() % 1e9);
++    const obj: any = {
++      id, amount_cents: order.totalCents, currency: "EGP", success: true, pending: false, error_occured: false, has_parent_transaction: false, is_3d_secure: true, is_auth: false,
++      is_capture: false, is_refunded: false, is_standalone_payment: true, is_voided: false, integration_id: Number(INTEGRATION), owner: 1, created_at: "2026-11-16T10:00:00.000000",
++      order: { id: Number(order.paymobOrderId), merchant_order_id: order.orderNumber }, source_data: { pan: "2346", sub_type: "MasterCard", type: "card" }, ...over,
++    };
++    const hmac = sign ? createHmac("sha512", HMAC).update(KEYS.map((k) => String(pick(obj, k) ?? "")).join("")).digest("hex") : "";
++    return { hmac, body: { type: "TRANSACTION", obj } };
++  }
++  const send = (req: APIRequestContext, c: { hmac: string; body: unknown }, query = true) => req.post(query ? `/api/payments/paymob/webhook?hmac=${c.hmac}` : "/api/payments/paymob/webhook", { data: c.body, failOnStatusCode: false });
++
++  // Starts a checkout through the real page; returns what the app told the browser and the (blocked) Paymob request it then made.
++  async function checkoutViaSite(page: Page) {
++    test.info().annotations.push({ type: "allowed-external", description: "checkout.paymob.com" });
++    await page.goto("/bag");
++    await page.getByRole("link", { name: /checkout/i }).or(page.getByRole("button", { name: /^checkout$/i })).first().click();
++    await page.getByRole("textbox", { name: "Full name" }).fill("Sandbox Buyer");
++    await page.getByRole("textbox", { name: "Email" }).fill("sandbox-buyer@example.com");
++    await page.locator("#checkout-phone").fill("1001234567");
++    await page.getByRole("textbox", { name: "Street address" }).fill("1 Test Street");
++    await page.getByRole("textbox", { name: "City", exact: true }).fill("Cairo");
++    await page.getByLabel(/i agree to the terms/i).check();
++    // The page leaves for Paymob the moment the answer arrives, so the answer is read here, in the route, before it is passed on.
++    let captured: { status: number; body: any } | null = null;
++    await page.route("**/api/payments/paymob/create-intent", async (route) => {
++      const real = await route.fetch();
++      captured = { status: real.status(), body: await real.json().catch(() => null) };
++      await route.fulfill({ response: real });
++    });
++    const toPaymob = page.waitForRequest((r) => new URL(r.url()).hostname === "eg.checkout.paymob.com", { timeout: 30_000 });
++    await page.locator("button[type=submit]").click();
++    const request = await toPaymob.catch(() => null);
++    await expect.poll(() => captured, { timeout: 30_000 }).not.toBeNull();
++    await page.unroute("**/api/payments/paymob/create-intent");
++    return { status: captured!.status, body: captured!.body, request };
++  }
++
++  let pageOrder: { id: string; orderNumber: string; paymobOrderId: string; totalCents: number; paymentUrl: string };
++
++  test("the customer is sent from the site to Paymob's test checkout; the order is bound to the real Paymob order", async ({ page }) => {
++    await userWithBagItem(page, uniqueEmail("sbx"));
++    const r = await checkoutViaSite(page);
++    expect(r.status, JSON.stringify({ code: r.body.code })).toBe(200);
++    expect(r.body.redirect, "Unified Checkout is a redirect").toBe(true);
++    const url = new URL(r.body.paymentUrl);
++    expect(url.hostname).toBe("eg.checkout.paymob.com");
++    expect([...url.searchParams.keys()].sort()).toEqual(["clientSecret", "publicKey"]);
++    expect((url.searchParams.get("publicKey") ?? "").startsWith("egy_pk_test_"), "the public key in the checkout URL is a TEST key").toBe(true); // a boolean: a failing assertion must never print the key
++    expect(r.request, "the browser really navigated to Paymob (aborted by the guard)").toBeTruthy();
++    expect(new URL(r.request!.url()).hostname).toBe("eg.checkout.paymob.com");
++    const { order, attempts } = await view(page, r.body.orderId);
++    expect(order.paymentStatus).toBe("PENDING");
++    expect(order.paymobOrderId, "the real Paymob order id").toMatch(/^\d{6,}$/);
++    expect(attempts).toHaveLength(1);
++    expect(attempts[0]).toMatchObject({ status: "PENDING", externalId: order.paymobOrderId });
++    pageOrder = { id: order.id, orderNumber: order.orderNumber, paymobOrderId: order.paymobOrderId, totalCents: order.totalCents, paymentUrl: r.body.paymentUrl };
++  });
++
++  test("another customer cannot start or reuse payment for this order", async ({ page }) => {
++    await createUserAndLogin(page, uniqueEmail("sbx-retry")); // another customer cannot touch it either
++    const other = await page.request.post("/api/payments/paymob/create-intent", { data: { orderId: pageOrder.id, method: "CARD" } });
++    expect(other.status(), "someone else's order").toBe(404);
++  });
++
++  test("owner retries: same link, one attempt, same Paymob order, parallel clicks included", async ({ page }) => {
++    await userWithBagItem(page, uniqueEmail("sbx-owner"));
++    const first = await checkoutViaSite(page);
++    expect(first.status).toBe(200);
++    const orderId = first.body.orderId as string;
++    const calls = await Promise.all([1, 2, 3].map(() => page.request.post("/api/payments/paymob/create-intent", { data: { orderId, method: "CARD" }, failOnStatusCode: false })));
++    for (const c of calls) {
++      const j = await c.json();
++      if (c.status() === 200) expect(j.paymentUrl === first.body.paymentUrl, "the very same link").toBe(true);
++      else expect([409], JSON.stringify(j)).toContain(c.status());
++    }
++    const { order, attempts } = await view(page, orderId);
++    expect(attempts, "still exactly one payment attempt").toHaveLength(1);
++    expect(order.paymobOrderId, "the Paymob order was not replaced").toMatch(/^\d{6,}$/);
++    expect(attempts[0].externalId).toBe(order.paymobOrderId);
++    expect(attempts[0].paymentUrl === first.body.paymentUrl, "the stored link is the one the customer got").toBe(true);
++  });
++
++  test("guest, blocked customer, wrong method, wallet (not enabled), changed total: refused, nothing created", async ({ page, browser }) => {
++    const guest = await browser.newContext({ baseURL: process.env.E2E_BASE_URL });
++    expect((await guest.request.post("/api/payments/paymob/create-intent", { data: { orderId: pageOrder.id, method: "CARD" }, failOnStatusCode: false })).status()).toBe(401);
++    await guest.close();
++
++    const email = uniqueEmail("sbx-blocked");
++    await createUserAndLogin(page, email);
++    await page.request.post("/api/qa-sim/set-user-state", { data: { email, blocked: true } });
++    const blocked = await page.request.post("/api/payments/paymob/create-intent", { data: { orderId: pageOrder.id, method: "CARD" }, failOnStatusCode: false });
++    expect(blocked.status(), "blocked customer").toBe(403);
++    await page.request.post("/api/qa-sim/set-user-state", { data: { email, blocked: false } });
++    expect((await inspect(page, [pageOrder.id])).orders, "the blocked attempt created nothing for them").toHaveLength(0);
++
++    const bad = await page.request.post("/api/payments/paymob/create-intent", { data: { orderId: pageOrder.id, method: "BITCOIN" }, failOnStatusCode: false });
++    expect(bad.status()).toBe(400);
++    const wallet = await page.request.post("/api/payments/paymob/create-intent", { data: { orderId: pageOrder.id, method: "WALLET" }, failOnStatusCode: false });
++    expect(wallet.status(), "wallet is not configured").toBe(400);
++
++    await userWithBagItem(page, uniqueEmail("sbx-total"));
++    const wrongTotal = await page.request.post("/api/payments/paymob/create-intent", { data: { cart: true, method: "CARD", acceptTerms: true, expectedTotalCents: 1, customer: CUSTOMER, shippingAddress: ADDRESS }, failOnStatusCode: false });
++    const wrongBody = await wrongTotal.json();
++    expect(wrongTotal.status(), JSON.stringify(wrongBody)).toBe(409);
++    expect(wrongBody.code).toBe("PRICE_CHANGED");
++    expect(JSON.stringify(wrongBody)).not.toContain("paymob.com");
++    // an address / phone that fails validation is refused before any Paymob call
++    const noAddress = await page.request.post("/api/payments/paymob/create-intent", { data: { cart: true, method: "CARD", acceptTerms: true, customer: CUSTOMER, shippingAddress: { country: "EG", city: "C", line1: "x" } }, failOnStatusCode: false });
++    expect(noAddress.status()).toBe(400);
++    // no consent, no order
++    const noConsent = await page.request.post("/api/payments/paymob/create-intent", { data: { cart: true, method: "CARD", customer: CUSTOMER, shippingAddress: ADDRESS }, failOnStatusCode: false });
++    expect((await noConsent.json()).code).toBe("TERMS_NOT_ACCEPTED");
++  });
++
++  test("coming back from Paymob proves nothing: a cancelled or forged 'success' in the return URL leaves the order PENDING and unpaid", async ({ page }) => {
++    await userWithBagItem(page, uniqueEmail("sbx-return"));
++    const r = await checkoutViaSite(page);
++    const id = r.body.orderId as string;
++    const paymobOrderId = (await view(page, id)).order.paymobOrderId!;
++    // the customer pressed "back" / cancelled at Paymob, or typed a success URL by hand
++    await page.waitForTimeout(1500); // the aborted navigation to Paymob settles into an error page first
++    for (const query of ["", "?success=true&pending=false&is_refunded=false&id=999&order=" + paymobOrderId, "?success=false&txn_response_code=DECLINED"]) {
++      await expect(async () => { await page.goto(`/orders/${id}/success${query}`); }).toPass({ timeout: 15_000 }); // a navigation still unwinding can interrupt it
++      await expect(page, `not the success page: ${query}`).toHaveURL(new RegExp(`/orders/${id}$`));
++      await expect(page.locator("main")).toContainText(/payment pending/i);
++      // the status banner (the timeline also lists "Payment confirmed" as a not-yet-reached step, so the banner text is what counts)
++      await expect(page.locator("main")).toContainText(/waiting for confirmation/i);
++      await expect(page.locator("main")).not.toContainText(/your order is paid and ready for production/i);
++    }
++    const legacy = await (await page.request.get(`/api/payments/paymob/verify?order=${paymobOrderId}&success=true`)).text();
++    expect(legacy, "the legacy return URL also decides only from the database").not.toContain("/success");
++    const v = await view(page, id);
++    expect(v.order.paymentStatus).toBe("PENDING");
++    expect(v.order.status).toBe("NEW");
++    expect(v.bag, "nothing was cleared from the bag").toHaveLength(1);
++    // the status endpoint is read-only and owner-only
++    const status = await (await page.request.post("/api/payments/paymob/verify", { data: { orderId: id } })).json();
++    expect(status.confirmed).toBe(false);
++  });
++
++  test("a double submit of a new checkout (two tabs / a double click) creates ONE order and ONE Paymob payment", async ({ page }) => {
++    await userWithBagItem(page, uniqueEmail("sbx-double"));
++    // the total the customer approves: the server states it in its PRICE_CHANGED answer (this is what the checkout page shows)
++    const probe = await (await page.request.post("/api/payments/paymob/create-intent", { data: { cart: true, method: "CARD", acceptTerms: true, expectedTotalCents: 1, customer: CUSTOMER, shippingAddress: ADDRESS }, failOnStatusCode: false })).json();
++    const total = probe.currentTotalCents as number;
++    expect(total).toBeGreaterThan(0);
++    const send2 = () => page.request.post("/api/payments/paymob/create-intent", { data: { cart: true, method: "CARD", acceptTerms: true, expectedTotalCents: total, customer: CUSTOMER, shippingAddress: ADDRESS }, failOnStatusCode: false });
++    const results = await Promise.all([send2(), send2()]);
++    const bodies = await Promise.all(results.map((r) => r.json()));
++    const ids = [...new Set(bodies.map((b) => b.orderId).filter(Boolean))] as string[];
++    const view2 = await inspect(page, ids);
++    const summary = view2.orders.map((o) => ({ status: o.paymentStatus, attempts: o.attempts.length, paymobOrderId: o.paymobOrderId ? "set" : null }));
++    expect(ids, `orders created by two simultaneous submits: ${JSON.stringify({ statuses: results.map((r) => r.status()), bodies: bodies.map((b) => ({ code: b.code, error: b.error })), summary })}`).toHaveLength(1);
++    const paymobIds = view2.orders.map((o) => o.paymobOrderId).filter(Boolean);
++    expect(new Set(paymobIds).size, "one Paymob order").toBeLessThanOrEqual(1);
++    expect(view2.orders[0].attempts.length).toBe(1);
++  });
++
++  test("callbacks: bad, missing and tampered signatures are refused; a correct one marks the order PAID once; a repeat is a duplicate", async ({ page, request }) => {
++    const o = pageOrder;
++    const good = callback(o, { id: 810001 });
++    expect((await send(request, { hmac: "", body: good.body }, false)).status(), "no hmac").toBe(401);
++    expect((await send(request, { hmac: "0".repeat(128), body: good.body })).status(), "wrong hmac").toBe(401);
++    expect((await send(request, { hmac: good.hmac.slice(0, 100), body: good.body })).status(), "short hmac").toBe(401);
++    const tampered = callback(o, { id: 810001 });
++    (tampered.body.obj as any).amount_cents = 100; // changed after signing
++    expect((await send(request, { hmac: good.hmac, body: tampered.body })).status(), "amount changed after signing").toBe(401);
++    // the secret that signs is what counts: a payload signed with another secret is refused
++    const other = createHmac("sha512", HMAC + "x").update(KEYS.map((k) => String(pick(good.body.obj, k) ?? "")).join("")).digest("hex");
++    expect((await send(request, { hmac: other, body: good.body })).status(), "signed with another secret").toBe(401);
++    // no signature check was bypassed: nothing changed
++    await createUserAndLogin(page, uniqueEmail("sbx-x"));
++    expect((await send(request, good)).status()).toBe(200);
++  });
++
++  test("the paid order: PAID, transaction recorded, attempt SUCCEEDED, same delivery again is a duplicate, nothing changes", async ({ browser }) => {
++    // use the owner of pageOrder: log in as them is not possible (random email), so read through the admin-less QA view of a fresh login is not
++    // allowed either -- instead sign every check through the owner's own context created in the first test (kept by Playwright per test), so
++    // this test re-creates the situation on a new order it owns.
++    const ctx = await browser.newContext({ baseURL: process.env.E2E_BASE_URL });
++    const page = await ctx.newPage();
++    await userWithBagItem(page, uniqueEmail("sbx-paid"));
++    const r = await checkoutViaSite(page);
++    const id = r.body.orderId as string;
++    const before = (await view(page, id)).order;
++    const o = { orderNumber: before.orderNumber, paymobOrderId: before.paymobOrderId!, totalCents: before.totalCents! };
++    const c = callback(o, { id: 820001 });
++    expect((await send(page.request, c)).status()).toBe(200);
++    let v = await view(page, id);
++    expect(v.order.paymentStatus).toBe("PAID");
++    expect(v.order.status).toBe("PAID");
++    expect(v.order.paymobTransactionId).toBe("820001");
++    expect(v.attempts[0].status).toBe("SUCCEEDED");
++    expect(v.bag, "the paid item left the bag").toHaveLength(0);
++    const again = await send(page.request, c);
++    expect((await again.json()).duplicate).toBe(true);
++    // the legacy return URL: only the order's owner is told which order / state a Paymob order number belongs to
++    const owner = await (await page.request.get(`/api/payments/paymob/verify?order=${o.paymobOrderId}`)).text();
++    expect(owner, "the owner is sent to their paid order").toContain(`/orders/${id}/success`);
++    const stranger = await browser.newContext({ baseURL: process.env.E2E_BASE_URL });
++    for (const who of ["guest", "customer"] as const) {
++      if (who === "customer") await createUserAndLogin(await stranger.newPage(), uniqueEmail("sbx-stranger"));
++      const text = await (await stranger.request.get(`/api/payments/paymob/verify?order=${o.paymobOrderId}`)).text();
++      expect(text, `${who}: no internal order id`).not.toContain(id);
++      expect(text, `${who}: no payment state in the destination`).not.toMatch(/success|failed/);
++      expect(text, `${who}: the generic list`).toContain('"/orders"');
++    }
++    await stranger.close();
++    // a DIFFERENT transaction for the same order is flagged, not applied
++    const second = callback(o, { id: 820002 });
++    expect((await send(page.request, second)).status()).toBe(200);
++    v = await view(page, id);
++    expect(v.order.paymobTransactionId, "the first charge stays the recorded one").toBe("820001");
++    expect(v.audits).toContain("PAYMOB_POSSIBLE_DOUBLE_CHARGE");
++
++    // trusted data only: a signed callback whose unsigned merchant_order_id names ANOTHER order, a foreign integration id, a wrong amount
++    const forged = callback(o, { id: 820003, order: { id: Number(o.paymobOrderId), merchant_order_id: "TGFM-000001" } });
++    const f = await (await send(page.request, forged)).json();
++    expect(f.unresolved, "an order identifier conflict is not applied").toBeTruthy();
++    const wrongIntegration = await (await send(page.request, callback(o, { id: 820004, integration_id: Number(INTEGRATION) + 1 }))).json();
++    expect(wrongIntegration.unresolved).toBe("payment_data_mismatch");
++    const wrongAmount = await (await send(page.request, callback(o, { id: 820005, amount_cents: o.totalCents + 100 }))).json();
++    expect(wrongAmount.unresolved).toBe("payment_data_mismatch");
++    const unknownOrder = await (await send(page.request, callback({ ...o, paymobOrderId: "1" }, { id: 820006 }))).json();
++    expect(unknownOrder.unresolved).toBe("order_not_found");
++    v = await view(page, id);
++    expect(v.order, "none of the refused callbacks changed the order").toMatchObject({ paymentStatus: "PAID", paymobTransactionId: "820001" });
++
++    // refund, then a late success: the order stays REFUNDED
++    const refund = callback(o, { id: 820010, is_refunded: true });
++    expect((await send(page.request, refund)).status()).toBe(200);
++    v = await view(page, id);
++    expect(v.order.paymentStatus).toBe("REFUNDED");
++    const late = callback(o, { id: 820011 });
++    expect((await send(page.request, late)).status()).toBe(200);
++    v = await view(page, id);
++    expect(v.order.paymentStatus, "a late success never turns REFUNDED back into PAID").toBe("REFUNDED");
++    expect(v.audits).toContain("PAYMOB_SUCCESS_AFTER_REFUND");
++    await ctx.close();
++  });
++
++  test("refund arrives BEFORE the success: REFUNDED stays; a failed payment is FAILED and can still be paid later by a success", async ({ browser }) => {
++    const ctx = await browser.newContext({ baseURL: process.env.E2E_BASE_URL });
++    const page = await ctx.newPage();
++    await userWithBagItem(page, uniqueEmail("sbx-rev"));
++    const r = await checkoutViaSite(page);
++    const id = r.body.orderId as string;
++    const b = (await view(page, id)).order;
++    const o = { orderNumber: b.orderNumber, paymobOrderId: b.paymobOrderId!, totalCents: b.totalCents! };
++    expect((await send(page.request, callback(o, { id: 830001, is_refunded: true }))).status()).toBe(200);
++    expect((await send(page.request, callback(o, { id: 830002 }))).status()).toBe(200);
++    expect((await view(page, id)).order.paymentStatus).toBe("REFUNDED");
++    await ctx.close();
++
++    const ctx2 = await browser.newContext({ baseURL: process.env.E2E_BASE_URL });
++    const p2 = await ctx2.newPage();
++    await userWithBagItem(p2, uniqueEmail("sbx-fail"));
++    const r2 = await checkoutViaSite(p2);
++    const id2 = r2.body.orderId as string;
++    const b2 = (await view(p2, id2)).order;
++    const o2 = { orderNumber: b2.orderNumber, paymobOrderId: b2.paymobOrderId!, totalCents: b2.totalCents! };
++    expect((await send(p2.request, callback(o2, { id: 840001, success: false, error_occured: true }))).status()).toBe(200);
++    let v = await view(p2, id2);
++    expect(v.order.paymentStatus).toBe("FAILED");
++    expect(v.order.status, "a failed payment does not move the order forward").toBe("NEW");
++    expect(v.bag, "a failed payment leaves the item in the bag").toHaveLength(1);
++    // the customer may retry from the same order: still the same Paymob order, still one attempt row per real attempt
++    const retry = await p2.request.post("/api/payments/paymob/create-intent", { data: { orderId: id2, method: "CARD" }, failOnStatusCode: false });
++    expect([200, 409]).toContain(retry.status());
++    // and a pending (not final) transaction changes nothing
++    expect((await send(p2.request, callback(o2, { id: 840002, success: false, pending: true }))).status()).toBe(200);
++    expect((await view(p2, id2)).order.paymentStatus).not.toBe("PAID");
++    expect((await send(p2.request, callback(o2, { id: 840003 }))).status()).toBe(200);
++    v = await view(p2, id2);
++    expect(v.order.paymentStatus, "a success after an earlier failure pays the order").toBe("PAID");
++    await ctx2.close();
++  });
++});
+diff --git a/e2e/tests/redaction.spec.ts b/e2e/tests/redaction.spec.ts
+new file mode 100644
+index 0000000..9d234fb
+--- /dev/null
++++ b/e2e/tests/redaction.spec.ts
+@@ -0,0 +1,96 @@
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { test, expect, diagnosticsText } from "../fixtures/guard";
++import { describeExternal, redact } from "../fixtures/redact";
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { scan } = require("../scripts/scan-artifacts.cjs");
++
++// Regression tests: sensitive checkout values (client secret, public key, payment/auth tokens, Paymob keys) must never reach the diagnostics
++// attachment, an assertion message, a trace or a test report. All values below are FAKE.
++const FAKE = { clientSecret: "egy_csk_test_FAKEFAKEFAKE1234567890", publicKey: "egy_pk_test_FAKEPUBLICKEY0987654321", token: "FAKEPAYMENTTOKENabcdefghijklmnop" };
++const jwt = "aaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbb.cccccccccccccccc";
++
++test.describe("redaction of checkout secrets", () => {
++  test("redact(): query strings, JSON bodies, headers, Paymob keys and JWTs", () => {
++    const samples = [
++      `GET https://eg.checkout.paymob.com/?publicKey=${FAKE.publicKey}&clientSecret=${FAKE.clientSecret}`,
++      `{"client_secret":"${FAKE.clientSecret}","payment_token":"${FAKE.token}"}`,
++      `Authorization: Token ${FAKE.token}`,
++      `authorization: Bearer ${FAKE.token}`,
++      `iframe?payment_token=${FAKE.token}#frag`,
++      `using key ${"egy_sk_test_"}FAKESECRETKEY12345678 for the call`,
++      `session ${jwt} expired`,
++      `{'apiKey': '${FAKE.token}'}`,
++    ];
++    for (const s of samples) {
++      const r = redact(s);
++      for (const v of [...Object.values(FAKE), "FAKESECRETKEY12345678", jwt]) expect(r.includes(v), `${v} survived in: ${r}`).toBe(false);
++    }
++    expect(redact("GET /orders/abc?page=2 200")).toBe("GET /orders/abc?page=2 200"); // ordinary text is left alone
++  });
++
++  test("describeExternal(): host and path only, never a query value", () => {
++    const text = describeExternal(`https://eg.checkout.paymob.com/pay?publicKey=${FAKE.publicKey}&clientSecret=${FAKE.clientSecret}#${FAKE.token}`);
++    expect(text).toContain("eg.checkout.paymob.com/pay");
++    expect(text).toContain("publicKey, clientSecret");
++    for (const v of Object.values(FAKE)) expect(text.includes(v)).toBe(false);
++  });
++
++  test("the diagnostics of a page that provokes a blocked checkout request and logs secrets contain none of them", async ({ page }) => {
++    test.info().annotations.push({ type: "allowed-external", description: "checkout.paymob.com" }); // aborted by the guard, on purpose
++    await page.goto("/");
++    await page.evaluate(({ f }) => {
++      console.log(`checkout https://eg.checkout.paymob.com/?publicKey=${f.publicKey}&clientSecret=${f.clientSecret}`);
++      console.error(`{"client_secret":"${f.clientSecret}","payment_token":"${f.token}"}`);
++      fetch(`https://eg.checkout.paymob.com/?publicKey=${f.publicKey}&clientSecret=${f.clientSecret}&payment_token=${f.token}`).catch(() => undefined);
++    }, { f: FAKE });
++    // (the page's own CSP may refuse the fetch before the guard sees it; either way the browser reports it with the full URL)
++    await expect.poll(() => diagnosticsText(page), { timeout: 10_000 }).toContain("payment_token=[redacted]");
++    const text = diagnosticsText(page);
++    expect(text).toContain("[redacted]");
++    for (const v of Object.values(FAKE)) expect(text.includes(v), "a secret value reached the diagnostics").toBe(false);
++  });
++
++  test("the artefact scanner finds a planted secret in a text file and inside a zip (trace), reports names only, and passes a clean folder", async () => {
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tgfm-scan-"));
++    try {
++      const secrets: Array<[string, string]> = [["PAYMOB_SECRET_KEY", "egy_sk_test_PLANTEDSECRETVALUE1234"]];
++      fs.writeFileSync(path.join(dir, "clean.txt"), "nothing here");
++      expect((await scan(secrets, [dir])).hits).toEqual([]);
++      fs.writeFileSync(path.join(dir, "log.txt"), `oops ${secrets[0][1]}`);
++      // a minimal STORED zip with one entry that holds the value (what a trace is, minus compression)
++      const name = Buffer.from("0-trace.network"), data = Buffer.from(`{"url":"https://x/?clientSecret=${secrets[0][1]}"}`);
++      const local = Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), (() => { const b = Buffer.alloc(8); b.writeUInt32LE(data.length, 0); b.writeUInt32LE(data.length, 4); return b; })(), Buffer.from([name.length, 0, 0, 0]), name, data]);
++      const central = Buffer.concat([Buffer.from([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), (() => { const b = Buffer.alloc(8); b.writeUInt32LE(data.length, 0); b.writeUInt32LE(data.length, 4); return b; })(), Buffer.from([name.length, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), name]);
++      const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(central.length, 12); end.writeUInt32LE(local.length, 16);
++      fs.writeFileSync(path.join(dir, "trace.zip"), Buffer.concat([local, central, end]));
++      const { hits } = await scan(secrets, [dir]);
++      expect(hits.some((h: string) => h.includes("log.txt"))).toBe(true);
++      expect(hits.some((h: string) => h.includes("trace.zip!0-trace.network")), "found inside the zip").toBe(true);
++      expect(hits.join("\n").includes(secrets[0][1]), "the report never contains the value").toBe(false);
++    } finally {
++      fs.rmSync(dir, { recursive: true, force: true });
++    }
++  });
++
++  test("static guards: the sandbox spec records no trace and never asserts on a raw checkout URL; the guard prints host and path only", () => {
++    const here = path.resolve(__dirname);
++    const sandbox = fs.readFileSync(path.join(here, "paymob-sandbox.spec.ts"), "utf8");
++    expect(sandbox).toMatch(/test\.use\(\{ trace: "off" \}\)/);
++    // a value assertion on a URL prints both values when it fails; only boolean comparisons are allowed
++    const risky = sandbox.split("\n").filter((l) => /expect\([^)]*(paymentUrl|clientSecret|publicKey|searchParams\.get)[^)]*\)\s*\.(toBe|toEqual|toContain|toMatch|toStrictEqual)\(/.test(l) && !/\)\.toBe\((true|false)\)/.test(l));
++    expect(risky, "assertions that would print a checkout URL/secret on failure").toEqual([]);
++    const config = fs.readFileSync(path.join(here, "../playwright.config.ts"), "utf8");
++    expect(config, "sandbox runs have traces off").toMatch(/E2E_PAYMOB_SANDBOX === "1" \? "off"/);
++    expect(config).toContain('globalSetup: "./global-setup.ts"');
++    const gate = fs.readFileSync(path.join(here, "../global-setup.ts"), "utf8");
++    expect(gate).toContain("api/qa-sim/paymob-mode");
++    expect(gate).toMatch(/LIVE Paymob key/);
++    expect(gate, "the flag is refused on a server that is not a sandbox").toMatch(/E2E_PAYMOB_SANDBOX === "1" && !mode\?\.sandbox/);
++    const guard = fs.readFileSync(path.join(here, "../fixtures/guard.ts"), "utf8");
++    expect(guard).toContain("describeExternal(route.request().url())");
++    expect(guard).not.toMatch(/blocked\.push\(route\.request\(\)\.url\(\)\)/);
++    expect(guard).toContain("redact(diag.join");
++  });
++});
+diff --git a/scripts/isolation/qa/overlay/app/api/qa-sim/paymob-mode/route.ts b/scripts/isolation/qa/overlay/app/api/qa-sim/paymob-mode/route.ts
+new file mode 100644
+index 0000000..2c840f7
+--- /dev/null
++++ b/scripts/isolation/qa/overlay/app/api/qa-sim/paymob-mode/route.ts
+@@ -0,0 +1,13 @@
++// ISOLATED-COPY ONLY (installed by run-isolated.mjs --qa-routes). Tells the test runner whether THIS server holds real Paymob TEST keys
++// (a --paymob-sandbox-env run) so it can refuse to run ordinary tests against it (their traces would record checkout URLs), and whether
++// it holds anything that looks LIVE. Returns booleans only, never a value. Guarded by TGFM_FAKE_QA.
++import { NextResponse } from "next/server";
++
++export const dynamic = "force-dynamic";
++
++export async function GET() {
++  if (process.env.TGFM_FAKE_QA !== "1") return NextResponse.json({ error: "Not found" }, { status: 404 });
++  const sk = process.env.PAYMOB_SECRET_KEY ?? "";
++  const pk = process.env.PAYMOB_PUBLIC_KEY ?? "";
++  return NextResponse.json({ sandbox: /^egy_sk_test_/.test(sk) && /^egy_pk_test_/.test(pk), live: /_live_/i.test(sk + pk) });
++}

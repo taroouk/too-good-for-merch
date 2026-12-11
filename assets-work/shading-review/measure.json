@@ -1,0 +1,610 @@
+[
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat white (white bg)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 3.78,
+    "foldDepthRatio": 2.55,
+    "followsClothCorr": 0.87,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 14.83,
+    "grainPctOfPrint": 5.91,
+    "meanRgbShift": [
+      -7,
+      -7,
+      -7
+    ],
+    "meanLumShiftPct": -1.5
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat white (white bg)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 0.25,
+    "foldDepthRatio": 0.17,
+    "followsClothCorr": 0.62,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 4.22,
+    "grainPctOfPrint": 1.66,
+    "meanRgbShift": [
+      -2,
+      -2,
+      -2
+    ],
+    "meanLumShiftPct": -0.1
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat red (transparent png fill)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 7.17,
+    "foldDepthRatio": 4.83,
+    "followsClothCorr": 0.96,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 11.45,
+    "grainPctOfPrint": 9.98,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 4.1
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat red (transparent png fill)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 1.09,
+    "foldDepthRatio": 0.73,
+    "followsClothCorr": 0.48,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 3.56,
+    "grainPctOfPrint": 3.15,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 2.6
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat black",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 16.23,
+    "foldDepthRatio": 10.92,
+    "followsClothCorr": 0.85,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 4.23,
+    "grainPctOfPrint": 21.63,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 15.1
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat black",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 2.99,
+    "foldDepthRatio": 2.01,
+    "followsClothCorr": 0.42,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 1.49,
+    "grainPctOfPrint": 8.01,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 9.7
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat light grey",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 6.78,
+    "foldDepthRatio": 4.57,
+    "followsClothCorr": 0.96,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 20.8,
+    "grainPctOfPrint": 9.29,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 3.2
+  },
+  {
+    "garment": "WHITE FULL_FRONT",
+    "art": "flat light grey",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 71824,
+    "clothFoldDepthPct": 1.49,
+    "printFoldDepthPct": 0.86,
+    "foldDepthRatio": 0.58,
+    "followsClothCorr": 0.48,
+    "clothFineGrainStd": 5.44,
+    "fineBlotchStd": 5.99,
+    "grainPctOfPrint": 2.71,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 1.9
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat white (white bg)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 0.27,
+    "foldDepthRatio": 1.17,
+    "followsClothCorr": 0.74,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 15.97,
+    "grainPctOfPrint": 6.27,
+    "meanRgbShift": [
+      -6,
+      -6,
+      -6
+    ],
+    "meanLumShiftPct": 0
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat white (white bg)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 0,
+    "foldDepthRatio": 0,
+    "followsClothCorr": null,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 0.9,
+    "grainPctOfPrint": 0.35,
+    "meanRgbShift": [
+      0,
+      0,
+      0
+    ],
+    "meanLumShiftPct": 0
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat red (transparent png fill)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 1.67,
+    "foldDepthRatio": 7.14,
+    "followsClothCorr": 0.86,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 9.13,
+    "grainPctOfPrint": 7.8,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 6.2
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat red (transparent png fill)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 0.4,
+    "foldDepthRatio": 1.7,
+    "followsClothCorr": 0.37,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 0.46,
+    "grainPctOfPrint": 0.41,
+    "meanRgbShift": [
+      0,
+      0,
+      0
+    ],
+    "meanLumShiftPct": 1.4
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat black",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 3.65,
+    "foldDepthRatio": 15.6,
+    "followsClothCorr": 0.83,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 2.38,
+    "grainPctOfPrint": 12.07,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 15.8
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat black",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 0,
+    "foldDepthRatio": 0,
+    "followsClothCorr": null,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 0.02,
+    "grainPctOfPrint": 0.12,
+    "meanRgbShift": [
+      0,
+      0,
+      0
+    ],
+    "meanLumShiftPct": 0
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat light grey",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 1.32,
+    "foldDepthRatio": 5.64,
+    "followsClothCorr": 0.9,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 17.31,
+    "grainPctOfPrint": 7.6,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 4.9
+  },
+  {
+    "garment": "WHITE FULL_BACK",
+    "art": "flat light grey",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 101761,
+    "clothFoldDepthPct": 0.23,
+    "printFoldDepthPct": 0.1,
+    "foldDepthRatio": 0.43,
+    "followsClothCorr": 0.27,
+    "clothFineGrainStd": 5.22,
+    "fineBlotchStd": 0.91,
+    "grainPctOfPrint": 0.42,
+    "meanRgbShift": [
+      0,
+      0,
+      0
+    ],
+    "meanLumShiftPct": 0.9
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat white (white bg)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 1.91,
+    "foldDepthRatio": 0.17,
+    "followsClothCorr": 0.64,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 12.7,
+    "grainPctOfPrint": 5.02,
+    "meanRgbShift": [
+      -8,
+      -8,
+      -8
+    ],
+    "meanLumShiftPct": -0.7
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat white (white bg)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 0.24,
+    "foldDepthRatio": 0.02,
+    "followsClothCorr": 0.5,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 7.1,
+    "grainPctOfPrint": 2.79,
+    "meanRgbShift": [
+      -4,
+      -4,
+      -4
+    ],
+    "meanLumShiftPct": -0.1
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat red (transparent png fill)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 6.83,
+    "foldDepthRatio": 0.62,
+    "followsClothCorr": 0.99,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 11.41,
+    "grainPctOfPrint": 9.73,
+    "meanRgbShift": [
+      -1,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 6.4
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat red (transparent png fill)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 1.95,
+    "foldDepthRatio": 0.18,
+    "followsClothCorr": 0.62,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 6.08,
+    "grainPctOfPrint": 5.29,
+    "meanRgbShift": [
+      0,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 4.3
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat black",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 19.7,
+    "foldDepthRatio": 1.79,
+    "followsClothCorr": 0.96,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 5.06,
+    "grainPctOfPrint": 24.54,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 21.3
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat black",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 4.58,
+    "foldDepthRatio": 0.42,
+    "followsClothCorr": 0.58,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 1.86,
+    "grainPctOfPrint": 10.07,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 8.4
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat light grey",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 6.27,
+    "foldDepthRatio": 0.57,
+    "followsClothCorr": 0.98,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 20.83,
+    "grainPctOfPrint": 9.12,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 5.3
+  },
+  {
+    "garment": "BLACK FULL_FRONT",
+    "art": "flat light grey",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 269361,
+    "clothFoldDepthPct": 11,
+    "printFoldDepthPct": 1.79,
+    "foldDepthRatio": 0.16,
+    "followsClothCorr": 0.66,
+    "clothFineGrainStd": 4.81,
+    "fineBlotchStd": 10.83,
+    "grainPctOfPrint": 4.82,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 3.5
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat white (white bg)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 3.61,
+    "foldDepthRatio": 0.14,
+    "followsClothCorr": 0.85,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 16.43,
+    "grainPctOfPrint": 6.56,
+    "meanRgbShift": [
+      -8,
+      -8,
+      -8
+    ],
+    "meanLumShiftPct": -1.8
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat white (white bg)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 0.87,
+    "foldDepthRatio": 0.03,
+    "followsClothCorr": 0.6,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 7.1,
+    "grainPctOfPrint": 2.8,
+    "meanRgbShift": [
+      -4,
+      -4,
+      -4
+    ],
+    "meanLumShiftPct": -0.7
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat red (transparent png fill)",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 6.89,
+    "foldDepthRatio": 0.26,
+    "followsClothCorr": 0.98,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 12.12,
+    "grainPctOfPrint": 10.66,
+    "meanRgbShift": [
+      0,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 3.2
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat red (transparent png fill)",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 2.04,
+    "foldDepthRatio": 0.08,
+    "followsClothCorr": 0.48,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 5.14,
+    "grainPctOfPrint": 4.58,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 1.8
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat black",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 14.32,
+    "foldDepthRatio": 0.55,
+    "followsClothCorr": 0.93,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 4.58,
+    "grainPctOfPrint": 23.73,
+    "meanRgbShift": [
+      2,
+      2,
+      2
+    ],
+    "meanLumShiftPct": 13.5
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat black",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 3.31,
+    "foldDepthRatio": 0.13,
+    "followsClothCorr": 0.39,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 1.49,
+    "grainPctOfPrint": 8.27,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 6.1
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat light grey",
+    "setting": "ORIGINAL (8-bit, z-score)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 6.4,
+    "foldDepthRatio": 0.24,
+    "followsClothCorr": 0.99,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 22.41,
+    "grainPctOfPrint": 10.08,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 2.4
+  },
+  {
+    "garment": "BLACK FULL_BACK",
+    "art": "flat light grey",
+    "setting": "CURRENT (float, relative)",
+    "clothPixels": 90601,
+    "clothFoldDepthPct": 26.28,
+    "printFoldDepthPct": 1.88,
+    "foldDepthRatio": 0.07,
+    "followsClothCorr": 0.51,
+    "clothFineGrainStd": 5.34,
+    "fineBlotchStd": 9.38,
+    "grainPctOfPrint": 4.27,
+    "meanRgbShift": [
+      1,
+      1,
+      1
+    ],
+    "meanLumShiftPct": 1.3
+  }
+]

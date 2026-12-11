@@ -1,0 +1,82 @@
+{
+  "WHITE garment / black line / 2x (stored size)": {
+    "maxContrast": 230.4,
+    "minClear": 0.5,
+    "minFaint": 0.25
+  },
+  "WHITE garment / black line / 1x (half size)": {
+    "maxContrast": 234.8,
+    "minClear": 1.5,
+    "minFaint": 0.25
+  },
+  "WHITE garment / white line / 2x (stored size)": {
+    "maxContrast": 13.1,
+    "minClear": null,
+    "minFaint": null
+  },
+  "WHITE garment / white line / 1x (half size)": {
+    "maxContrast": 12.2,
+    "minClear": null,
+    "minFaint": null
+  },
+  "WHITE garment / light grey line / 2x (stored size)": {
+    "maxContrast": 25.3,
+    "minClear": null,
+    "minFaint": 1.5
+  },
+  "WHITE garment / light grey line / 1x (half size)": {
+    "maxContrast": 23.6,
+    "minClear": null,
+    "minFaint": null
+  },
+  "WHITE garment / light yellow line / 2x (stored size)": {
+    "maxContrast": 5.5,
+    "minClear": null,
+    "minFaint": null
+  },
+  "WHITE garment / light yellow line / 1x (half size)": {
+    "maxContrast": 3.6,
+    "minClear": null,
+    "minFaint": null
+  },
+  "BLACK garment / black line / 2x (stored size)": {
+    "maxContrast": 24,
+    "minClear": null,
+    "minFaint": null
+  },
+  "BLACK garment / black line / 1x (half size)": {
+    "maxContrast": 22.4,
+    "minClear": null,
+    "minFaint": null
+  },
+  "BLACK garment / white line / 2x (stored size)": {
+    "maxContrast": 217.4,
+    "minClear": 0.75,
+    "minFaint": 0.25
+  },
+  "BLACK garment / white line / 1x (half size)": {
+    "maxContrast": 217.2,
+    "minClear": 1.5,
+    "minFaint": 0.5
+  },
+  "BLACK garment / light grey line / 2x (stored size)": {
+    "maxContrast": 184.5,
+    "minClear": 1,
+    "minFaint": 0.25
+  },
+  "BLACK garment / light grey line / 1x (half size)": {
+    "maxContrast": 183,
+    "minClear": 1.5,
+    "minFaint": 0.5
+  },
+  "BLACK garment / light yellow line / 2x (stored size)": {
+    "maxContrast": 206.5,
+    "minClear": 0.75,
+    "minFaint": 0.25
+  },
+  "BLACK garment / light yellow line / 1x (half size)": {
+    "maxContrast": 209.2,
+    "minClear": 1.5,
+    "minFaint": 0.5
+  }
+}

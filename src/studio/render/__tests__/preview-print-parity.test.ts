@@ -13,6 +13,7 @@
 //   - the VERTICAL centre and the HEIGHT (< 2% of the garment frame),
 //   - and the flat tee is mapped to the photo with ONE scale on both axes, so
 //     the artwork is never stretched in the preview.
+import { getPlacementBox } from "../placement-config";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import type { GarmentColor, PlacementType, ProductType } from "@prisma/client";
@@ -62,7 +63,9 @@ export async function runAll() {
             const printTop = (resolved.top / Th - tf.yPct) / tf.heightPct;
             const prevTop = vv - prevH / 2;
             const TOL = 0.02; // 2% of the garment frame
-            assert.ok(Math.abs(pu - vu) < TOL, `${tag}: horizontal centre differs (print ${pu.toFixed(4)} vs preview ${vu.toFixed(4)})`);
+            // The turned Oversized White back prints a fixed step right of the popup (placement-config TALL_BACK_PHOTO_SHIFT).
+            const shiftU = (getPlacementBox(product, color, placement).xPct - getPlacementBox(product, color, placement, { forEditor: true }).xPct) / tf.widthPct;
+            assert.ok(Math.abs(pu - shiftU - vu) < TOL, `${tag}: horizontal centre differs (print ${pu.toFixed(4)} vs preview ${vu.toFixed(4)})`);
             assert.ok(Math.abs(pw - vw) < TOL, `${tag}: width differs (print ${pw.toFixed(4)} vs preview ${vw.toFixed(4)})`);
             assert.ok(Math.abs(pv - vv) < TOL, `${tag}: vertical centre differs (print ${pv.toFixed(4)} vs preview ${vv.toFixed(4)})`);
             assert.ok(Math.abs(printH - prevH) < TOL, `${tag}: height differs (print ${printH.toFixed(4)} vs preview ${prevH.toFixed(4)})`);
