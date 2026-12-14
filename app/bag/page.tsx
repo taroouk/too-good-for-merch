@@ -5,11 +5,12 @@ import { formatDisplayPrice } from "src/pricing/display";
 import Link from "next/link";
 import { getUserId } from "src/studio/authz"; // database-backed: a blocked user is signed out
 import { prisma } from "src/lib/prisma";
-import { actionRemoveFromBagForm, actionSetDesignQuantityForm } from "src/actions/bag-actions";
+import { actionRemoveFromBagForm } from "src/actions/bag-actions";
 import { quoteCart } from "src/lib/orders/cart-checkout";
 import { CheckoutError } from "src/lib/orders/errors";
 import { formatMinorPrice } from "src/pricing/display";
 import BagSync from "./BagSync";
+import { QuantityStepper, RemoveButton } from "./BagControls";
 import { computePrice } from "src/pricing/engine";
 import { draftPricedPlacements } from "src/lib/orders/draft-placements";
 import { designSidePreviews } from "src/lib/mockup-preview";
@@ -162,19 +163,7 @@ export default async function BagPage() {
                         {draft?.product === "CUSTOM" || orderId ? (
                           <span>Qty {draft?.quantity ?? 1}</span>
                         ) : (
-                          <span className="inline-flex items-center border border-black/20" role="group" aria-label="Quantity">
-                            <form action={actionSetDesignQuantityForm}>
-                              <input type="hidden" name="buildId" value={item.buildId} />
-                              <input type="hidden" name="quantity" value={Math.max(1, (draft?.quantity ?? 1) - 1)} />
-                              <button type="submit" aria-label="One fewer" disabled={(draft?.quantity ?? 1) <= 1} className="h-10 w-10 text-lg disabled:opacity-30">−</button>
-                            </form>
-                            <span className="min-w-8 text-center">{draft?.quantity ?? 1}</span>
-                            <form action={actionSetDesignQuantityForm}>
-                              <input type="hidden" name="buildId" value={item.buildId} />
-                              <input type="hidden" name="quantity" value={(draft?.quantity ?? 1) + 1} />
-                              <button type="submit" aria-label="One more" className="h-10 w-10 text-lg">+</button>
-                            </form>
-                          </span>
+                          <QuantityStepper buildId={item.buildId} quantity={draft?.quantity ?? 1} />
                         )}
                         {orderId ? (
                           <Link href={`/orders/${orderId}`} className="underline underline-offset-4">View order</Link>
@@ -186,7 +175,7 @@ export default async function BagPage() {
                         </Link>
                         <form action={actionRemoveFromBagForm}>
                           <input type="hidden" name="itemId" value={item.id} />
-                          <button type="submit" className="underline underline-offset-4">Remove</button>
+                          <RemoveButton />
                         </form>
                       </div>
                     </div>

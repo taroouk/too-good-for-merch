@@ -9,7 +9,7 @@ import type {
 } from "react";
 import { createPortal } from "react-dom";
 import { signIn, useSession } from "next-auth/react";
-import { usesGeminiBase } from "src/lib/mockups/preview-base";
+import { paidPreviewFor, usesGeminiPrint } from "src/lib/mockups/preview-base";
 import { useRouter } from "next/navigation";
 import type { FabricOption, FabricType, ProductCopy } from "src/lib/catalog-shared";
 import { DEFAULT_FABRICS } from "src/lib/catalog-shared";
@@ -22,7 +22,7 @@ import type {
 import { actionUpdateDraft, actionSaveArtworkLayers, actionSwitchProduct } from "src/actions/build-actions";
 import { actionSaveArtwork } from "src/actions/artwork-actions";
 import { actionAddToWishlist } from "src/actions/wishlist-actions";
-import { actionAddToBag } from "src/actions/bag-actions";
+import { actionContinueAfterBag, actionAddToBag } from "src/actions/bag-actions";
 import {
   actionAttachExistingAsset,
   actionRemoveAsset,
@@ -36,6 +36,7 @@ import {
   type ArtworkLayer,
 } from "src/studio/artwork-layers";
 import { getPlacementBox, getPlacementFrameAspect, getPlacementSide } from "src/studio/render/placement-config";
+import useOverlapWarning from "src/studio/ui/useOverlapWarning";
 import { getEditorPlacementBox } from "src/studio/render/editor-surface";
 import { WHATSAPP_CONFIGURED, WHATSAPP_PHONE, WHATSAPP_URL } from "src/lib/whatsapp";
 // transform.ts and placement-css.ts have zero server-only imports (no
@@ -563,6 +564,8 @@ export default function BuilderClient({
     [activeLayer, otherLayers],
   );
 
+  const overlapWarning = useOverlapWarning(allLayers, state.product === "OVERSIZED" ? "OVERSIZED" : "FITTED", state.color === "BLACK" ? "BLACK" : "WHITE");
+
   // Placements carrying artwork -- these are what get priced and what the
   // placement cards show as selected.
   const selectedPlacements = useMemo<PlacementKey[]>(() => allLayers.map((layer) => layer.placement), [allLayers]);
@@ -860,19 +863,17 @@ export default function BuilderClient({
     setBagPending(true);
     setBagNotice(null);
     try {
-      const result = await actionAddToBag(buildId, selectedSize, { keepEditing: editingBagItem });
+      const result = await actionAddToBag(buildId, selectedSize, { keepEditing: true });
       if (result.ok) {
         window.dispatchEvent(new Event("tgfm:bag-changed"));
         if (editingBagItem) {
           router.push("/bag");
           return;
         }
-        // Fix List 5.1: carry on designing on a copy, so the item just added stays exactly as it is in the bag.
-        if (result.continueBuildId) {
-          router.replace(`/studio/projects/${result.continueBuildId}/builder?size=${encodeURIComponent(selectedSize)}&added=1`);
-          return;
-        }
         setBagNotice({ ok: true, text: "Added to bag" });
+        // Fix List 5.1: carry on designing on a copy, so the item just added stays exactly as it is in the bag.
+        const continueBuildId = await actionContinueAfterBag(buildId);
+        if (continueBuildId) router.replace(`/studio/projects/${continueBuildId}/builder?size=${encodeURIComponent(selectedSize)}`);
       } else {
         setBagNotice({ ok: false, text: result.error });
       }
@@ -1969,6 +1970,7 @@ export default function BuilderClient({
     // 2. Back to the Studio page straight away; the preview is made there,
     //    on the main photo, with its own progress and retry.
     setShowBespokeModal(false);
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0);
     await runPreviewGeneration(layers);
   }
 
@@ -1980,7 +1982,7 @@ export default function BuilderClient({
     if (mockupPending) return false;
     // Gemini mockups are for signed-in customers (the server refuses guests too); ask before calling it. The free photo
     // preview (the default) also works for guests, so a guest can design and check out (Fix List 5.7).
-    if (status !== "authenticated" && usesGeminiBase()) {
+    if (status !== "authenticated" && paidPreviewFor(false)) {
       requestAuth("login");
       setMockupError(SIGN_IN_FOR_PREVIEW_MESSAGE);
       return false;
@@ -2297,6 +2299,21 @@ export default function BuilderClient({
     const timer = window.setTimeout(() => controller.abort(), PREVIEW_REQUEST_TIMEOUT_MS);
 
     try {
+      // Show the exact composite straight away; the request below then swaps in Gemini's version of the same design.
+      if (usesGeminiPrint() && status === "authenticated") {
+        const quick = await fetch("/api/mockups/nanobanana", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...JSON.parse(body), quick: true }),
+          signal: controller.signal,
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .catch(() => null);
+        if (quick?.imageUrl && quick.fingerprint && mockupRequestIdRef.current[side] === requestId) {
+          (side === "back" ? setBackAiMockupUrl : setAiMockupUrl)(quick.imageUrl);
+          (side === "back" ? setBackAiMockupFingerprint : setAiMockupFingerprint)(quick.fingerprint);
+        }
+      }
       const aiRes = await fetch("/api/mockups/nanobanana", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2346,11 +2363,13 @@ export default function BuilderClient({
   // its "Try again". Never in Gemini mode, where every preview spends credit and only the customer's actions start one.
   const autoPreviewKey = sidesNeedingGeneration.map((side) => `${side}:${liveFingerprints[side]}`).join("|");
   const autoPreviewRef = useRef<{ tried: string; run: () => void }>({ tried: "", run: () => {} });
+  const previewQueued =
+    !paidPreviewFor(status === "authenticated") && status !== "loading" && !showBespokeModal && Boolean(autoPreviewKey) && autoPreviewRef.current.tried !== autoPreviewKey;
   useEffect(() => {
     autoPreviewRef.current.run = () => void runPreviewGeneration(allLayers);
   });
   useEffect(() => {
-    if (usesGeminiBase() || status === "loading" || showBespokeModal || mockupPending || !autoPreviewKey) return;
+    if (paidPreviewFor(status === "authenticated") || status === "loading" || showBespokeModal || mockupPending || !autoPreviewKey) return;
     if (autoPreviewRef.current.tried === autoPreviewKey) return;
     const timer = window.setTimeout(() => {
       autoPreviewRef.current.tried = autoPreviewKey;
@@ -2423,6 +2442,7 @@ export default function BuilderClient({
             mockupPending={mockupPending}
             savePending={savePending}
             mockupError={mockupError}
+            overlapWarning={overlapWarning}
             uploadFailure={uploadFailure ? { message: uploadFailure.message, previewUrl: uploadFailure.previewUrl } : null}
             onRetryUpload={() => {
               if (uploadFailure) void handleUpload(uploadFailure.file, uploadFailure.options);
@@ -2554,12 +2574,12 @@ export default function BuilderClient({
               artworks={allLayers}
               activePlacement={activePlacement}
               mockups={modelPreviewMockups}
-              generatingSides={mockupPending ? sidesNeedingGeneration : []}
+              generatingSides={mockupPending || previewQueued ? sidesNeedingGeneration : []}
             />
 
             <section className="studio-right-panel" aria-label="Order controls">
               <div className="studio-right-sticky">
-                {mockupPending && sidesNeedingGeneration.length > 0 && !showBespokeModal ? (
+                {(mockupPending || previewQueued) && sidesNeedingGeneration.length > 0 && !showBespokeModal ? (
                   <div className="studio-mockup-status" role="status" aria-live="polite" data-testid="preview-status">
                     <span className="studio-mockup-spinner" aria-hidden="true" />
                     <div className="studio-mockup-status-text">
@@ -2654,7 +2674,7 @@ export default function BuilderClient({
 <CheckoutButton
   onCheckout={openCheckout}
   disabled={!canCheckout || savePending || bagPending}
-  label={isBespokeRequestCta ? "Request a Quote" : bagPending ? (editingBagItem ? "Updating..." : "Adding...") : justAdded ? "✓ Added" : editingBagItem ? "Update Bag" : "Add to Bag"}
+  label={isBespokeRequestCta ? "Request a Quote" : justAdded ? "✓ Added" : bagPending ? (editingBagItem ? "Updating..." : "Adding...") : editingBagItem ? "Update Bag" : "Add to Bag"}
 />
 
                   <button

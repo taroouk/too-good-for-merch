@@ -21,6 +21,7 @@ import { shouldMountArtworkOverlay } from "src/studio/artwork-overlay-visibility
 import { useEscapeToClose } from "src/studio/ui/modals/useEscapeToClose";
 import { isBackdropClick } from "src/studio/ui/modals/modal-a11y";
 import { useModalDialog } from "src/studio/ui/modals/useModalDialog";
+import LoadedImg from "src/studio/ui/LoadedImg";
 import ArtworkCropper, { type CropResult } from "src/studio/ui/modals/ArtworkCropper";
 import type { CropMeta } from "src/studio/ui/modals/crop-math";
 import { artworkKindNotice, type ArtworkKind } from "src/studio/artwork-kind";
@@ -74,6 +75,7 @@ type BespokeModalProps = {
   mockupPending: boolean;
   savePending: boolean;
   mockupError: string | null;
+  overlapWarning?: string | null;
   uploadFailure?: { message: string; previewUrl: string } | null;
   onRetryUpload?: () => void;
   userAssets: UserAssetDTO[];
@@ -134,7 +136,7 @@ function OtherLayerImage({
 }) {
   const trimmed = useTrimmedArtworkUrl(layer.url);
   return (
-    <img
+    <LoadedImg
       src={trimmed ?? layer.url}
       alt=""
       className="studio-bespoke-artwork studio-bespoke-artwork-other"
@@ -181,6 +183,7 @@ export default function BespokeModal({
   mockupPending,
   savePending,
   mockupError,
+  overlapWarning = null,
   uploadFailure = null,
   onRetryUpload,
   userAssets,
@@ -441,7 +444,7 @@ export default function BespokeModal({
                     clipPath: `inset(${frame.y * 100}% ${(1 - frame.x - frame.w) * 100}% ${(1 - frame.y - frame.h) * 100}% ${frame.x * 100}%)`,
                   }}
                 >
-              <img
+              <LoadedImg
                 src={overlayArtworkUrl ?? artworkUrl}
                 alt="Artwork preview"
                 className="studio-bespoke-artwork studio-bespoke-artwork-draggable"
@@ -559,8 +562,8 @@ export default function BespokeModal({
                 <div
                   role="group"
                   aria-label="Place the image"
-                  style={{ position: "absolute", zIndex: 70, left: "50%", bottom: 12, transform: "translateX(-50%)", maxWidth: "calc(100% - 24px)" }}
-                  className="flex items-center gap-3 whitespace-nowrap rounded-xl border border-black/10 bg-white py-2 pl-4 pr-2 text-black shadow-[0_6px_20px_rgba(0,0,0,0.14)]"
+                  style={{ position: "absolute", zIndex: 70, left: "50%", bottom: 12, transform: "translateX(-50%)", width: "max-content", maxWidth: "calc(100% - 24px)" }}
+                  className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap rounded-xl border border-black/10 bg-white py-2 pl-4 pr-2 text-black shadow-[0_6px_20px_rgba(0,0,0,0.14)]"
                 >
                   <span className="text-[12px] font-medium leading-none">Drag your image into the frame</span>
                   <button
@@ -570,6 +573,9 @@ export default function BespokeModal({
                   >
                     Place it
                   </button>
+                  {mockupError?.startsWith("You can add up to") ? (
+                    <span role="alert" className="order-last basis-full whitespace-normal text-center text-[12px] font-semibold leading-tight text-[#b00020]">{mockupError}</span>
+                  ) : null}
                   <button
                     type="button"
                     onClick={onCancelStaged}
@@ -699,7 +705,7 @@ export default function BespokeModal({
                       onClick={() => onSelectLayer(layer.placement)}
                       aria-label={`Edit artwork on ${placementLabelOf(layer.placement)}`}
                     >
-                      <img src={layer.url} alt={layer.fileName ?? ""} />
+                      <LoadedImg src={layer.url} alt={layer.fileName ?? ""} />
                     </button>
                     <button
                       type="button"
@@ -729,7 +735,6 @@ export default function BespokeModal({
 
           {uploadFailure ? (
             <div className="studio-upload-failure" role="alert">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={uploadFailure.previewUrl} alt="The picture you chose" />
               <div>
                 <p>⚠ {uploadFailure.message}</p>
@@ -843,7 +848,7 @@ export default function BespokeModal({
                         style={{ padding: 0, overflow: "hidden" }}
                         disabled={attachingAssetId === asset.id || isRemoving}
                       >
-                        <img
+                        <LoadedImg
                           src={asset.url}
                           alt={asset.fileName}
                           className="studio-upload-image"
@@ -931,6 +936,7 @@ export default function BespokeModal({
           </div>
 
 
+          {overlapWarning ? <div role="status" className="studio-bespoke-error studio-overlap-warning">{overlapWarning}</div> : null}
           {mockupError ? <div className="studio-bespoke-error">{mockupError}</div> : null}
         </div>
 

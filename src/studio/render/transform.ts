@@ -15,7 +15,8 @@ import type { ArtworkTransform, GarmentBBox, PlacementBox, ResolvedPlacement } f
 export const TRANSFORM_BOUNDS = {
   x: { min: -3, max: 3 },
   y: { min: -3, max: 3 },
-  scale: { min: 0.4, max: 2.4 },
+  // Low enough that a tall picture still fits WHOLE inside the wide Center Front frame (Fix List 8.4 / 8.9).
+  scale: { min: 0.1, max: 2.4 },
   rotation: { min: -180, max: 180 },
 } as const;
 

@@ -37,8 +37,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ assetId:
     headers: {
       "Content-Type": asset.mimeType ?? "application/octet-stream",
       "Content-Length": String(file.byteLength),
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${asset.fileName.replace(/["\r\n\\]/g, "")}"`,
-      "Cache-Control": "private, max-age=300",
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${asset.fileName.replace(/["\\]|[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(asset.fileName.toWellFormed())}`,
+      // An asset id always serves the same file (a crop or re-upload is a new asset), so reopening need not download it again.
+      "Cache-Control": "private, max-age=86400",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "sandbox; script-src 'none'; object-src 'none'; base-uri 'none'",
     },

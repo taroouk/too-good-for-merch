@@ -79,6 +79,12 @@ export async function uploadArtwork(file: File) {
     if (meta?.width && meta?.height && artworkExceedsDimensionLimits(meta.width, meta.height)) {
       throw new ArtworkRejectedError("Artwork image is too large in pixels. Please use an image up to 6000 x 6000 pixels.");
     }
+    // Fix List 8.2: the header can be fine while the picture itself is damaged; decode it once so it is refused here.
+    await sharp(buffer, { limitInputPixels: false })
+      .stats()
+      .catch(() => {
+        throw new ArtworkRejectedError("This picture is damaged and can't be used. Please try another PNG or JPG.");
+      });
     // Fix List 6.1: phone photos carry an EXIF "orientation" flag instead of upright pixels. Browsers honour the flag
     // but the server-side mockup renderer does not, so the print came out sideways. Bake the rotation in once here.
     if (meta?.orientation && meta.orientation > 1) {

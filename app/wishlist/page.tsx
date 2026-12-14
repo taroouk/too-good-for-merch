@@ -6,9 +6,10 @@ import { actionOpenWishlistItem, actionRemoveFromWishlistForm } from "src/action
 import { designTitle } from "src/lib/design-title";
 import AccountNav from "src/components/site/AccountNav";
 import RemoveWishlistButton from "./RemoveWishlistButton";
-import ProductCard, { CARD_BUTTON_PRIMARY, CARD_GRID_CLASS, PAGE_BUTTON_CLASS } from "src/components/site/ProductCard";
+import { PAGE_BUTTON_CLASS } from "src/components/site/ProductCard";
+import WishlistThumb from "./WishlistThumb";
 import { normalizeArtworkLayers } from "src/studio/artwork-layers";
-import { designSidePreviews } from "src/lib/mockup-preview";
+import { designSidePreviews, mockupColor, mockupProduct } from "src/lib/mockup-preview";
 
 export const dynamic = "force-dynamic";
 
@@ -77,51 +78,61 @@ export default async function WishlistPage({ searchParams }: { searchParams: Pro
             </Link>
           </div>
         ) : (
-          <div className={CARD_GRID_CLASS}>
-            {items.map((item) => {
-              const design = item.design && typeof item.design === "object" ? (item.design as Record<string, unknown>) : null;
-              const mockups = (design?.mockups && typeof design.mockups === "object" ? design.mockups : {}) as Record<string, string | null>;
-              const title = designTitle({ name: item.build?.name, product: item.product, color: item.color });
-              const views = designSidePreviews(
-                {
-                  product: item.product,
-                  color: item.color,
-                  aiMockupId: mockups.aiMockupId,
-                  aiMockupFingerprint: mockups.aiMockupFingerprint,
-                  backAiMockupId: mockups.backAiMockupId,
-                  backAiMockupFingerprint: mockups.backAiMockupFingerprint,
-                },
-                normalizeArtworkLayers(design?.layers),
-              );
-              return (
-                <ProductCard
-                  key={item.id}
-                  image={views[0]?.url ?? null}
-                  views={views}
-                  imageAlt={`${label(item.color)} ${label(item.product)} T-shirt`}
-                  title={title}
-                  details={[
-                    ["Product", label(item.product)],
-                    ["Colour", label(item.color)],
-                    ["Fabric", label(item.fabric)],
-                    ["Size", item.size ?? "—"],
-                    ["Qty", String(item.quantity)],
-                  ]}
-                  actions={
-                    <>
-                      <form action={actionOpenWishlistItem} className="flex flex-1">
-                        <input type="hidden" name="itemId" value={item.id} />
-                        <button type="submit" className={CARD_BUTTON_PRIMARY}>
-                          Open in Studio
-                        </button>
-                      </form>
-                      <RemoveWishlistButton action={actionRemoveFromWishlistForm} itemId={item.id} name={title} />
-                    </>
-                  }
-                />
-              );
-            })}
-          </div>
+          // Fix List 8.15: the same layout as the bag -- small picture on the left, details beside it, then the buttons.
+          <section className="mt-8 bg-white p-5 shadow-sm sm:p-6" aria-label="Your saved designs">
+            <ul className="divide-y divide-black/10">
+              {items.map((item) => {
+                const design = item.design && typeof item.design === "object" ? (item.design as Record<string, unknown>) : null;
+                const mockups = (design?.mockups && typeof design.mockups === "object" ? design.mockups : {}) as Record<string, string | null>;
+                const title = designTitle({ name: item.build?.name, product: item.product, color: item.color });
+                const layers = normalizeArtworkLayers(design?.layers);
+                const views = designSidePreviews(
+                  {
+                    product: item.product,
+                    color: item.color,
+                    aiMockupId: mockups.aiMockupId,
+                    aiMockupFingerprint: mockups.aiMockupFingerprint,
+                    backAiMockupId: mockups.backAiMockupId,
+                    backAiMockupFingerprint: mockups.backAiMockupFingerprint,
+                  },
+                  layers,
+                );
+                return (
+                  <li key={item.id} className="flex flex-wrap items-start gap-4 py-4">
+                    <div className="flex gap-2 bg-[#f3f1ed]">
+                      {views.map((view) => (
+                        <WishlistThumb
+                          key={view.side}
+                          view={view}
+                          layers={layers}
+                          product={mockupProduct(item.product)}
+                          color={mockupColor(item.color)}
+                          alt={`${label(item.color)} ${label(item.product)} T-shirt, ${view.label.toLowerCase()}`}
+                        />
+                      ))}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-semibold leading-tight">
+                        {label(item.product)} T-shirt, {label(item.color)}, {item.size ?? "—"}
+                      </p>
+                      <p className="mt-0.5 text-sm text-black/60">
+                        {title} · {label(item.fabric)} · Qty {item.quantity}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <form action={actionOpenWishlistItem}>
+                          <input type="hidden" name="itemId" value={item.id} />
+                          <button type="submit" className={PAGE_BUTTON_CLASS}>
+                            Open in Studio
+                          </button>
+                        </form>
+                        <RemoveWishlistButton action={actionRemoveFromWishlistForm} itemId={item.id} name={title} />
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
       </div>
     </main>

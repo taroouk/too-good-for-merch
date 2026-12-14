@@ -9,6 +9,20 @@ import { copyBuildForUser } from "src/lib/builds/copy-build";
 
 export type BagActionResult = { ok: true; count: number; continueBuildId?: string | null } | { ok: false; error: string };
 
+// Fix List 5.1: the bagged design is frozen; the Studio continues on a copy. Called after Add to Bag has answered,
+// because copying the artwork files is slow and the customer should not wait for it to see the bag update.
+export async function actionContinueAfterBag(buildId: string): Promise<string | null> {
+  const userId = await getUserId();
+  const cleanBuildId = typeof buildId === "string" ? buildId.trim().slice(0, 128) : "";
+  if (!userId || !cleanBuildId) return null;
+  const build = await prisma.build.findUnique({ where: { id: cleanBuildId }, select: { userId: true } });
+  if (build?.userId !== userId) return null;
+  return copyBuildForUser(cleanBuildId, userId).catch((error) => {
+    console.error("BAG_CONTINUE_COPY_FAILED", error);
+    return null;
+  });
+}
+
 // "Add to Bag" in the Builder. One row per (user, build): adding the same
 // build again just refreshes the size instead of duplicating it.
 export async function actionAddToBag(buildId: string, size: string, options: { keepEditing?: boolean } = {}): Promise<BagActionResult> {

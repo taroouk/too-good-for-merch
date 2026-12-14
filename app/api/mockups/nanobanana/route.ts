@@ -7,7 +7,7 @@ import { rateLimit, rateLimitByKey } from "src/lib/rate-limit-db";
 import { canAccessBuild } from "src/studio/permissions";
 import { resolveMockupActor } from "src/lib/mockups/actor";
 import { resolveGeminiEndpoint } from "src/lib/mockups/gemini-endpoint";
-import { usesGeminiBase, usesGeminiPrint } from "src/lib/mockups/preview-base";
+import { paidPreviewFor, usesGeminiPrint } from "src/lib/mockups/preview-base";
 import {
   AI_MOCKUP_DAY_MS,
   AI_MOCKUP_GLOBAL_LIMIT_MESSAGE,
@@ -573,19 +573,19 @@ export async function POST(req: Request) {
     // a guest gets 401 (the Studio asks them to sign in). There is no other mockup route and no fallback.
     // Photo previews cost no Gemini credit and refresh on their own after each design change, so they get their own,
     // wider limit; the daily AI cost caps below only apply when Gemini is really called.
-    const useGemini = usesGeminiBase();
-    // Gemini (paid) stays signed-in only; the free photo preview also serves guests for their own design (Fix List 5.7).
-    const gate = aiMockupSignInGate(actor, { paid: useGemini });
+    const paidShopper = paidPreviewFor(Boolean(actor.userId));
+    const gate = aiMockupSignInGate(actor, { paid: paidShopper });
     if (!gate.ok) return apiError(gate.message, gate.status);
+    const body = await readJsonObject(req);
+    if (!body) return apiError("Invalid JSON body.", 400);
+    // "quick": in gemini-print mode the Studio first asks for the exact composite, to show at once while Gemini works.
+    const useGemini = paidShopper && !(body.quick === true && usesGeminiPrint());
     const limit = useGemini
       ? await rateLimit(req, `mockups:ai:${actor.userId}`, 20, 10 * 60 * 1000)
       : await rateLimit(req, `mockups:photo:${actor.userId ?? "guest"}`, 120, 10 * 60 * 1000);
     if (!limit.ok) {
       return apiError("Too many AI mockup requests. Please try again later.", 429, rateLimitHeaders(limit));
     }
-
-    const body = await readJsonObject(req);
-    if (!body) return apiError("Invalid JSON body.", 400);
 
     // artworkTransform is ephemeral client state (never persisted to
     // BuildDraft), so the server cannot know the CURRENT Studio transform
@@ -701,10 +701,13 @@ export async function POST(req: Request) {
       resolved: ReturnType<typeof resolvePlacement>;
     }> = [];
     for (const layer of layers) {
-      const artwork = await getArtwork(layer.assetId);
-      if (!artwork) {
+      const stored = await getArtwork(layer.assetId);
+      if (!stored) {
         return apiError("Artwork file missing.", 404);
       }
+      // Fix List 8.5: phone photos uploaded before the rotation was baked in at upload still carry the EXIF flag.
+      const orientation = (await sharp(stored).metadata().catch(() => null))?.orientation ?? 1;
+      const artwork = orientation > 1 ? await sharp(stored).rotate().png().toBuffer() : stored;
       let artworkMeta: Metadata;
       try {
         artworkMeta = await sharp(artwork).metadata();

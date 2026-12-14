@@ -36,7 +36,10 @@ YOU ARE A PHOTO RETOUCHER, NOT A DESIGNER. The input is a photograph crop of a $
 
 TASK: make the print look like it was REALLY printed on the fabric (screen print / DTG), and change nothing else.
 - Keep the print exactly as it is: the same artwork, the same letters and shapes, the same colours, the same position and the same size. Do NOT redraw, restyle, recolour, move, resize, rotate, crop, mirror or add anything to it.
-- Let the print follow the fabric: bend it very slightly with the folds and the curve of the body, let the same light and soft shadows fall across the ink as across the cloth around it, and let the fabric texture show faintly through the ink. No hard sticker edges, no glow, no outline.
+- The print follows the fabric. It bends over folds, curves around the body and the sleeve seam, and gets lighter in the highlights and darker in the shadows, matching the light in the photo.
+- It looks like ink in cotton: a very soft edge, a faint fabric texture showing through, slightly matte, no sticker or glossy look, no glow, no outline.
+- A solid background that is part of the print stays printed too.
+- The print is not covered by the model's arm, hair or hand. Anything in front of the shirt stays in front.
 - Do not change the garment, the person, the pose, the background, the framing, the crop or the aspect ratio. Everything that is not the print must stay exactly as given.
 - Do not add any other text, logo or graphic.
 `.trim();

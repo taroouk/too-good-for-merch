@@ -14,6 +14,12 @@ export function usesGeminiBase(value: string | undefined = process.env.NEXT_PUBL
   return v === "gemini" || v === "gemini-print";
 }
 
+// Whether THIS shopper's preview spends Gemini credit (and so needs a sign-in). In "gemini-print" mode the exact print is
+// composited before Gemini is involved, so a guest is simply given that free picture (Fix List 5.7).
+export function paidPreviewFor(signedIn: boolean, value: string | undefined = process.env.NEXT_PUBLIC_MOCKUP_BASE): boolean {
+  return usesGeminiBase(value) && (signedIn || !usesGeminiPrint(value));
+}
+
 export function usesGeminiPrint(value: string | undefined = process.env.NEXT_PUBLIC_MOCKUP_BASE): boolean {
   return value?.trim().toLowerCase() === "gemini-print";
 }
