@@ -66,6 +66,9 @@ export async function GET(
     // product===CUSTOM by design). If an admin has since set a quote on
     // this build's draft, use that instead -- the one path a CUSTOM build
     // can reach a real, checkout-eligible price.
+    // The store settings and delivery estimate do not depend on the price: start them with it.
+    const settingsPromise = prisma.storeSetting.findUnique({ where: { id: "store" } }).catch(() => null);
+    const deliveryPromise = getDeliveryEstimate();
     const price =
       build.draft.product === "CUSTOM" && build.draft.customQuoteUsdCents != null
         ? customQuotePriceResult(build.draft.customQuoteUsdCents, build.draft.quantity, placements)
@@ -84,7 +87,7 @@ export async function GET(
     // so the two cannot disagree. Null when the build isn't priceable
     // (bespoke/bulk) or the store's rate is unconfigured -- checkout fails
     // closed on the latter, and this must not invent a total meanwhile.
-    const settings = await prisma.storeSetting.findUnique({ where: { id: "store" } }).catch(() => null);
+    const settings = await settingsPromise;
     const totals =
       price.mode === "standard" && isValidExchangeRate(settings?.usdToEgpRate)
         ? computeOrderTotals({
@@ -131,7 +134,7 @@ export async function GET(
             ? `/api/mockups/${build.draft.aiMockupId}/file`
             : null,
         walletEnabled: Boolean(process.env.PAYMOB_WALLET_INTEGRATION_ID?.trim()),
-        delivery: await getDeliveryEstimate(),
+        delivery: await deliveryPromise,
       },
       { headers: NO_STORE_HEADERS },
     );

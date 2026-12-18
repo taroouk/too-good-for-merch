@@ -13,8 +13,9 @@ export async function GET() {
   const userId = await getUserId();
   if (!userId) return apiError("Sign in to continue.", 401, NO_STORE_HEADERS);
   try {
-    const quote = await quoteCart(userId);
-    return NextResponse.json({ ...quote, delivery: await getDeliveryEstimate(), walletEnabled: Boolean(process.env.PAYMOB_WALLET_INTEGRATION_ID?.trim()) }, { headers: NO_STORE_HEADERS });
+    // The delivery estimate does not depend on the quote: look both up at once.
+    const [quote, delivery] = await Promise.all([quoteCart(userId), getDeliveryEstimate()]);
+    return NextResponse.json({ ...quote, delivery, walletEnabled: Boolean(process.env.PAYMOB_WALLET_INTEGRATION_ID?.trim()) }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     if (error instanceof CheckoutError) return apiError(error.message, error.status, NO_STORE_HEADERS);
     console.error("BAG_QUOTE_ERROR", error instanceof Error ? error.message : error);
