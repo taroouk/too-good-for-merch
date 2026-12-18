@@ -99,6 +99,7 @@ const EDITOR_FRAMES: Record<GarmentSide, GarmentFrame> = {
 // with the real rendered geometry.
 const TEMPLATE_ASPECTS: Record<ProductType, Record<GarmentColor, Record<GarmentSide, number>>> = {
   // Re-measured 28 Nov 2026 after all 8 model photos were replaced.
+  // The Fitted White/Black and Oversized White backs were replaced on 18 Dec 2026 (straight back views, converted to the shared 971 x 1390 canvas at the same model scale).
   FITTED: {
     WHITE: { front: 971 / 1390, back: 971 / 1390 },
     BLACK: { front: 971 / 1390, back: 971 / 1390 },

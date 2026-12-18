@@ -31,21 +31,21 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
   FITTED: {
     WHITE: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
+      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
     },
     BLACK: {
       front: { xPct: 0.2787, yPct: 0.3521, widthPct: 0.4624, heightPct: 0.5275 },
-      back: { xPct: 0.5136, yPct: 0.367, widthPct: 0.2106, heightPct: 0.2334 },
+      back: { xPct: 0.2753, yPct: 0.3, widthPct: 0.4494, heightPct: 0.595 },
     },
     CUSTOM: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
+      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
     },
   },
   OVERSIZED: {
     WHITE: {
       front: { xPct: 0.2256, yPct: 0.3689, widthPct: 0.498, heightPct: 0.5747 },
-      back: { xPct: 0.3, yPct: 0.34, widthPct: 0.45, heightPct: 0.62 },
+      back: { xPct: 0.2639, yPct: 0.3, widthPct: 0.4719, heightPct: 0.61 },
     },
     BLACK: {
       front: { xPct: 0.236, yPct: 0.2996, widthPct: 0.4958, heightPct: 0.6318 },
@@ -53,21 +53,21 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
     },
     CUSTOM: {
       front: { xPct: 0.2256, yPct: 0.3689, widthPct: 0.498, heightPct: 0.5747 },
-      back: { xPct: 0.3, yPct: 0.34, widthPct: 0.45, heightPct: 0.62 },
+      back: { xPct: 0.2639, yPct: 0.3, widthPct: 0.4719, heightPct: 0.61 },
     },
   },
   CUSTOM: {
     WHITE: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
+      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
     },
     BLACK: {
       front: { xPct: 0.2787, yPct: 0.3521, widthPct: 0.4624, heightPct: 0.5275 },
-      back: { xPct: 0.5136, yPct: 0.367, widthPct: 0.2106, heightPct: 0.2334 },
+      back: { xPct: 0.2753, yPct: 0.3, widthPct: 0.4494, heightPct: 0.595 },
     },
     CUSTOM: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.5317, yPct: 0.4079, widthPct: 0.2238, heightPct: 0.2484 },
+      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
     },
   },
 };
@@ -107,7 +107,7 @@ export function getPlacementFrameAspect(placement: PlacementType, product?: Prod
 }
 // Owner-drawn print area for the Oversized White back (7 Dec 2026): the frame the owner marked on the flat tee in the popup (7 Dec 2026, 80% of the body width,
 // near-square there), carried to the photo by the same garment-relative mapping. Fractions of the 971 x 1390 photo; aspect = frame height / width in pixels.
-const TALL_BACK_FRAME = { xPct: 0.345, yPct: 0.433, widthPct: 0.36, aspect: 1 };
+const TALL_BACK_FRAME = { xPct: 0.3313, yPct: 0.39, widthPct: 0.3371, aspect: 1 };
 function isTallBackFrame(product: ProductType | null | undefined, color: GarmentColor | null | undefined, placement: PlacementType): boolean {
   return product === "OVERSIZED" && (color === "WHITE" || color === "CUSTOM") && placement === "FULL_BACK";
 }
@@ -202,7 +202,7 @@ export function getPlacementSide(placement: PlacementType): GarmentSide {
 // The Oversized White back photo is turned, so a print centred on the frame the owner drew looks left of the body.
 // The PHOTO frame is therefore moved right by this much; the popup (flat tee) keeps the owner's frame, so the dashed
 // frame stays centred on the flat tee and the same drag lands a little further right on the photo (8 Dec 2026).
-const TALL_BACK_PHOTO_SHIFT = 0.025;
+const TALL_BACK_PHOTO_SHIFT = 0; // the new Oversized White back photo (18 Dec 2026) is a straight back view, no shift needed
 export function getPlacementBox(
   product: ProductType,
   color: GarmentColor,

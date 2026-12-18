@@ -86,7 +86,7 @@ export async function runAll() {
       // The models are turned, so the print follows the middle of the BACK at print height, which is not the middle
       // of the waist. Read off gridline overlays of the two photos (28 Nov 2026); re-read if a photo is replaced.
       // WHITE: the print area the owner drew on the photo (7 Dec 2026), a little right of the waist middle.
-      const spine = v.color === "BLACK" ? 0.511 : 0.55; // WHITE photo frame moved right 0.025 on 8 Dec 2026 (the photo is turned, the print looked left)
+      const spine = v.color === "BLACK" ? 0.511 : 0.5; // WHITE: new straight-back photo (18 Dec 2026), body centre 0.50
       const centre = box.xPct + box.widthPct / 2;
       assert.ok(Math.abs(centre - spine) < 0.01, `${name}: frame centre ${centre.toFixed(3)} is off the back's centre line ${spine}`);
     };
