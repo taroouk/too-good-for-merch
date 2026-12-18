@@ -25,15 +25,16 @@ export default async function BuilderPage({
   let initialSize = query.size ? normalizeBagSize(query.size) : undefined;
   const userId = await getUserId();
   await assertBuildAccess(userId, buildId);
-  // A design whose artwork reference was lost (but whose mockups survive) gets it back.
-  await recoverDraftArtworkIfLost(buildId).catch(() => false);
-
-  // Only a build that is really in this customer's bag is "being edited".
-  const bagItem = wantsEdit && userId ? await prisma.bagItem.findUnique({ where: { userId_buildId: { userId, buildId } }, select: { size: true } }) : null;
-  const editingBagItem = Boolean(bagItem);
-  if (bagItem) initialSize = normalizeBagSize(bagItem.size);
-
-  const build = await prisma.build.findUnique({
+  // Every lookup below is independent of the others, so they run together: each one is a round trip to the database,
+  // and run one after another they were most of the time this page took to open.
+  const [bagItem, build, fabricCatalog, productCopy, storeDisplay, deliveryEstimate, wishlistRow] = await Promise.all([
+    // Only a build that is really in this customer's bag is "being edited".
+    wantsEdit && userId ? prisma.bagItem.findUnique({ where: { userId_buildId: { userId, buildId } }, select: { size: true } }) : Promise.resolve(null),
+    // A design whose artwork reference was lost (but whose mockups survive) gets it back, before the design is read.
+    recoverDraftArtworkIfLost(buildId)
+      .catch(() => false)
+      .then(() =>
+        prisma.build.findUnique({
     where: { id: buildId },
     select: {
       id: true,
@@ -65,15 +66,30 @@ export default async function BuilderPage({
         },
       },
     },
-  });
-
-  const [fabricCatalog, productCopy] = await Promise.all([getActiveFabricOptions(), getProductCopy()]);
+        }),
+      ),
+    getActiveFabricOptions(),
+    getProductCopy(),
+    getStoreDisplay(),
+    getDeliveryEstimate(),
+    userId ? prisma.wishlistItem.findUnique({ where: { userId_buildId: { userId, buildId } }, select: { id: true } }) : Promise.resolve(null),
+  ]);
+  const editingBagItem = Boolean(bagItem);
+  if (bagItem) initialSize = normalizeBagSize(bagItem.size);
 
   if (!build || !build.draft) {
     return <div className="text-sm text-gray-600">Not found.</div>;
   }
 
   const activeAssetIds = [build.draft.primaryAssetId, ...draftArtworkLayers(build.draft).map((layer) => layer.assetId)].filter((id): id is string => Boolean(id));
+  const draftLayers = draftArtworkLayers(build.draft);
+  // The uploads list and the artwork on the shirt are separate lookups: fetch them together.
+  const layerAssetsPromise = draftLayers.length
+    ? prisma.asset.findMany({
+        where: { id: { in: draftLayers.map((layer) => layer.assetId) }, buildId },
+        select: { id: true, url: true, fileName: true, artworkSha256: true },
+      })
+    : Promise.resolve([]);
   const initialUserAssetsRaw = await prisma.asset.findMany({
     where: {
       url: { not: null },
@@ -147,13 +163,7 @@ export default async function BuilderPage({
   // Multi-artwork design (or the single legacy artwork as one layer), with
   // each layer's image URL -- looked up directly rather than from the
   // "Your uploads" list, which is capped and deduped.
-  const draftLayers = draftArtworkLayers(build.draft);
-  const layerAssets = draftLayers.length
-    ? await prisma.asset.findMany({
-        where: { id: { in: draftLayers.map((layer) => layer.assetId) }, buildId },
-        select: { id: true, url: true, fileName: true, artworkSha256: true },
-      })
-    : [];
+  const layerAssets = await layerAssetsPromise;
   const layerAssetById = new Map(layerAssets.map((asset) => [asset.id, asset]));
   const initialLayers = draftLayers.flatMap((layer) => {
     const asset = layerAssetById.get(layer.assetId);
@@ -163,19 +173,12 @@ export default async function BuilderPage({
   });
   const mockupFileUrl = (id: string | null) => (id ? `/api/mockups/${id}/file` : null);
 
-  const initialInWishlist = userId
-    ? Boolean(
-        await prisma.wishlistItem.findUnique({
-          where: { userId_buildId: { userId, buildId } },
-          select: { id: true },
-        }),
-      )
-    : false;
+  const initialInWishlist = Boolean(wishlistRow);
 
   return (
     <BuilderClient
-      storeDisplay={await getStoreDisplay()}
-      deliveryEstimate={await getDeliveryEstimate()}
+      storeDisplay={storeDisplay}
+      deliveryEstimate={deliveryEstimate}
       initialSize={initialSize}
       openDesignerOnLoad={editingBagItem}
       editingBagItem={editingBagItem}

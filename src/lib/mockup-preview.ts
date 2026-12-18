@@ -7,6 +7,7 @@
 // is only used when its fingerprint matches the design as it is NOW (same
 // artwork, placement, zoom, product and colour); otherwise the card shows the
 // plain garment in the right cut and colour.
+import { optimizedPhoto } from "./optimized-image";
 import { draftArtworkLayers, layersForSide, sideFingerprint, sidesWithLayers, type ArtworkLayer } from "../studio/artwork-layers";
 import { BASELINE_RENDER_DPI } from "../studio/render/transform";
 
@@ -36,7 +37,7 @@ export function mockupColor(color: string | null): "BLACK" | "WHITE" {
 export function plainGarmentImage(product: string | null, color: string | null, side: "front" | "back" = "front"): string {
   const colour = mockupColor(color) === "BLACK" ? "Black" : "White";
   const view = side === "back" ? " Back" : "";
-  return mockupProduct(product) === "OVERSIZED" ? `/images/Oversized ${colour}${view}.png` : `/images/TGFM ${colour}${view}.png`;
+  return optimizedPhoto(mockupProduct(product) === "OVERSIZED" ? `/images/Oversized ${colour}${view}.png` : `/images/TGFM ${colour}${view}.png`);
 }
 
 // The id of a mockup that is current for this design, or null.

@@ -31,7 +31,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
   FITTED: {
     WHITE: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
+      back: { xPct: 0.3, yPct: 0.276, widthPct: 0.4, heightPct: 0.53 },
     },
     BLACK: {
       front: { xPct: 0.2787, yPct: 0.3521, widthPct: 0.4624, heightPct: 0.5275 },
@@ -39,7 +39,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
     },
     CUSTOM: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
+      back: { xPct: 0.3, yPct: 0.276, widthPct: 0.4, heightPct: 0.53 },
     },
   },
   OVERSIZED: {
@@ -59,7 +59,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
   CUSTOM: {
     WHITE: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
+      back: { xPct: 0.3, yPct: 0.276, widthPct: 0.4, heightPct: 0.53 },
     },
     BLACK: {
       front: { xPct: 0.2787, yPct: 0.3521, widthPct: 0.4624, heightPct: 0.5275 },
@@ -67,7 +67,7 @@ export const TEMPLATE_FRAMES: Record<ProductType, Record<GarmentColor, Record<Ga
     },
     CUSTOM: {
       front: { xPct: 0.2418, yPct: 0.3261, widthPct: 0.4627, heightPct: 0.5599 },
-      back: { xPct: 0.3168, yPct: 0.275, widthPct: 0.3599, heightPct: 0.48 },
+      back: { xPct: 0.3, yPct: 0.276, widthPct: 0.4, heightPct: 0.53 },
     },
   },
 };

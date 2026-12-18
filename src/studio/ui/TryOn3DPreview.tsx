@@ -1,5 +1,6 @@
 "use client";
 
+import { optimizedPhoto } from "src/lib/optimized-image";
 import { useMemo, useRef, useState, useEffect } from "react";
 import type { GarmentColor, ProductType } from "@prisma/client";
 // Both modules have zero server-only imports (no node:fs, no sharp) --
@@ -64,16 +65,16 @@ type TryOn3DPreviewProps = {
 // هنا دي صور الموديلز الأصلية بتاعتك بدون أي تغيير
 function getFrontModelImage(product: ProductType | null, color: GarmentColor | null): string {
   if (product === "OVERSIZED") {
-    return color === "BLACK" ? "/images/Oversized Black.png" : "/images/Oversized White.png";
+    return color === "BLACK" ? optimizedPhoto("/images/Oversized Black.png") : optimizedPhoto("/images/Oversized White.png");
   }
-  return color === "BLACK" ? "/images/TGFM Black.png" : "/images/TGFM White.png";
+  return color === "BLACK" ? optimizedPhoto("/images/TGFM Black.png") : optimizedPhoto("/images/TGFM White.png");
 }
 
 function getBackModelImage(product: ProductType | null, color: GarmentColor | null): string {
   if (product === "OVERSIZED") {
-    return color === "BLACK" ? "/images/Oversized Black Back.png" : "/images/Oversized White Back.png";
+    return color === "BLACK" ? optimizedPhoto("/images/Oversized Black Back.png") : optimizedPhoto("/images/Oversized White Back.png");
   }
-  return color === "BLACK" ? "/images/TGFM Black Back.png" : "/images/TGFM White Back.png";
+  return color === "BLACK" ? optimizedPhoto("/images/TGFM Black Back.png") : optimizedPhoto("/images/TGFM White Back.png");
 }
 
 function getPreviewLabel(product: ProductType | null, color: GarmentColor | null): string {

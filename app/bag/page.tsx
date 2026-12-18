@@ -26,6 +26,8 @@ function label(value: string | null): string {
 export default async function BagPage() {
   // Signed out with no guest bag yet: an empty bag (no sign-in wall -- guest checkout, Fix List 5.5a).
   const userId = await getUserId();
+  // The display currency does not depend on the bag: look it up while the bag itself loads.
+  const displayPromise = getStoreDisplay();
 
   const items = !userId ? [] : await prisma.bagItem.findMany({
     where: { userId },
@@ -70,7 +72,7 @@ export default async function BagPage() {
       })
     : [];
 
-  const display = await getStoreDisplay();
+  const display = await displayPromise;
   const rows = await Promise.all(
     items.map(async (item) => {
       const draft = item.build.draft;

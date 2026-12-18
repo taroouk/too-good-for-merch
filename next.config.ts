@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   compress: true,
+  images: {
+    // Only the 75 quality that src/lib/optimized-image.ts asks for.
+    qualities: [75],
+    formats: ["image/webp"],
+    minimumCacheTTL: 86400,
+  },
   experimental: {
     // Builder artwork uploads go through a Server Action
     // (actionCreateAssetForBuilder), and the client +
@@ -43,6 +49,12 @@ const nextConfig: NextConfig = {
     const csp = cspDirectives("'none'");
 
     return [
+      // Static pictures and videos: let the browser and any CDN keep them (an hour fresh, a week revalidating in the
+      // background) instead of asking the server again on every page. Files keep their names, so not longer.
+      ...["/images/:path*", "/videos/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" }],
+      })),
       {
         source: "/(.*)",
         headers: [
