@@ -2360,23 +2360,46 @@ export default function BuilderClient({
 
   // Photo previews are free and take a moment, so the realistic one (cloth folds on the print) replaces the flat live
   // overlay by itself after any design, product or colour change. One try per design state: a failure stays on screen with
-  // its "Try again". Never in Gemini mode, where every preview spends credit and only the customer's actions start one.
+  // its "Try again". In Gemini mode every preview spends credit, so only the customer's actions start one -- plus the new picture after a
+  // colour or cut change (see paidVariantRegen below).
   const autoPreviewKey = sidesNeedingGeneration.map((side) => `${side}:${liveFingerprints[side]}`).join("|");
   const autoPreviewRef = useRef<{ tried: string; run: () => void }>({ tried: "", run: () => {} });
+
+  // Paid (Gemini) previews never start on their own for design edits, but a new colour or cut leaves every side's mockup out of
+  // date through no edit of the customer's, so those are regenerated for them. The design state right after the colour/cut
+  // change is remembered; any later edit (drag, zoom, another artwork) changes the key and goes back to "on request".
+  const variantKey = `${mockupProduct}|${mockupColor}`;
+  const lastVariantRef = useRef(variantKey);
+  const [variantRegenKey, setVariantRegenKey] = useState("");
+  useEffect(() => {
+    if (lastVariantRef.current === variantKey) return;
+    lastVariantRef.current = variantKey;
+    setVariantRegenKey(autoPreviewKey);
+    // Only a change of colour or cut starts this; autoPreviewKey is read as it is at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variantKey]);
+  const paidVariantRegen =
+    paidPreviewFor(status === "authenticated") && status === "authenticated" && Boolean(autoPreviewKey) && variantRegenKey === autoPreviewKey;
+
   const previewQueued =
-    !paidPreviewFor(status === "authenticated") && status !== "loading" && !showBespokeModal && Boolean(autoPreviewKey) && autoPreviewRef.current.tried !== autoPreviewKey;
+    (!paidPreviewFor(status === "authenticated") || paidVariantRegen) &&
+    status !== "loading" &&
+    !showBespokeModal &&
+    Boolean(autoPreviewKey) &&
+    autoPreviewRef.current.tried !== autoPreviewKey;
   useEffect(() => {
     autoPreviewRef.current.run = () => void runPreviewGeneration(allLayers);
   });
   useEffect(() => {
-    if (paidPreviewFor(status === "authenticated") || status === "loading" || showBespokeModal || mockupPending || !autoPreviewKey) return;
+    if ((paidPreviewFor(status === "authenticated") && !paidVariantRegen) || status === "loading" || showBespokeModal || mockupPending || !autoPreviewKey) return;
     if (autoPreviewRef.current.tried === autoPreviewKey) return;
+    // A paid preview waits a little longer, so someone clicking through colours spends credit once, on the one they stop on.
     const timer = window.setTimeout(() => {
       autoPreviewRef.current.tried = autoPreviewKey;
       autoPreviewRef.current.run();
-    }, 900);
+    }, paidPreviewFor(status === "authenticated") ? 1400 : 900);
     return () => window.clearTimeout(timer);
-  }, [autoPreviewKey, status, showBespokeModal, mockupPending]);
+  }, [autoPreviewKey, status, showBespokeModal, mockupPending, paidVariantRegen]);
 
   const authPopup =
     mounted && showAuthModal
