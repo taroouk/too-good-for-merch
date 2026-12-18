@@ -3,7 +3,7 @@
 // Moved verbatim out of src/db/mockup.ts (which re-exports it) so code that
 // must not pull in Prisma -- src/studio/artwork-layers.ts and its unit
 // tests -- can compute mockup fingerprints too.
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../lib/sha256";
 
 export function computeMockupFingerprint(input: {
   assetId: string | null;
@@ -43,5 +43,5 @@ export function computeMockupFingerprint(input: {
   }
 
   const raw = parts.join("|");
-  return createHash("sha256").update(raw).digest("hex");
+  return sha256Hex(raw);
 }
