@@ -1,3 +1,5 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { requireAdmin } from "src/lib/admin/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PaymentAttemptStatus, PaymentMethod, PaymentStatus, Prisma } from "@prisma/client";
@@ -17,6 +19,8 @@ import { Table, Tbody, Td, Th, Thead } from "src/components/admin/ui/Table";
 import TableCardSwitch from "src/components/admin/ui/TableCardSwitch";
 import { buttonClass } from "src/components/admin/ui/Button";
 import { attemptStatusTone } from "src/components/admin/ui/status";
+import { dateRangeFilter } from "src/lib/admin/export-filters";
+import { paymentLinkBlocker } from "src/lib/admin/payment-rules";
 import { pickCurrencyTotal } from "src/lib/admin/currency-aggregates";
 import { PAYMENT_CURRENCY } from "src/lib/orders/totals";
 
@@ -34,6 +38,8 @@ export default async function PaymentsPage({
 }: {
   searchParams: Promise<{ notice?: string; q?: string; status?: string; method?: string; from?: string; to?: string; page?: string }>;
 }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireAdmin();
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
   const statusFilter = (query.status ?? "all").toLowerCase();
@@ -42,12 +48,7 @@ export default async function PaymentsPage({
   const to = query.to ?? "";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
 
-  const createdAtWhere: Prisma.DateTimeFilter | undefined = from || to
-    ? {
-        ...(from ? { gte: new Date(`${from}T00:00:00.000Z`) } : {}),
-        ...(to ? { lte: new Date(`${to}T23:59:59.999Z`) } : {}),
-      }
-    : undefined;
+  const createdAtWhere = dateRangeFilter(from, to);
 
   const attemptsWhere: Prisma.PaymentAttemptWhereInput = {
     ...(ATTEMPT_STATUS_FILTERS.includes(statusFilter as (typeof ATTEMPT_STATUS_FILTERS)[number]) && statusFilter !== "all"
@@ -76,7 +77,7 @@ export default async function PaymentsPage({
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      include: { order: { select: { id: true, orderNumber: true, customerName: true, paymentStatus: true, paymentFailureReason: true } } },
+      include: { order: { select: { id: true, orderNumber: true, customerName: true, status: true, paymentStatus: true, paymentFailureReason: true } } },
     }),
     prisma.paymentAttempt.count({ where: attemptsWhere }),
     prisma.webhookEvent.findMany({ orderBy: { createdAt: "desc" }, take: 50, include: { order: { select: { id: true, orderNumber: true } } } }),
@@ -91,8 +92,8 @@ export default async function PaymentsPage({
     // ever) as the store's order history grows; orders charged in a
     // currency other than the current PAYMENT_CURRENCY are still counted
     // and excluded via pickCurrencyTotal, not silently summed in.
-    prisma.order.groupBy({ by: ["currency"], where: { paymentStatus: PaymentStatus.PAID }, _sum: { totalCents: true }, _count: true }),
-    prisma.order.groupBy({ by: ["currency"], where: { paymentStatus: PaymentStatus.REFUNDED }, _sum: { totalCents: true }, _count: true }),
+    prisma.order.groupBy({ by: ["currency"], where: { paymentStatus: PaymentStatus.PAID }, _sum: { totalCents: true, refundedCents: true }, _count: true }),
+    prisma.order.groupBy({ by: ["currency"], where: { paymentStatus: PaymentStatus.REFUNDED }, _sum: { totalCents: true, refundedCents: true }, _count: true }),
   ]);
 
   const countByPaymentStatus = new Map(orderStatusCounts.map((row) => [row.paymentStatus, row._count]));
@@ -103,8 +104,11 @@ export default async function PaymentsPage({
   // different currency instead of blending it in under one label.
   const toCurrencyTotals = (groups: typeof revenue) =>
     groups.map((g) => ({ currency: g.currency, totalCents: g._sum.totalCents ?? 0, count: g._count }));
-  const revenueEgp = pickCurrencyTotal(toCurrencyTotals(revenue), PAYMENT_CURRENCY);
-  const refundedEgp = pickCurrencyTotal(toCurrencyTotals(refunded), PAYMENT_CURRENCY);
+  // Partial refunds sit on orders that are still PAID: they come off the collected amount and count as refunded.
+  const partialRefundCents = revenue.find((g) => g.currency === PAYMENT_CURRENCY)?._sum.refundedCents ?? 0;
+  const collected = pickCurrencyTotal(toCurrencyTotals(revenue), PAYMENT_CURRENCY);
+  const revenueEgp = { ...collected, totalCents: collected.totalCents - partialRefundCents };
+  const refundedEgp = { totalCents: pickCurrencyTotal(toCurrencyTotals(refunded), PAYMENT_CURRENCY).totalCents + partialRefundCents };
   const invalidWebhookCount = webhooks.filter((event) => !event.validSignature).length;
 
   const hasActiveFilters = Boolean(q || statusFilter !== "all" || methodFilter !== "all" || from || to);
@@ -201,14 +205,14 @@ export default async function PaymentsPage({
                         <Link href={`/admin/orders/${attempt.order.id}`} className="font-semibold text-admin-ink hover:underline">{attempt.order.orderNumber}</Link>
                         <p className="mt-1 text-xs text-admin-faint">{attempt.order.customerName ?? "Customer"}</p>
                       </Td>
-                      <Td className="text-admin-muted">{attempt.createdAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</Td>
+                      <Td className="text-admin-muted">{attempt.createdAt.toLocaleString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "medium", timeStyle: "short" })}</Td>
                       <Td className="text-xs font-semibold">{attempt.method}</Td>
                       <Td><Badge tone={attemptStatusTone(attempt.status)}>{attempt.status}</Badge></Td>
                       <Td className="max-w-[170px] truncate font-mono text-xs text-admin-faint">{attempt.externalId ?? "—"}</Td>
                       <Td className="font-semibold text-admin-ink">{money(attempt.amountCents, attempt.currency)}</Td>
                       <Td>
                         <p className="max-w-xs text-xs text-red-600">{attempt.failureReason ?? attempt.order.paymentFailureReason ?? "—"}</p>
-                        {attempt.order.paymentStatus !== PaymentStatus.PAID && attempt.order.paymentStatus !== PaymentStatus.REFUNDED ? (
+                        {!paymentLinkBlocker(attempt.order) ? (
                           <form action={generateRetryPaymentLinkAction} className="mt-2">
                             <input type="hidden" name="orderId" value={attempt.order.id} />
                             <RetryLinkButton />
@@ -233,9 +237,9 @@ export default async function PaymentsPage({
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <Badge tone={attemptStatusTone(attempt.status)}>{attempt.status}</Badge>
-                      <span className="text-xs text-admin-faint">{attempt.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>
+                      <span className="text-xs text-admin-faint">{attempt.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short" })}</span>
                     </div>
-                    {attempt.order.paymentStatus !== PaymentStatus.PAID && attempt.order.paymentStatus !== PaymentStatus.REFUNDED ? (
+                    {!paymentLinkBlocker(attempt.order) ? (
                       <form action={generateRetryPaymentLinkAction} className="mt-3">
                         <input type="hidden" name="orderId" value={attempt.order.id} />
                         <RetryLinkButton />
@@ -277,7 +281,7 @@ export default async function PaymentsPage({
                 <Tbody>
                   {webhooks.map((event) => (
                     <tr key={event.id}>
-                      <Td className="text-admin-muted">{event.createdAt.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</Td>
+                      <Td className="text-admin-muted">{event.createdAt.toLocaleString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "short", timeStyle: "short" })}</Td>
                       <Td className="font-semibold text-admin-ink">{event.eventType}</Td>
                       <Td>{event.order ? <Link href={`/admin/orders/${event.order.id}`} className="font-semibold hover:underline">{event.order.orderNumber}</Link> : "—"}</Td>
                       <Td><Badge tone={event.validSignature ? "success" : "danger"}>{event.validSignature ? "Valid" : "Rejected"}</Badge></Td>
@@ -300,7 +304,7 @@ export default async function PaymentsPage({
                       </div>
                       <Badge tone={event.validSignature ? "success" : "danger"}>{event.validSignature ? "Valid" : "Rejected"}</Badge>
                     </div>
-                    <p className="mt-2 text-xs text-admin-faint">{event.createdAt.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</p>
+                    <p className="mt-2 text-xs text-admin-faint">{event.createdAt.toLocaleString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "short", timeStyle: "short" })}</p>
                     {event.errorMessage ? <p className="mt-1 text-xs text-red-600">{event.errorMessage}</p> : null}
                   </div>
                 ))}

@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import { adminReviewNotice, DUPLICATE_DESIGN_ACTION } from "src/lib/orders/duplicate-review";
 import { duplicateReviewIdsFor } from "src/lib/orders/duplicate-review-db";
 import DetailsPopover from "src/components/admin/ui/DetailsPopover";
@@ -11,8 +12,11 @@ import {
 } from "src/actions/admin-order-actions";
 import AdminToast from "src/components/admin/AdminToast";
 import { markOrderPaidManuallyAction, refundOrderAction, resendOrderConfirmationAction } from "src/actions/admin-payment-actions";
-import { markPaidBlocker, refundBlocker } from "src/lib/admin/payment-rules";
-import { plainStatusButtons, canMarkShipped, type OrderStatusKey } from "src/lib/orders/status-flow";
+import { generateRetryPaymentLinkAction } from "src/actions/admin-system-actions";
+import CopyLinkField from "src/components/admin/CopyLinkField";
+import RetryLinkButton from "src/components/admin/RetryLinkButton";
+import { markPaidBlocker, paymentLinkBlocker, refundableCents, refundBlocker } from "src/lib/admin/payment-rules";
+import { availableStatusChanges, orderTransitionProblem, type OrderStatusKey } from "src/lib/orders/status-flow";
 import { markOrderShippedAction, resendShippedEmailAction, updateTrackingAction } from "src/actions/admin-shipping-actions";
 import {
   formatExchangeRate,
@@ -35,7 +39,7 @@ import ConfirmSubmitButton from "src/components/admin/ui/ConfirmSubmitButton";
 import { buttonClass } from "src/components/admin/ui/Button";
 import { paymentStatusTone } from "src/components/admin/ui/status";
 import { getFabricCatalog } from "src/lib/catalog";
-import { getStaffUser } from "src/lib/admin/auth";
+import { getStaffUser, requireStaff } from "src/lib/admin/auth";
 import DownloadAllButton, { type DownloadFile } from "src/components/admin/DownloadAllButton";
 import { fileDownloadUrl, fileViewUrl, safeDownloadName } from "src/lib/admin/file-links";
 import {
@@ -61,6 +65,7 @@ const shipField = "h-10 w-full rounded-lg border border-admin-border-strong px-3
 
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: ADMIN_TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -87,6 +92,8 @@ export default async function AdminOrderDetailsPage({
   params,
   searchParams,
 }: AdminOrderDetailsPageProps) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireStaff();
   const { id } = await params;
   const query = await searchParams;
 
@@ -141,7 +148,10 @@ export default async function AdminOrderDetailsPage({
     notFound();
   }
 
-  const nextStatuses = plainStatusButtons(order.status as OrderStatusKey);
+  const flowState = { status: order.status as OrderStatusKey, paymentStatus: order.paymentStatus as string };
+  const nextStatuses = availableStatusChanges(flowState);
+  const shippable = orderTransitionProblem(flowState, "SHIPPED") === null;
+  const refundLeft = refundableCents(order);
 
   // See src/lib/orders/display.ts for the reasoning behind these two.
   const isNewOrder = isNewPricingModel(order);
@@ -248,6 +258,7 @@ export default async function AdminOrderDetailsPage({
 
             <div className="flex flex-wrap gap-2">
               <Badge tone={state.tone}>{state.word}</Badge>
+              {order.paymentStatus === "PAID" && order.refundedCents > 0 ? <Badge tone="info">Partly refunded</Badge> : null}
             </div>
           </div>
 
@@ -624,6 +635,30 @@ export default async function AdminOrderDetailsPage({
                   <p className="text-xs uppercase tracking-wide text-admin-faint">Payment status</p>
                   <div className="mt-1"><Badge tone={paymentStatusTone(order.paymentStatus)}>{plainValue(order.paymentStatus)}</Badge></div>
                 </div>
+                {order.paymentStatus === "PAID" && order.refundedCents > 0 ? (
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-admin-faint">Refunded so far</p>
+                    <p className="mt-1 font-semibold text-admin-ink">{money(order.refundedCents, order.currency)} of {money(order.totalCents, order.currency)}</p>
+                  </div>
+                ) : null}
+                {isAdmin && !paymentLinkBlocker(order) ? (
+                  <div>
+                    <p className="mb-1 text-xs uppercase tracking-wide text-admin-faint">Payment link</p>
+                    {order.paymentUrl ? (
+                      <>
+                        <CopyLinkField url={order.paymentUrl} label="Payment link" />
+                        <p className="mb-2 text-xs leading-5 text-admin-faint">Send this to the customer. Paymob links stop working after a while: make a new one if it no longer opens.</p>
+                      </>
+                    ) : (
+                      <p className="mb-2 text-xs text-admin-faint">No payment link yet.</p>
+                    )}
+                    <form action={generateRetryPaymentLinkAction}>
+                      <input type="hidden" name="orderId" value={order.id} />
+                      <input type="hidden" name="returnTo" value={orderPath} />
+                      <RetryLinkButton />
+                    </form>
+                  </div>
+                ) : null}
                 <div>
                   <p className="text-xs uppercase tracking-wide text-admin-faint">Paymob intention</p>
                   <p className="mt-1 break-all font-semibold text-admin-ink">{order.paymobIntentionId ?? "Not available"}</p>
@@ -671,10 +706,14 @@ export default async function AdminOrderDetailsPage({
                       <summary className="cursor-pointer text-sm font-semibold text-red-700">Refund payment</summary>
                       <form action={refundOrderAction} className="mt-3 space-y-3">
                         <input type="hidden" name="id" value={order.id} />
-                        <p className="text-xs leading-5 text-admin-faint">Sends a full refund of {money(order.totalCents, order.currency)} to Paymob for transaction {order.paymobTransactionId}. This moves real money and can&apos;t be undone from here.</p>
+                        <p className="text-xs leading-5 text-admin-faint">Sends money back through Paymob for transaction {order.paymobTransactionId}. Up to {money(refundLeft, order.currency)} can be refunded. A part refund keeps the order active; refunding everything closes it. This moves real money and can&apos;t be undone from here.</p>
+                        <label className="block text-xs font-medium text-admin-muted">
+                          Amount to refund ({order.currency})
+                          <input name="amount" type="number" inputMode="decimal" step="0.01" min="0.01" max={(refundLeft / 100).toFixed(2)} required defaultValue={(refundLeft / 100).toFixed(2)} className="mt-1 h-10 w-full rounded-lg border border-admin-border-strong px-3 text-sm text-admin-ink outline-none focus:border-admin-ink" />
+                        </label>
                         <input name="reason" required minLength={5} maxLength={500} placeholder="Reason (required)" className="h-10 w-full rounded-lg border border-admin-border-strong px-3 text-sm outline-none focus:border-admin-ink" />
                         <input name="confirmOrderNumber" required autoComplete="off" placeholder={`Type ${order.orderNumber} to confirm`} className="h-10 w-full rounded-lg border border-admin-border-strong px-3 text-sm outline-none focus:border-admin-ink" />
-                        <ConfirmSubmitButton size="sm" className="w-full" confirmMessage={`Refund ${money(order.totalCents, order.currency)} for ${order.orderNumber} through Paymob?`}>Refund via Paymob</ConfirmSubmitButton>
+                        <ConfirmSubmitButton size="sm" className="w-full" confirmMessage={`Send the refund for ${order.orderNumber} through Paymob? Check the amount first: this moves real money.`}>Refund via Paymob</ConfirmSubmitButton>
                       </form>
                     </DetailsPopover>
                   ) : null}
@@ -682,9 +721,9 @@ export default async function AdminOrderDetailsPage({
               ) : null}
             </Card>
 
-            {canMarkShipped(order.status as OrderStatusKey) || order.shippedAt ? (
+            {shippable || order.shippedAt ? (
               <div id="shipping" className="scroll-mt-6"><Card title="Shipping" subtitle={order.shippedAt ? `Shipped ${formatDateTime(order.shippedAt)}` : "Enter the courier details to ship this order. The customer is emailed automatically."}>
-                {canMarkShipped(order.status as OrderStatusKey) ? (
+                {shippable ? (
                   <form action={markOrderShippedAction} className="space-y-3">
                     <input type="hidden" name="id" value={order.id} />
                     <input name="carrier" required minLength={2} maxLength={60} placeholder="Courier (e.g. Bosta, Aramex)" className={shipField} />
@@ -737,13 +776,13 @@ export default async function AdminOrderDetailsPage({
                         <ConfirmSubmitButton
                           variant="outline"
                           className="w-full"
-                          confirmMessage={`Cancel order ${order.orderNumber}? This cannot be undone from here.`}
+                          confirmMessage={`Cancel order ${order.orderNumber}? You can reinstate it later. Cancelling does not refund the customer.`}
                         >
                           Move to {plainValue(nextStatus)}
                         </ConfirmSubmitButton>
                       ) : (
                         <button type="submit" className={buttonClass({ variant: "outline", className: "w-full" })}>
-                          Move to {plainValue(nextStatus)}
+                          {order.status === OrderStatus.CANCELLED ? `Reinstate order (${plainValue(nextStatus).toLowerCase()})` : `Move to ${plainValue(nextStatus)}`}
                         </button>
                       )}
                     </form>

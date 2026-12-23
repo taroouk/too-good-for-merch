@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "src/lib/prisma";
@@ -18,11 +19,13 @@ import { buttonClass } from "src/components/admin/ui/Button";
 import {
   BESPOKE_STATUS_FLOW,
   BESPOKE_STATUS_LABELS,
+  bespokeQuoteBlocker,
   bespokeStatusTone,
 } from "src/components/admin/ui/status";
 
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: ADMIN_TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -91,7 +94,7 @@ export default async function AdminBespokeDetailPage({
               <h1 className="mt-1 ui-page-title font-semibold text-admin-ink">{request.requestNumber}</h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-admin-muted">
                 No payment was taken. Review the design, contact the customer, and record a tailored
-                quote — saving a quote also unlocks the pay-later checkout on the customer&apos;s build.
+                quote — saving a quote emails it to the customer and, when a custom build is linked, unlocks the pay-later checkout on it.
               </p>
             </div>
             <Badge tone={bespokeStatusTone(request.status)}>
@@ -265,6 +268,9 @@ export default async function AdminBespokeDetailPage({
                 </div>
               ) : null}
 
+              {bespokeQuoteBlocker(request.status) ? (
+                <p className="text-sm text-admin-muted">{bespokeQuoteBlocker(request.status)}</p>
+              ) : (
               <form action={setBespokeRequestQuoteAction} className="space-y-3">
                 <input type="hidden" name="id" value={request.id} />
                 <Label>
@@ -298,6 +304,7 @@ export default async function AdminBespokeDetailPage({
                   {request.quoteUsdCents != null ? "Update quote" : "Save quote"}
                 </button>
               </form>
+              )}
             </Card>
 
             <Card title="Status" subtitle="Move the request through the workflow.">

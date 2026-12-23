@@ -1,3 +1,5 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { requireAdmin } from "src/lib/admin/auth";
 import { backMockupIdsForArtworks } from "src/lib/admin/artwork-export";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -30,6 +32,8 @@ export default async function AdminArtworksPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string; notice?: string; show?: string }>;
 }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireAdmin();
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
   // Default: every saved artwork (as before). "paid" narrows to customers who checked out and paid.
@@ -201,7 +205,7 @@ export default async function AdminArtworksPage({
                       <p className="line-clamp-2 min-h-[2rem] text-admin-muted">{artwork.prompt ?? "No prompt recorded"}</p>
                       <p className="truncate text-admin-faint">
                         {artwork.user ? <Link href={`/admin/users/${artwork.user.id}`} className="font-semibold text-admin-ink hover:underline">{artwork.user.email ?? "No email"}</Link> : "Guest"}
-                        {" · "}{artwork.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                        {" · "}{artwork.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short", year: "numeric" })}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Badge>{formatBytes(sizeById.get(artwork.id) ?? 0)}</Badge>

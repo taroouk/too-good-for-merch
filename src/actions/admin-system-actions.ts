@@ -5,6 +5,7 @@ import { PaymentAttemptStatus, PaymentMethod, PaymentStatus, Prisma } from "@pri
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "src/lib/admin/auth";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
+import { paymentLinkBlocker } from "src/lib/admin/payment-rules";
 import { safeAdminPath } from "src/lib/admin/action-url";
 import { prisma } from "src/lib/prisma";
 import { createPaymobPayment } from "src/lib/payments/paymob";
@@ -17,7 +18,8 @@ export async function generateRetryPaymentLinkAction(formData: FormData) {
   return runAdminAction(safeAdminPath(formData.get("returnTo"), "/admin/payments"), async () => {
     const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
     if (!order) throw new AdminActionError("Order not found.");
-    if (order.paymentStatus === PaymentStatus.PAID || order.paymentStatus === PaymentStatus.REFUNDED) throw new AdminActionError("Paid orders cannot be retried.");
+    const blocker = paymentLinkBlocker(order);
+    if (blocker) throw new AdminActionError(blocker);
 
     // P2-10: a double-click (or a slow first request + impatient retry) on
     // "Generate retry link" previously had nothing stopping it from creating
@@ -46,6 +48,10 @@ export async function generateRetryPaymentLinkAction(formData: FormData) {
     const method = order.paymentMethod ?? PaymentMethod.CARD;
     const attempt = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+      // Re-read under the lock: the order may have been paid or cancelled since the first check.
+      const current = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true, paymentStatus: true } });
+      const nowBlocked = paymentLinkBlocker(current);
+      if (nowBlocked) throw new AdminActionError(nowBlocked);
       const recentAttempt = await tx.paymentAttempt.findFirst({
         where: {
           orderId,
@@ -73,7 +79,8 @@ export async function generateRetryPaymentLinkAction(formData: FormData) {
     }
     revalidatePath("/admin/payments");
     revalidatePath(`/admin/orders/${orderId}`);
-    return `New payment link generated for ${order.orderNumber}.`;
+    // The order page is where the link can be copied and sent to the customer.
+    return { notice: "New payment link ready. Copy it from Payment information.", to: `/admin/orders/${orderId}` };
   });
 }
 

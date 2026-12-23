@@ -64,6 +64,8 @@ const ACTION_WORDS: Record<string, string> = {
   ADMIN_NOTE_ADDED: "Note added",
   ORDER_MARKED_PAID_MANUALLY: "Marked as paid by hand",
   ORDER_REFUNDED: "Refunded",
+  ORDER_PARTIALLY_REFUNDED: "Partly refunded",
+  PAYMENT_LINK_REGENERATED: "New payment link made",
   ORDER_REFUND_FAILED: "Refund failed",
   ORDER_SHIPPED: "Shipped",
   TRACKING_UPDATED: "Tracking updated",

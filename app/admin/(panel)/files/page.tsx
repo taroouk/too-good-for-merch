@@ -1,4 +1,5 @@
 // Fix List 7.8: a print file opens on a light page with a big Download button, not as a raw file on black.
+import { requireStaff } from "src/lib/admin/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Card from "src/components/admin/ui/Card";
@@ -7,6 +8,8 @@ import { fileDownloadUrl, safeDownloadName, safeFileSrc } from "src/lib/admin/fi
 import { safeAdminPath } from "src/lib/admin/action-url";
 
 export default async function AdminFileViewerPage({ searchParams }: { searchParams: Promise<{ src?: string; name?: string; back?: string }> }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireStaff();
   const query = await searchParams;
   const src = safeFileSrc(query.src);
   if (!src) notFound();

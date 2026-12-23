@@ -17,6 +17,7 @@ import {
   ORDER_BINDING_MESSAGES,
   checkOrderBinding,
   claimWebhookEvent,
+  isRecordedPartialRefund,
   isWebhookEventProcessed,
   lateSuccessAfterRefund,
   lateSuccessNoteBody,
@@ -154,6 +155,11 @@ export async function POST(req: Request) {
     .map((v) => v?.trim())
     .filter((v): v is string => Boolean(v));
   const match = transactionMatchesOrder(object, order, knownIntegrationIds);
+  if (match.currencyMatches && match.integrationIdMatches && isRecordedPartialRefund(object, order)) {
+    // Confirmation of a partial refund sent from the order page: already recorded there, the order stays PAID.
+    await prisma.webhookEvent.update({ where: { eventKey }, data: { orderId: order.id, processed: true, processedAt: new Date() } });
+    return NextResponse.json({ received: true, partialRefund: true });
+  }
   if (!match.allMatch) {
     await prisma.webhookEvent.update({
       where: { eventKey },
@@ -209,7 +215,7 @@ export async function POST(req: Request) {
     if (refunded) {
       await tx.order.update({
         where: { id: current.id },
-        data: refundedOrderUpdate(current, transactionId),
+        data: { ...refundedOrderUpdate(current, transactionId), refundedCents: current.totalCents },
       });
       // The order keeps the original charge id; the refund's own id is recorded in the audit log (and, below, on the attempt).
       await tx.adminAuditLog.create({

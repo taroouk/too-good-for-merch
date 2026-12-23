@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import { addToOperationsByEmailAction, demoteAdminAction, promoteToAdminByEmailAction } from "src/actions/admin-team-actions";
 import AdminToast from "src/components/admin/AdminToast";
 import { requireAdmin } from "src/lib/admin/auth";
@@ -11,9 +12,9 @@ import { FieldLabel } from "src/components/admin/ui/Input";
 import { buttonClass } from "src/components/admin/ui/Button";
 
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const me = await requireAdmin();
   const query = await searchParams;
-  const [me, admins, operations] = await Promise.all([
-    requireAdmin(),
+  const [admins, operations] = await Promise.all([
     prisma.user.findMany({
       where: { role: "ADMIN" },
       orderBy: { createdAt: "asc" },
@@ -42,7 +43,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                     <div className="min-w-0">
                       <p className="break-all font-semibold text-admin-ink">{admin.email ?? "No email"}</p>
                       <p className="mt-1 text-xs text-admin-faint">
-                        {admin.phone ? `${admin.phone} · ` : ""}Joined {admin.createdAt.toLocaleDateString("en-GB", { dateStyle: "medium" })}
+                        {admin.phone ? `${admin.phone} · ` : ""}Joined {admin.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "medium" })}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">

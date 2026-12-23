@@ -1,9 +1,11 @@
-import { getStaffUser } from "src/lib/admin/auth";
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { getStaffUser, requireStaff } from "src/lib/admin/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentStatus } from "@prisma/client";
 import { toggleUserBlockedAction } from "src/actions/admin-system-actions";
 import AdminToast from "src/components/admin/AdminToast";
+import { refundedUsdCents } from "src/lib/admin/currency-aggregates";
 import { prisma } from "src/lib/prisma";
 import Breadcrumbs from "src/components/admin/ui/Breadcrumbs";
 import Card from "src/components/admin/ui/Card";
@@ -20,6 +22,8 @@ export default async function CustomerDetails({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ notice?: string }>;
 }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireStaff();
   const { id } = await params;
   const query = await searchParams;
   // Blocking accounts is ADMIN only; the operations team just looks customers up (Fix List 7.10).
@@ -36,11 +40,12 @@ export default async function CustomerDetails({
 
   // Canonical USD lifetime spend, aggregated by the database; legacy paid
   // orders with no recorded USD total are counted, never guessed at.
-  const [spend, legacyPaid] = await Promise.all([
+  const [spend, legacyPaid, partlyRefunded] = await Promise.all([
     prisma.order.aggregate({ where: { userId: id, paymentStatus: PaymentStatus.PAID, canonicalTotalUsdCents: { not: null } }, _sum: { canonicalTotalUsdCents: true } }),
     prisma.order.count({ where: { userId: id, paymentStatus: PaymentStatus.PAID, canonicalTotalUsdCents: null } }),
+    prisma.order.findMany({ where: { userId: id, paymentStatus: PaymentStatus.PAID, refundedCents: { gt: 0 } }, select: { canonicalTotalUsdCents: true, totalCents: true, refundedCents: true } }),
   ]);
-  const spendUsd = (spend._sum.canonicalTotalUsdCents ?? 0) / 100;
+  const spendUsd = ((spend._sum.canonicalTotalUsdCents ?? 0) - partlyRefunded.reduce((sum, order) => sum + refundedUsdCents(order), 0)) / 100;
   const returnTo = `/admin/users/${user.id}`;
 
   return (
@@ -53,7 +58,7 @@ export default async function CustomerDetails({
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-[.18em] text-white/60">Customer</p>
             <h1 className="mt-2 break-all ui-page-title font-semibold">{user.email ?? "No email"}</h1>
-            <p className="mt-2 text-sm text-white/60">{user.phone ?? "No phone"} · joined {user.createdAt.toLocaleDateString("en-GB", { dateStyle: "long" })}</p>
+            <p className="mt-2 text-sm text-white/60">{user.phone ?? "No phone"} · joined {user.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "long" })}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge tone={user.blockedAt ? "danger" : "success"}>{user.blockedAt ? "Blocked" : "Active"}</Badge>
               {user.role === "ADMIN" ? <Badge tone="info">Admin</Badge> : null}
@@ -88,7 +93,7 @@ export default async function CustomerDetails({
                 <Link href={`/admin/orders/${order.id}`} key={order.id} className="flex flex-col justify-between gap-3 px-5 py-4 hover:bg-black/[.02] sm:flex-row sm:items-center">
                   <div>
                     <p className="font-semibold text-admin-ink">{order.orderNumber}</p>
-                    <p className="mt-1 text-xs text-admin-faint">{order.createdAt.toLocaleDateString("en-GB")} · {order.items.length} items</p>
+                    <p className="mt-1 text-xs text-admin-faint">{order.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE })} · {order.items.length} items</p>
                   </div>
                   <div className="flex items-center gap-4">
                     <Badge tone={paymentStatusTone(order.paymentStatus)}>{order.paymentStatus}</Badge>
@@ -109,7 +114,7 @@ export default async function CustomerDetails({
                 <Link href={`/admin/bespoke/${request.id}`} key={request.id} className="flex flex-col justify-between gap-3 px-5 py-4 hover:bg-black/[.02] sm:flex-row sm:items-center">
                   <div>
                     <p className="font-semibold text-admin-ink">{request.requestNumber}</p>
-                    <p className="mt-1 text-xs text-admin-faint">{request.createdAt.toLocaleDateString("en-GB")}</p>
+                    <p className="mt-1 text-xs text-admin-faint">{request.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE })}</p>
                   </div>
                   <div className="flex items-center gap-4">
                     <Badge tone={bespokeStatusTone(request.status)}>{BESPOKE_STATUS_LABELS[request.status]}</Badge>

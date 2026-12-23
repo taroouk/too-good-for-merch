@@ -1,8 +1,10 @@
-import { getStaffUser } from "src/lib/admin/auth";
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { getStaffUser, requireStaff } from "src/lib/admin/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { toggleUserBlockedAction } from "src/actions/admin-system-actions";
 import AdminToast from "src/components/admin/AdminToast";
+import { refundedUsdCents } from "src/lib/admin/currency-aggregates";
 import { prisma } from "src/lib/prisma";
 import PageHeader from "src/components/admin/ui/PageHeader";
 import Card from "src/components/admin/ui/Card";
@@ -22,13 +24,23 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<{ q?: string; notice?: string; page?: string }>;
 }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireStaff();
   const query = await searchParams;
   // Blocking accounts is ADMIN only; the operations team just looks customers up (Fix List 7.10).
   const isAdmin = (await getStaffUser())?.role === "ADMIN";
   const q = (query.q ?? "").trim().slice(0, 120);
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   const where = q
-    ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q } }] }
+    ? {
+        OR: [
+          { email: { contains: q, mode: "insensitive" as const } },
+          { phone: { contains: q } },
+          { name: { contains: q, mode: "insensitive" as const } },
+          // Most accounts have no name of their own: the one typed at checkout is what the team knows.
+          { orders: { some: { customerName: { contains: q, mode: "insensitive" as const } } } },
+        ],
+      }
     : undefined;
   const [users, matchingCount] = await Promise.all([
     prisma.user.findMany({
@@ -52,7 +64,7 @@ export default async function UsersPage({
   const pageUserIds = users.map((user) => user.id);
   const spendByUser = new Map<string, { revenueUsdCents: number; excludedLegacyCount: number }>();
   if (pageUserIds.length > 0) {
-    const [withCanonicalTotal, withoutCanonicalTotal] = await Promise.all([
+    const [withCanonicalTotal, withoutCanonicalTotal, partlyRefunded] = await Promise.all([
       prisma.order.groupBy({
         by: ["userId"],
         where: { paymentStatus: "PAID", userId: { in: pageUserIds }, canonicalTotalUsdCents: { not: null } },
@@ -63,10 +75,18 @@ export default async function UsersPage({
         where: { paymentStatus: "PAID", userId: { in: pageUserIds }, canonicalTotalUsdCents: null },
         _count: true,
       }),
+      prisma.order.findMany({
+        where: { paymentStatus: "PAID", userId: { in: pageUserIds }, refundedCents: { gt: 0 } },
+        select: { userId: true, canonicalTotalUsdCents: true, totalCents: true, refundedCents: true },
+      }),
     ]);
     for (const row of withCanonicalTotal) {
       if (!row.userId) continue;
       spendByUser.set(row.userId, { revenueUsdCents: row._sum.canonicalTotalUsdCents ?? 0, excludedLegacyCount: 0 });
+    }
+    for (const order of partlyRefunded) {
+      const spend = order.userId ? spendByUser.get(order.userId) : undefined;
+      if (spend) spend.revenueUsdCents -= refundedUsdCents(order);
     }
     for (const row of withoutCanonicalTotal) {
       if (!row.userId) continue;
@@ -126,7 +146,7 @@ export default async function UsersPage({
                         <p className="font-semibold text-admin-ink">{user.email ?? "No email"}</p>
                         <p className="mt-1 text-xs text-admin-faint">{user.phone ?? "No phone"} · {user.role}</p>
                       </Td>
-                      <Td className="text-admin-muted">{user.createdAt.toLocaleDateString("en-GB", { dateStyle: "medium" })}</Td>
+                      <Td className="text-admin-muted">{user.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "medium" })}</Td>
                       <Td className="font-semibold text-admin-ink">{user._count.orders}</Td>
                       <Td>{user._count.builds}</Td>
                       <Td className="font-semibold text-admin-ink">{userSpendLabel(user.id)}</Td>

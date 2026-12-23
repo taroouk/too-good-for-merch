@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import { unsupportedCurrencyMessage } from "src/lib/orders/currency";
 import { prisma } from "src/lib/prisma";
 import AdminToast from "src/components/admin/AdminToast";
@@ -22,6 +24,7 @@ const PAYMENT_CURRENCY = "EGP" as const;
 
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: ADMIN_TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -31,11 +34,9 @@ function formatDateTime(date: Date): string {
 }
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const admin = await requireAdmin();
   const query = await searchParams;
-  const [admin, settings] = await Promise.all([
-    requireAdmin(),
-    prisma.storeSetting.findUnique({ where: { id: "store" } }),
-  ]);
+  const settings = await prisma.storeSetting.findUnique({ where: { id: "store" } });
   const paymobHealth = getPaymobHealth();
   const storeName = settings?.storeName ?? "Too Good For Merch";
   const currencyCode = settings?.currency ?? process.env.STORE_CURRENCY ?? "EGP";
@@ -215,7 +216,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <div className="flex items-center justify-between gap-3 rounded-xl bg-admin-canvas p-4">
             <div className="min-w-0">
               <p className="break-all text-sm font-semibold text-admin-ink">{admin.email}</p>
-              <p className="mt-1 text-xs text-admin-faint">Admin accounts are managed via the <code className="font-mono">db:seed:admins</code> script, not from this page.</p>
+              <p className="mt-1 text-xs text-admin-faint">Add or remove admins and operations staff on the <Link href="/admin/team" className="font-semibold underline">Team page</Link>.</p>
             </div>
             <div className="shrink-0">
               <Badge tone="dark">Admin</Badge>

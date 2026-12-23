@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import Link from "next/link";
 import { OrderStatus, PaymentStatus, Role } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
@@ -15,6 +16,7 @@ import { ActionTile, HealthDot, KpiCard } from "src/components/admin/OverviewPar
 import { addToBuckets, averageOrderValueCents, compareDelta, conversionRate, parsePeriod, periodBuckets, periodRange, PERIODS } from "src/lib/admin/overview";
 import { requireAdmin } from "src/lib/admin/auth";
 import { getPricingHealth } from "src/lib/admin/pricing-health";
+import { refundedUsdCents } from "src/lib/admin/currency-aggregates";
 import { getPaymobHealth } from "src/lib/admin/paymob-health";
 import { getSystemHealth } from "src/lib/admin/system-health";
 import { adminOrderState, shortOrderNumber } from "src/lib/admin/order-state";
@@ -63,6 +65,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     failedOrders,
     openBespoke,
     paidForChart,
+    partlyRefunded,
     orderStatusCounts,
     topProducts,
     pricingHealth,
@@ -89,7 +92,9 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     prisma.order.count({ where: AWAITING_PAYMENT_WHERE }),
     prisma.order.count({ where: { paymentStatus: PaymentStatus.FAILED } }),
     prisma.bespokeRequest.count({ where: BESPOKE_WAITING_WHERE }),
-    prisma.order.findMany({ where: paidSince(inRange), select: { paidAt: true, createdAt: true, canonicalTotalUsdCents: true } }),
+    prisma.order.findMany({ where: paidSince(inRange), select: { paidAt: true, createdAt: true, canonicalTotalUsdCents: true, totalCents: true, refundedCents: true } }),
+    // Partial refunds sit on orders that are still PAID; they are taken off the revenue figures below.
+    prisma.order.findMany({ where: { paymentStatus: PaymentStatus.PAID, refundedCents: { gt: 0 } }, select: { paidAt: true, canonicalTotalUsdCents: true, totalCents: true, refundedCents: true } }),
     prisma.order.groupBy({ by: ["status"], _count: true }),
     prisma.orderItem.groupBy({
       by: ["product", "fabric"],
@@ -105,11 +110,14 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
   for (const order of paidForChart) {
     if (order.canonicalTotalUsdCents == null) continue;
-    addToBuckets(buckets, order.paidAt ?? order.createdAt, order.canonicalTotalUsdCents);
+    addToBuckets(buckets, order.paidAt ?? order.createdAt, order.canonicalTotalUsdCents - refundedUsdCents(order));
   }
 
-  const revNow = revenueNow._sum.canonicalTotalUsdCents ?? 0;
-  const revPrev = revenuePrev._sum.canonicalTotalUsdCents ?? 0;
+  const refundedIn = (from: Date, to: Date) =>
+    partlyRefunded.filter((order) => order.paidAt && order.paidAt >= from && order.paidAt < to).reduce((sum, order) => sum + refundedUsdCents(order), 0);
+  const revNow = (revenueNow._sum.canonicalTotalUsdCents ?? 0) - refundedIn(range.start, range.end);
+  const revPrev = (revenuePrev._sum.canonicalTotalUsdCents ?? 0) - refundedIn(range.prevStart, range.prevEnd);
+  const revAll = (revenueAll._sum.canonicalTotalUsdCents ?? 0) - refundedIn(new Date(0), new Date(now.getTime() + 1));
   const paidNow = revenueNow._count._all;
   const paidPrev = revenuePrev._count._all;
   const aovNow = averageOrderValueCents(revNow, revenueNow._count.canonicalTotalUsdCents ?? 0);
@@ -134,7 +142,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const healthy = systemHealth.checks.every((check) => check.level === "ok");
   // Fix List 7.2: only what is wrong is listed; when everything is green the card just says All good.
   const problemChecks = systemHealth.checks.filter((check) => check.level !== "ok");
-  const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const today = now.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, weekday: "long", day: "numeric", month: "long" });
   const adminName = admin.email?.split("@")[0] ?? "there";
 
   return (
@@ -210,7 +218,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               label="Revenue"
               value={money(revNow, "USD")}
               delta={compareDelta(revNow, revPrev)}
-              hint={`All time ${money(revenueAll._sum.canonicalTotalUsdCents ?? 0, "USD")}${legacyPaid > 0 ? ` · ${legacyPaid} older paid order(s) have no USD total` : ""}`}
+              hint={`All time ${money(revAll, "USD")}${legacyPaid > 0 ? ` · ${legacyPaid} older paid order(s) have no USD total` : ""}`}
             />
           </div>
           <KpiCard label="Paid orders" value={paidNow} delta={compareDelta(paidNow, paidPrev)} hint={`${createdNow} placed in the period`} />
@@ -252,7 +260,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   <Link key={order.id} href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-admin-ink">{shortOrderNumber(order)}</p>
-                      <p className="mt-0.5 truncate text-xs text-admin-faint">{order.customerName ?? "Customer"} · {order.items.length} item{order.items.length === 1 ? "" : "s"} · {order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</p>
+                      <p className="mt-0.5 truncate text-xs text-admin-faint">{order.customerName ?? "Customer"} · {order.items.length} item{order.items.length === 1 ? "" : "s"} · {order.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short" })}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold tabular-nums text-admin-ink">{money(order.totalCents, order.currency)}</p>
@@ -294,7 +302,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   <Link key={attempt.id} href={`/admin/orders/${attempt.order.id}`} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-admin-ink">{attempt.order.orderNumber}</p>
-                      <p className="mt-0.5 text-xs text-admin-faint">{attempt.method} · {attempt.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</p>
+                      <p className="mt-0.5 text-xs text-admin-faint">{attempt.method} · {attempt.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short" })}</p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold tabular-nums text-admin-ink">{money(attempt.amountCents, attempt.currency)}</p>

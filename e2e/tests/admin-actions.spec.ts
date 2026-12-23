@@ -18,7 +18,7 @@ test.describe("admin actions", () => {
 
     const tryPromote = async (value: string) => {
       await page.goto("/admin/team");
-      const form = page.locator('form:has(input[name="email"])');
+      const form = page.locator('form:has(input[name="email"])').filter({ has: page.getByRole("button", { name: /make admin/i }) });
       await form.locator('input[name="email"]').fill(value);
       await form.evaluate((f: HTMLFormElement) => { f.noValidate = true; }); // let the server, not the browser, judge the value
       await submitUntilPosted(page, form.getByRole("button", { name: /make admin/i }));
@@ -94,9 +94,10 @@ test.describe("admin actions", () => {
     await submitUntilPosted(page, page.getByRole("button", { name: /add note/i }));
     await expect(alertText(page)).toBeVisible({ timeout: 20_000 }); // an empty note is refused
 
+    // The step bar and the "Other status changes" list both offer the next step; the tests use the list (the last one).
     // Forged jump PAID -> COMPLETED (the form only offers In production / Cancelled)
     await page.goto(href);
-    const forged = (await page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])').elementHandle())!;
+    const forged = (await page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])').last().elementHandle())!;
     const posted = page.waitForResponse((r) => r.request().method() === "POST" && !new URL(r.url()).pathname.startsWith("/api/"), { timeout: 15_000 });
     // Forge and submit in ONE step: in between two steps the page can re-render and put the real value back, which submits the allowed move.
     await forged.evaluate((f: HTMLFormElement) => { (f.elements.namedItem("status") as HTMLInputElement).value = "COMPLETED"; f.requestSubmit(); });
@@ -104,10 +105,10 @@ test.describe("admin actions", () => {
     await expect(alertText(page)).toContainText(/not allowed/i, { timeout: 20_000 });
     await page.goto(href);
     await expect(page.locator("body"), "still PAID: no jump happened").not.toContainText(/Move to Shipped/i);
-    await expect(page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])')).toBeVisible();
+    await expect(page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])').last()).toBeVisible();
 
     // The allowed step
-    await submitUntilPosted(page, page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])').getByRole("button"));
+    await submitUntilPosted(page, page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])').last().getByRole("button"));
     await page.goto(href);
     await expect(page.locator('form:has(input[name="status"][value="IN_PRODUCTION"])'), "no longer offered once in production").toHaveCount(0);
 
@@ -142,7 +143,7 @@ test.describe("admin actions", () => {
     await submitUntilPosted(page, edit.getByRole("button", { name: /save tracking/i }));
     await page.goto(href);
     await expect(page.locator("body")).toContainText("TRK999");
-    await submitUntilPosted(page, page.locator('form:has(input[name="status"][value="COMPLETED"])').getByRole("button"));
+    await submitUntilPosted(page, page.locator('form:has(input[name="status"][value="COMPLETED"])').last().getByRole("button"));
     await page.goto(href);
     await expect(page.locator("body")).toContainText(/No further status changes/i);
     await buyerCtx.close();

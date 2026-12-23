@@ -77,6 +77,27 @@ export function refundedOrderUpdate(
   };
 }
 
+// A webhook about a refund this app already recorded (refundedCents is written before Paymob is called), which must not turn a PARTIAL
+// refund into a full one. Two shapes: the refund's own transaction (its amount is the refunded part, not the order total), and the
+// original charge sent again flagged is_refunded. When Paymob reports the whole amount as refunded, it is not partial.
+export function isRecordedPartialRefund(
+  object: Record<string, unknown>,
+  order: { totalCents: number; refundedCents: number; paymobTransactionId: string | null },
+): boolean {
+  if (order.refundedCents <= 0) return false;
+  const amount = Number(object.amount_cents);
+  if (amount > 0 && amount < order.totalCents) {
+    return (object.is_refunded === true || object.has_parent_transaction === true) && amount <= order.refundedCents;
+  }
+  return (
+    object.is_refunded === true &&
+    order.refundedCents < order.totalCents &&
+    object.id != null &&
+    String(object.id) === order.paymobTransactionId &&
+    !(Number(object.refunded_amount_cents) >= order.totalCents)
+  );
+}
+
 // Audit metadata for a REFUND event. `refundTransactionId` is always the refund event's own id. The stored id is only
 // reported as the ORIGINAL CHARGE when a charge was recorded (paidAt set); on a refund seen before any payment the stored
 // column is empty or may hold a refund id, so the original charge id is null and `chargeRecorded` is false.

@@ -1,6 +1,8 @@
 // Pure maths for the admin Overview: rolling periods, previous-period
 // comparison, chart buckets and the small derived KPIs. DB-free, unit tested.
 
+import { addDays, adminDay, adminDayStart } from "./dates";
+
 export type Period = "7d" | "30d" | "90d";
 
 export const PERIODS: Array<{ key: Period; label: string; days: number }> = [
@@ -44,14 +46,13 @@ export function periodBuckets(period: Period, now: Date): Bucket[] {
   const { days, start } = periodRange(period, now);
   const step = days > 30 ? 7 : 1;
   const out: Bucket[] = [];
-  const origin = new Date(start);
-  origin.setUTCHours(0, 0, 0, 0);
-  for (let t = origin.getTime(); t < now.getTime(); t += step * DAY) {
-    const bucketStart = new Date(t);
+  // Cairo days, so an order placed after midnight lands on the day the team sees.
+  for (let day = adminDay(start); adminDayStart(day) < now; day = addDays(day, step)) {
+    const bucketStart = adminDayStart(day);
     out.push({
       start: bucketStart,
-      end: new Date(t + step * DAY),
-      label: bucketStart.toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" }),
+      end: adminDayStart(addDays(day, step)),
+      label: new Date(`${day}T00:00:00Z`).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" }),
       value: 0,
     });
   }

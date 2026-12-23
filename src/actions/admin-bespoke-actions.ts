@@ -5,8 +5,9 @@ import { BespokeRequestStatus, Prisma } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
 import { requireAdmin } from "src/lib/admin/auth";
 import { requireNoteParent } from "src/lib/admin/notes";
+import { sendBespokeQuoteEmail } from "src/lib/notify/bespoke";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
-import { BESPOKE_STATUS_FLOW } from "src/components/admin/ui/status";
+import { BESPOKE_STATUS_FLOW, bespokeQuoteBlocker } from "src/components/admin/ui/status";
 
 function readQuoteAmount(formData: FormData): number {
   const amount = Number(formString(formData, "amountUsd", 20));
@@ -126,16 +127,19 @@ export async function setBespokeRequestQuoteAction(formData: FormData) {
 
     const request = await prisma.bespokeRequest.findUnique({
       where: { id },
-      select: { id: true, status: true, buildId: true, quoteUsdCents: true },
+      select: { id: true, status: true, buildId: true, userId: true, quoteUsdCents: true, quoteNote: true, requestNumber: true, customerName: true, customerEmail: true },
     });
     if (!request) throw new AdminActionError("Bespoke request not found.");
+    const blocker = bespokeQuoteBlocker(request.status);
+    if (blocker) throw new AdminActionError(blocker);
 
     const quoteUsdCents = Math.round(amount * 100);
     const now = new Date();
 
-    const ops: Prisma.PrismaPromise<unknown>[] = [
-      prisma.bespokeRequest.update({
-        where: { id },
+    // Guarded on the status just read: a request closed or declined in the meantime does not get a quote.
+    const buildUpdated = await prisma.$transaction(async (tx) => {
+      const saved = await tx.bespokeRequest.updateMany({
+        where: { id, status: request.status },
         data: {
           quoteUsdCents,
           quoteNote: note || null,
@@ -148,8 +152,9 @@ export async function setBespokeRequestQuoteAction(formData: FormData) {
               ? BespokeRequestStatus.QUOTED
               : request.status,
         },
-      }),
-      prisma.adminAuditLog.create({
+      });
+      if (saved.count === 0) throw new AdminActionError("This request changed while you were working on it. Reload and try again.");
+      await tx.adminAuditLog.create({
         data: {
           bespokeRequestId: id,
           adminId: admin.id,
@@ -157,29 +162,41 @@ export async function setBespokeRequestQuoteAction(formData: FormData) {
           previousValue: request.quoteUsdCents != null ? String(request.quoteUsdCents) : null,
           newValue: String(quoteUsdCents),
         },
-      }),
-    ];
+      });
 
-    // Mirror onto the linked BuildDraft so the customer's CUSTOM build
-    // unlocks the existing quoted -> Paymob "pay later" checkout path (see
-    // src/lib/orders/checkout.ts + src/pricing/engine.ts customQuotePriceResult).
-    if (request.buildId) {
-      ops.push(
-        prisma.buildDraft.updateMany({
-          where: { buildId: request.buildId, product: "CUSTOM" },
-          data: {
-            customQuoteUsdCents: quoteUsdCents,
-            customQuoteNote: note || null,
-            customQuotedAt: now,
-            customQuotedByEmail: admin.email ?? null,
-          },
-        }),
-      );
-    }
-
-    await prisma.$transaction(ops);
+      // Mirror onto the linked BuildDraft so the customer's CUSTOM build
+      // unlocks the existing quoted -> Paymob "pay later" checkout path (see
+      // src/lib/orders/checkout.ts + src/pricing/engine.ts customQuotePriceResult).
+      if (!request.buildId) return false;
+      const build = await tx.buildDraft.updateMany({
+        where: { buildId: request.buildId, product: "CUSTOM" },
+        data: {
+          customQuoteUsdCents: quoteUsdCents,
+          customQuoteNote: note || null,
+          customQuotedAt: now,
+          customQuotedByEmail: admin.email ?? null,
+        },
+      });
+      return build.count > 0;
+    });
     revalidateRequest(id);
-    return "Quote saved and sent to the customer's build.";
+    revalidatePath("/bespoke");
+
+    const checkout = buildUpdated ? "The customer can now pay it from their build." : "No build is linked, so agree the payment with the customer directly.";
+    // Saving the same quote again is not news for the customer.
+    const changed = request.quoteUsdCents !== quoteUsdCents || (request.quoteNote ?? "") !== note;
+    if (!changed) return `Quote unchanged. ${checkout}`;
+    const email = await sendBespokeQuoteEmail({
+      requestNumber: request.requestNumber,
+      customerName: request.customerName,
+      customerEmail: request.customerEmail,
+      hasAccount: Boolean(request.userId),
+      quoteUsdCents,
+      note: note || null,
+      updated: request.quoteUsdCents != null,
+    });
+    const mail = email.sent ? "Quote saved and emailed to the customer." : `Quote saved, but the email was not sent${email.skipped ? ` (${email.reason})` : ""}. Contact the customer yourself.`;
+    return `${mail} ${checkout}`;
   });
 }
 

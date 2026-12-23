@@ -60,3 +60,10 @@ export const BESPOKE_STATUS_FLOW: Record<BespokeRequestStatus, BespokeRequestSta
   DECLINED: [BespokeRequestStatus.NEW],
   CLOSED: [],
 };
+
+/** Why a quote can't be saved in this status, or null when it can. */
+export function bespokeQuoteBlocker(status: BespokeRequestStatus): string | null {
+  if (status === BespokeRequestStatus.CLOSED) return "This request is closed, so its quote can't be changed.";
+  if (status === BespokeRequestStatus.DECLINED) return "This request was declined. Move it back to New before quoting.";
+  return null;
+}

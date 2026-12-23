@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BespokeRequestStatus } from "@prisma/client";
@@ -40,6 +41,7 @@ const SELECT_FIELDS = {
 
 function formatDateTime(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: ADMIN_TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",

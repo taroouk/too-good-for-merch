@@ -1,3 +1,5 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { requireAdmin } from "src/lib/admin/auth";
 import Link from "next/link";
 import { resetLegalPageAction, saveLegalPageAction } from "src/actions/admin-legal-actions";
 import AdminToast from "src/components/admin/AdminToast";
@@ -12,6 +14,8 @@ import { buttonClass } from "src/components/admin/ui/Button";
 const SLUG_LABELS: Record<string, string> = { terms: "Terms of Service", privacy: "Privacy Policy", refunds: "Refund & Returns Policy" };
 
 export default async function AdminLegalPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireAdmin();
   const query = await searchParams;
   const pages = await getAllLegalPages();
 
@@ -40,7 +44,7 @@ export default async function AdminLegalPage({ searchParams }: { searchParams: P
                 subtitle={
                   page.isDefault
                     ? "Showing the built-in draft"
-                    : `Last saved ${page.updatedAt?.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}${page.updatedByEmail ? ` by ${page.updatedByEmail}` : ""}`
+                    : `Last saved ${page.updatedAt?.toLocaleString("en-GB", { timeZone: ADMIN_TIME_ZONE, dateStyle: "medium", timeStyle: "short" })}${page.updatedByEmail ? ` by ${page.updatedByEmail}` : ""}`
                 }
                 actions={
                   <div className="flex items-center gap-3">

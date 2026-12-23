@@ -5,7 +5,7 @@ import { OrderStatus } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
 import { requireStaff } from "src/lib/admin/auth";
 import { requireNoteParent } from "src/lib/admin/notes";
-import { canTransition, type OrderStatusKey } from "src/lib/orders/status-flow";
+import { orderTransitionProblem, type OrderStatusKey } from "src/lib/orders/status-flow";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
 import { plainValue } from "src/lib/admin/order-state";
 
@@ -15,16 +15,23 @@ export async function updateOrderStatusAction(formData: FormData) {
   const nextStatus = formString(formData, "status", 40) as OrderStatus;
   return runAdminAction(`/admin/orders/${id}`, async () => {
     if (!id || !Object.values(OrderStatus).includes(nextStatus)) throw new AdminActionError("Invalid order status request.");
-    const order = await prisma.order.findUnique({ where: { id }, select: { status: true } });
+    const order = await prisma.order.findUnique({ where: { id }, select: { status: true, paymentStatus: true } });
     if (!order) throw new AdminActionError("Order not found.");
     if (nextStatus === OrderStatus.SHIPPED) throw new AdminActionError("Use \"Mark as shipped\" and enter the courier and tracking details.");
-    if (!canTransition(order.status as OrderStatusKey, nextStatus as OrderStatusKey)) throw new AdminActionError("This order status transition is not allowed.");
-    await prisma.$transaction([
-      prisma.order.update({ where: { id }, data: { status: nextStatus } }),
-      prisma.adminAuditLog.create({ data: { orderId: id, adminId: admin.id, action: "ORDER_STATUS_CHANGED", previousValue: order.status, newValue: nextStatus } }),
-    ]);
+    const problem = orderTransitionProblem({ status: order.status as OrderStatusKey, paymentStatus: order.paymentStatus }, nextStatus as OrderStatusKey);
+    if (problem) throw new AdminActionError(problem);
+    // Guarded on what was just read, so a refund or another admin's change landing in between is never overwritten.
+    const moved = await prisma.$transaction(async (tx) => {
+      const result = await tx.order.updateMany({ where: { id, status: order.status, paymentStatus: order.paymentStatus }, data: { status: nextStatus } });
+      if (result.count === 0) return false;
+      await tx.adminAuditLog.create({ data: { orderId: id, adminId: admin.id, action: "ORDER_STATUS_CHANGED", previousValue: order.status, newValue: nextStatus } });
+      return true;
+    });
+    if (!moved) throw new AdminActionError("This order changed while you were working on it. Reload and try again.");
     revalidatePath("/admin");
     revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${id}`);
+    revalidatePath(`/orders/${id}`);
     return `Order moved to ${plainValue(nextStatus)}.`;
   });
 }

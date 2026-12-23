@@ -1,6 +1,8 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { requireStaff } from "src/lib/admin/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { OrderStatus, PaymentStatus, Prisma } from "@prisma/client";
+import { OrderStatus, PaymentStatus } from "@prisma/client";
 import { prisma } from "src/lib/prisma";
 import PageHeader from "src/components/admin/ui/PageHeader";
 import StatCard from "src/components/admin/ui/StatCard";
@@ -15,8 +17,9 @@ import TableCardSwitch from "src/components/admin/ui/TableCardSwitch";
 import { buttonClass } from "src/components/admin/ui/Button";
 
 import OrderSides from "src/components/admin/OrderSides";
+import { ordersWhere } from "src/lib/admin/order-query";
 import { AWAITING_PAYMENT_WHERE, TO_FULFIL_WHERE } from "src/lib/admin/order-filters";
-import { adminNextStep, adminOrderState, parseShortOrderNumber, shortOrderNumber } from "src/lib/admin/order-state";
+import { adminNextStep, adminOrderState, shortOrderNumber } from "src/lib/admin/order-state";
 import { updateOrderStatusAction } from "src/actions/admin-order-actions";
 import type { OrderStatusKey } from "src/lib/orders/status-flow";
 import { ORDER_TOTAL_FILTER_HINT, orderTotalFilterLabel } from "src/lib/orders/display";
@@ -35,6 +38,8 @@ export default async function AdminOrdersPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; from?: string; to?: string; minTotal?: string; maxTotal?: string; page?: string }>;
 }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireStaff();
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
   const filter = (query.status ?? "all").toLowerCase();
@@ -44,37 +49,7 @@ export default async function AdminOrdersPage({
   const maxTotal = query.maxTotal ?? "";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
 
-  // Same definitions as the dashboard tiles, so the numbers match (Fix List 7.1).
-  const filterWhere: Prisma.OrderWhereInput | undefined = filter === "to-fulfil" ? TO_FULFIL_WHERE : filter === "pending" ? AWAITING_PAYMENT_WHERE : undefined;
-  const statusWhere: Prisma.EnumPaymentStatusFilter | undefined = ["paid", "failed", "refunded"].includes(filter)
-      ? { equals: filter.toUpperCase() as PaymentStatus }
-      : undefined;
-  const createdAtWhere: Prisma.DateTimeFilter | undefined = from || to
-    ? {
-        ...(from ? { gte: new Date(`${from}T00:00:00.000Z`) } : {}),
-        ...(to ? { lte: new Date(`${to}T23:59:59.999Z`) } : {}),
-      }
-    : undefined;
-  const minCents = Number(minTotal);
-  const maxCents = Number(maxTotal);
-  const totalCentsWhere: Prisma.IntFilter | undefined = minTotal || maxTotal
-    ? {
-        ...(minTotal && Number.isFinite(minCents) ? { gte: Math.round(minCents * 100) } : {}),
-        ...(maxTotal && Number.isFinite(maxCents) ? { lte: Math.round(maxCents * 100) } : {}),
-      }
-    : undefined;
-  const where: Prisma.OrderWhereInput = {
-    ...(filterWhere ?? {}),
-    ...(statusWhere ? { paymentStatus: statusWhere } : {}),
-    ...(createdAtWhere ? { createdAt: createdAtWhere } : {}),
-    ...(totalCentsWhere ? { totalCents: totalCentsWhere } : {}),
-    ...(q ? { OR: [
-      ...(parseShortOrderNumber(q) != null ? [{ displayNumber: parseShortOrderNumber(q) as number }] : []),
-      { orderNumber: { contains: q, mode: "insensitive" } },
-      { customerName: { contains: q, mode: "insensitive" } },
-      { customerPhone: { contains: q, mode: "insensitive" } },
-    ] } : {}),
-  };
+  const where = ordersWhere({ q, status: filter, from, to, minTotal, maxTotal });
 
   const [orders, matchingCount, statusCounts, ...tileCounts] = await Promise.all([
     prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: { items: true, notes: { select: { id: true } } } }),
@@ -127,7 +102,7 @@ export default async function AdminOrdersPage({
           <form className="flex flex-col gap-3 border-b border-admin-border p-4 sm:p-5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex max-w-xl flex-1 gap-2">
-                <SearchField name="q" defaultValue={q} placeholder="Search order, customer, or phone…" />
+                <SearchField name="q" defaultValue={q} placeholder="Search order, customer, email, or phone…" />
                 <input type="hidden" name="status" value={filter} />
                 <button className={buttonClass()}>Search</button>
               </div>
@@ -196,7 +171,7 @@ export default async function AdminOrdersPage({
                         <p className="font-medium text-admin-ink">{order.customerName ?? "No name"}</p>
                         <p className="mt-1 text-xs text-admin-faint">{order.customerPhone ?? order.customerEmail ?? "—"}</p>
                       </Td>
-                      <Td className="text-admin-muted">{order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</Td>
+                      <Td className="text-admin-muted">{order.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short", year: "numeric" })}</Td>
                       <Td><Badge tone={adminOrderState(stateInput(order)).tone}>{adminOrderState(stateInput(order)).word}</Badge></Td>
                       <Td align="right" className="font-semibold text-admin-ink">{money(order.totalCents, order.currency)}</Td>
                       <Td align="right"><NextStepButton order={order} /></Td>
@@ -219,7 +194,7 @@ export default async function AdminOrdersPage({
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Badge tone={adminOrderState(stateInput(order)).tone}>{adminOrderState(stateInput(order)).word}</Badge>
-                      <span className="text-xs text-admin-faint">{order.createdAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>
+                      <span className="text-xs text-admin-faint">{order.createdAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short" })}</span>
                     </div>
                   </Link>
                 ))}

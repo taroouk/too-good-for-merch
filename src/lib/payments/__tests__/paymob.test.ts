@@ -7,6 +7,7 @@ import {
   baseOrderNumber,
   buildIntentionBody,
   createPaymobPayment,
+  refundPaymobTransaction,
   isDuplicateSpecialReferenceError,
   paymobFlow,
   PaymobError,
@@ -411,6 +412,31 @@ export async function runAll() {
         assert.equal(url.searchParams.get("publicKey"), "egy_pk_test_PLACEHOLDER");
         assert.equal(url.searchParams.get("clientSecret"), "cs_test_123");
         assert.ok(!result.paymentUrl.includes("egy_sk_"), "the secret key never appears in the URL");
+      },
+
+      async "refundPaymobTransaction: sends exactly the asked amount; API key when set, otherwise the secret key header"() {
+        const realFetch = globalThis.fetch;
+        const saved = { api: process.env.PAYMOB_API_KEY, secret: process.env.PAYMOB_SECRET_KEY };
+        let calls: Array<{ path: string; auth?: string; body: Record<string, unknown> }> = [];
+        globalThis.fetch = (async (url: string, init: { body: string; headers: Record<string, string> }) => {
+          calls.push({ path: new URL(url).pathname, auth: init.headers.Authorization, body: JSON.parse(init.body) });
+          return new Response(JSON.stringify({ token: "short-lived", id: 55, success: true }), { status: 200 });
+        }) as unknown as typeof fetch;
+        try {
+          delete process.env.PAYMOB_API_KEY;
+          process.env.PAYMOB_SECRET_KEY = "sk_PLACEHOLDER";
+          assert.deepEqual(await refundPaymobTransaction("123", 1050), { refundTransactionId: "55" });
+          assert.deepEqual(calls, [{ path: "/api/acceptance/void_refund/refund", auth: "Token sk_PLACEHOLDER", body: { transaction_id: 123, amount_cents: 1050 } }]);
+          calls = [];
+          process.env.PAYMOB_API_KEY = "ak_PLACEHOLDER";
+          await refundPaymobTransaction("123", 1050);
+          assert.deepEqual(calls.map((c) => c.path), ["/api/auth/tokens", "/api/acceptance/void_refund/refund"]);
+          assert.deepEqual(calls[1], { path: "/api/acceptance/void_refund/refund", auth: undefined, body: { auth_token: "short-lived", transaction_id: 123, amount_cents: 1050 } });
+        } finally {
+          globalThis.fetch = realFetch;
+          if (saved.api === undefined) delete process.env.PAYMOB_API_KEY; else process.env.PAYMOB_API_KEY = saved.api;
+          if (saved.secret === undefined) delete process.env.PAYMOB_SECRET_KEY; else process.env.PAYMOB_SECRET_KEY = saved.secret;
+        }
       },
 
       async "createPaymobPayment (intention): a rejected special_reference is retried once with a suffixed reference that maps back to the order"() {

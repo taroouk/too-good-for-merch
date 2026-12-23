@@ -26,5 +26,21 @@ export async function runAll() {
       }
     };
   }
+  // The panel layout is NOT re-run when someone navigates inside it, so a page that relies on it alone serves its data to any signed-in
+  // customer who replays that request. Every page must authorise the request itself, before it reads anything.
+  const panel = path.resolve(__dirname, "../../../app/admin/(panel)");
+  const pages = (fs.readdirSync(panel, { recursive: true }) as string[]).filter((f) => path.basename(f) === "page.tsx");
+  tests["there are admin pages to check"] = () => assert.ok(pages.length >= 19, `found ${pages.length}`);
+  for (const page of pages) {
+    tests[`admin page ${page}: calls the right guard before any database read`] = () => {
+      const source = fs.readFileSync(path.join(panel, page), "utf8");
+      const body = source.slice(source.indexOf("export default async function"));
+      const guard = body.search(/await require(Admin|Staff)\(\)/);
+      assert.ok(guard > 0, "no requireAdmin() / requireStaff()");
+      const read = body.search(/prisma\.|await get|await load/);
+      assert.ok(read === -1 || guard < read, "the guard must come before any data is read");
+      if (/await requireStaff\(\)/.test(body)) assert.match(page, /^(orders|users|pricing|files)[\\/]/, "only the operations areas may use requireStaff()");
+    };
+  }
   return runSuite("actions/admin-guard", tests);
 }

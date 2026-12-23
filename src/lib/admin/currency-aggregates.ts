@@ -46,6 +46,13 @@ export function sumCanonicalUsd(orders: readonly CanonicalUsdOrder[]): Canonical
   return { revenueUsdCents, excludedLegacyCount };
 }
 
+// The canonical USD value of the part of an order that was refunded (0 when nothing was). Partial refunds are made in the payment currency,
+// so the USD share is the same share of the order's own USD total -- never today's exchange rate.
+export function refundedUsdCents(order: { canonicalTotalUsdCents: number | null; totalCents: number; refundedCents: number }): number {
+  if (order.canonicalTotalUsdCents == null || order.totalCents <= 0 || order.refundedCents <= 0) return 0;
+  return Math.round((order.canonicalTotalUsdCents * Math.min(order.refundedCents, order.totalCents)) / order.totalCents);
+}
+
 export type MoneyOrder = { totalCents: number; currency: string };
 
 export type CurrencyTotal = { currency: string; totalCents: number; count: number };

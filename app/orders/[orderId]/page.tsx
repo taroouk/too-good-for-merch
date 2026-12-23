@@ -226,6 +226,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderId:
                     {order.paidAt ? <div className="flex justify-between gap-4"><dt className="text-black/60">Paid on</dt><dd>{dateTime(order.paidAt)}</dd></div> : null}
                   </>
                 ) : null}
+                {order.paymentStatus === "PAID" && order.refundedCents > 0 ? <div className="flex justify-between gap-4"><dt className="text-black/60">Refunded so far</dt><dd>{formatMinorPrice(order.refundedCents, order.currency)}</dd></div> : null}
                 {order.refundedAt ? <div className="flex justify-between gap-4"><dt className="text-black/60">Refunded on</dt><dd>{dateTime(order.refundedAt)}</dd></div> : null}
               </dl>
             </Card>

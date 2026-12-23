@@ -31,7 +31,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
   },
   { name: "PAYMOB_SECRET_KEY", requiredInProduction: false, description: "Paymob secret key (egy_sk_...), server only. With PAYMOB_PUBLIC_KEY it selects the Payment Intention / Unified Checkout flow." },
   { name: "PAYMOB_PUBLIC_KEY", requiredInProduction: false, description: "Paymob public key (egy_pk_...), used in the checkout redirect URL." },
-  { name: "PAYMOB_API_KEY", requiredInProduction: false, description: "Paymob API key: required for the legacy iframe flow and for admin refunds." },
+  { name: "PAYMOB_API_KEY", requiredInProduction: false, description: "Paymob API key: required for the legacy iframe flow. Admin refunds use it when set, otherwise the secret key." },
   { name: "PAYMOB_IFRAME_ID", requiredInProduction: false, description: "Paymob hosted card iframe ID (legacy iframe flow only)." },
   {
     name: "PAYMOB_WALLET_INTEGRATION_ID",

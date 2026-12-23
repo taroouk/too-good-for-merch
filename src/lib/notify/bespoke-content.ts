@@ -79,6 +79,45 @@ export function buildBespokeCustomerEmail(r: BespokeNotifyView): {
   return { subject, html, text };
 }
 
+// Tells the customer their tailored quote is ready (or changed). The price comes in already formatted, in the currency the site shows.
+export function buildBespokeQuoteEmail(r: {
+  requestNumber: string;
+  customerName: string;
+  priceLabel: string;
+  note: string | null;
+  updated: boolean;
+  requestsUrl: string | null;
+}): { subject: string; html: string; text: string } {
+  const subject = r.updated ? `Your quote was updated (${r.requestNumber})` : `Your quote is ready (${r.requestNumber})`;
+  const intro = r.updated ? "We've updated the quote for your bespoke request." : "Your tailored quote is ready.";
+  const next = "Reply to this email if you have a question or would like a change.";
+  const text = [
+    `Hi ${r.customerName},`,
+    ``,
+    intro,
+    ``,
+    `Reference: ${r.requestNumber}`,
+    `Quote total: ${r.priceLabel}`,
+    ...(r.note ? [`Note: ${r.note}`] : []),
+    ``,
+    ...(r.requestsUrl ? [`See your request: ${r.requestsUrl}`] : []),
+    next,
+    ``,
+    `— Too Good For Merch`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111">
+      <p>Hi ${esc(r.customerName)},</p>
+      <p>${esc(intro)}</p>
+      <p>Reference: <strong>${esc(r.requestNumber)}</strong><br>Quote total: <strong>${esc(r.priceLabel)}</strong></p>
+      ${r.note ? `<p style="white-space:pre-line">${esc(r.note)}</p>` : ""}
+      ${r.requestsUrl ? `<p><a href="${esc(r.requestsUrl)}" style="color:#111;font-weight:bold">See your request</a></p>` : ""}
+      <p>${esc(next)}</p>
+      <p style="margin-top:20px;color:#666;font-size:13px">— Too Good For Merch</p>
+    </div>`.trim();
+  return { subject, html, text };
+}
+
 // Internal notification for the TGFM team.
 export function buildBespokeOpsMessage(r: BespokeNotifyView): string {
   return [

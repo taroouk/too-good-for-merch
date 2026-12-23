@@ -1,3 +1,4 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
 import DetailsPopover from "src/components/admin/ui/DetailsPopover";
 import {
   bulkAdjustPricingAction,
@@ -11,7 +12,7 @@ import {
 import { CUSTOMER_PLACEMENTS, customerPlacementLabel, type PlacementKey } from "src/pricing/placements";
 import BulkPriceAdjust from "src/components/admin/BulkPriceAdjust";
 import ExchangeRateCard from "src/components/admin/ExchangeRateCard";
-import { getStaffUser } from "src/lib/admin/auth";
+import { getStaffUser, requireStaff } from "src/lib/admin/auth";
 import PlacementPrices from "src/components/admin/PlacementPrices";
 import { updateExchangeRateAction } from "src/actions/admin-system-actions";
 import { bulkPriceRows } from "src/lib/admin/price-grid";
@@ -57,6 +58,8 @@ function EditRuleForm({ rule }: { rule: { id: string; product: string; fabric: s
 }
 
 export default async function AdminPricingPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireStaff();
   const query = await searchParams;
   // The exchange rate is ADMIN only; the operations team (Fix List 7.10) edits prices only.
   const isAdmin = (await getStaffUser())?.role === "ADMIN";
@@ -107,7 +110,7 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
         <section className="mt-7 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
           <StatCard label="Custom prices set" value={pricingRules.length} hint="Everything else uses the built-in default" />
           <StatCard label="Customers see" value={display.currency} hint={rate ? `1 USD = ${rate} EGP` : "Set the exchange rate to switch to EGP"} />
-          <StatCard label="Last update" value={lastUpdated ? lastUpdated.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—"} />
+          <StatCard label="Last update" value={lastUpdated ? lastUpdated.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short", year: "numeric" }) : "—"} />
         </section>
 
         <Card className="mt-6" title="Currency" subtitle="The exchange rate customers are charged at, and a converter.">

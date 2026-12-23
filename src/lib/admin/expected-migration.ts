@@ -3,7 +3,7 @@
 // database that is AHEAD of (or BEHIND) the running deployment is flagged
 // instead of silently breaking checkout. A unit test fails whenever a new
 // folder appears in prisma/migrations without this being updated.
-export const EXPECTED_LATEST_MIGRATION = "20261205130000_operations_role";
+export const EXPECTED_LATEST_MIGRATION = "20261222120000_order_partial_refund";
 
 export type MigrationSkew = "ok" | "db-behind" | "db-ahead";
 

@@ -13,7 +13,7 @@ export const REQUIRED_PRODUCTION_ENV = [
 // Paymob has two ways to start a payment; one COMPLETE set is required (src/lib/payments/paymob.ts paymobFlow()):
 //   - Payment Intention + Unified Checkout (current Paymob checkout): secret key + public key;
 //   - Accept hosted iframe (legacy): API key + iframe id.
-// PAYMOB_API_KEY is additionally what admin refunds use, in either flow.
+// Admin refunds use PAYMOB_API_KEY when it is set, otherwise the secret key.
 export const PAYMOB_CREDENTIAL_SETS = [
   ["PAYMOB_SECRET_KEY", "PAYMOB_PUBLIC_KEY"],
   ["PAYMOB_API_KEY", "PAYMOB_IFRAME_ID"],

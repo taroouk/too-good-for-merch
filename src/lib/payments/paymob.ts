@@ -68,10 +68,11 @@ async function paymobFetch<T>(
   body: unknown,
   reference: Record<string, unknown> | undefined,
   signal: AbortSignal,
+  authorization?: string,
 ): Promise<T> {
   const response = await fetch(`${PAYMOB_BASE_URL}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(authorization ? { Authorization: authorization } : {}) },
     body: JSON.stringify(body),
     cache: "no-store",
     signal,
@@ -361,7 +362,7 @@ export async function createPaymobPayment(order: PaymobOrder, method: PaymentMet
   return paymobFlow() === "intention" ? createIntentionPayment(order, method) : createLegacyPaymobPayment(order, method);
 }
 
-// Full refund of a settled Paymob transaction. Paymob answers with the
+// Refund (all or part) of a settled Paymob transaction. Paymob answers with the
 // refund transaction; its processed webhook (handled in
 // app/api/payments/paymob/webhook/route.ts, classifyTransaction -> refunded)
 // is idempotent with the status the caller sets on success.
@@ -370,14 +371,22 @@ export async function refundPaymobTransaction(transactionId: string, amountCents
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new PaymobError("Refund amount is invalid.");
   const reference = { transactionId, amountCents };
   const deadline = AbortSignal.timeout(PAYMOB_CALL_BUDGET_MS);
-  const auth = await paymobFetch<{ token?: string }>("auth", "/api/auth/tokens", { api_key: requiredEnv("PAYMOB_API_KEY") }, reference, deadline);
-  if (!auth.token) throw new PaymobError("Paymob did not return an authentication token.");
+  // With an API key: a short-lived token in the body, as always. A store set up with only the newer secret/public keys has no API key;
+  // there the secret key goes in the Authorization header (docs.paymob.com, "Refund Transaction": "Token <secret key>").
+  const secretKey = process.env.PAYMOB_API_KEY?.trim() ? undefined : process.env.PAYMOB_SECRET_KEY?.trim();
+  let authToken: string | undefined;
+  if (!secretKey) {
+    const auth = await paymobFetch<{ token?: string }>("auth", "/api/auth/tokens", { api_key: requiredEnv("PAYMOB_API_KEY") }, reference, deadline);
+    if (!auth.token) throw new PaymobError("Paymob did not return an authentication token.");
+    authToken = auth.token;
+  }
   const result = await paymobFetch<Record<string, unknown>>(
     "refund",
     "/api/acceptance/void_refund/refund",
-    { auth_token: auth.token, transaction_id: Number(transactionId), amount_cents: amountCents },
+    { ...(authToken ? { auth_token: authToken } : {}), transaction_id: Number(transactionId), amount_cents: amountCents },
     reference,
     deadline,
+    secretKey ? `Token ${secretKey}` : undefined,
   );
   if (result.success === false) {
     throw new PaymobError("Paymob declined the refund.", { stage: "refund", response: result });

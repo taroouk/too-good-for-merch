@@ -265,6 +265,8 @@ model Order {
   trackingUrl             String?
   shippedAt               DateTime?
   refundedAt           DateTime?
+  // Money sent back so far, in the order currency. Between 0 and totalCents while PAID (partial refund); totalCents once REFUNDED.
+  refundedCents        Int              @default(0)
   subtotalCents        Int
   totalCents           Int
   // Canonical pricing snapshot, distinct from totalCents/currency above

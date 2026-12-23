@@ -1,3 +1,5 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { requireAdmin } from "src/lib/admin/auth";
 import DetailsPopover from "src/components/admin/ui/DetailsPopover";
 import Link from "next/link";
 import { setCatalogPausedAction } from "src/actions/admin-pricing-actions";
@@ -28,6 +30,8 @@ const COLORS = [
 const fieldClass = "h-10 w-full rounded-lg border border-admin-border-strong px-3 text-sm outline-none focus:border-admin-ink";
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireAdmin();
   const query = await searchParams;
   const [fabricCatalog, productCopy] = await Promise.all([getFabricCatalog(), getProductCopy()]);
   const activeFabrics = fabricCatalog.filter((fabric) => fabric.active);
@@ -229,7 +233,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
               value={usdToEgpRate != null ? `1 = ${usdToEgpRate} EGP` : "Not configured"}
               tone={usdToEgpRate != null ? "default" : "danger"}
             />
-            <StatCard label="Last pricing update" value={lastPricingUpdate ? lastPricingUpdate.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—"} />
+            <StatCard label="Last pricing update" value={lastPricingUpdate ? lastPricingUpdate.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short", year: "numeric" }) : "—"} />
           </div>
 
           {missingCombos.length > 0 ? (

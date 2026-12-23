@@ -121,10 +121,13 @@ export async function checkoutToPaymentBoundary(page: Page, buyer: { name?: stri
   await page.getByRole("textbox", { name: "Full name" }).fill(buyer.name ?? "E2E Buyer");
   await page.getByRole("textbox", { name: "Email" }).fill(buyer.email);
   await page.locator("#checkout-phone").fill("1001234567");
+  // Contact -> Delivery -> Review & pay: each step has its own button (a second copy of it is the sticky bar on phones).
+  await page.getByRole("button", { name: "Continue to delivery" }).filter({ visible: true }).first().click();
   await page.getByRole("textbox", { name: "Street address" }).fill("1 Test Street");
-  await page.getByRole("textbox", { name: "City", exact: true }).fill("Cairo");
+  await page.getByRole("textbox", { name: "City" }).fill("Cairo");
+  await page.getByRole("button", { name: "Review order" }).filter({ visible: true }).first().click();
   await page.getByLabel(/i agree to the terms/i).check();
-  await page.locator("button[type=submit]").click();
+  await page.locator("button[type=submit]").filter({ visible: true }).first().click();
   await expect(page.getByText(/we couldn.t start your payment/i)).toBeVisible({ timeout: 30_000 });
 }
 
@@ -137,7 +140,8 @@ export async function userWithBagItem(page: Page, email = uniqueEmail("bag")) {
   await page.getByRole("button", { name: /save t-shirt/i }).click();
   await expect.poll(async () => (await buildInfo(page, buildId)).aiMockupId, { timeout: 60_000 }).not.toBeNull();
   await page.getByRole("button", { name: /add to bag/i }).click();
-  await expect(page.getByText(/added to your bag/i)).toBeVisible({ timeout: 15_000 });
+  // The bag counter, not the "Added to bag" toast: the toast can disappear when the Studio moves on to a copy of the design.
+  await expect(page.getByRole("link", { name: /my bag, 1 item/i }).first()).toBeAttached({ timeout: 15_000 });
   return { email, buildId };
 }
 

@@ -1,3 +1,4 @@
+import { requireAdmin } from "src/lib/admin/auth";
 import Link from "next/link";
 import PageHeader from "src/components/admin/ui/PageHeader";
 import StatCard from "src/components/admin/ui/StatCard";
@@ -12,6 +13,8 @@ const LEVEL_TONE: Record<HealthLevel, BadgeTone> = { ok: "success", warn: "warni
 const LEVEL_LABEL: Record<HealthLevel, string> = { ok: "Healthy", warn: "Attention", fail: "Failing" };
 
 export default async function SystemHealthPage() {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireAdmin();
   const { checks, dbLatencyMs } = await getSystemHealth();
   const failing = checks.filter((check) => check.level === "fail").length;
   const warning = checks.filter((check) => check.level === "warn").length;

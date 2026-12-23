@@ -1,3 +1,5 @@
+import { ADMIN_TIME_ZONE } from "src/lib/admin/dates";
+import { requireAdmin } from "src/lib/admin/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BuildStatus, Prisma } from "@prisma/client";
@@ -24,6 +26,8 @@ export default async function AdminProjectsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string; notice?: string }>;
 }) {
+  // The layout is not re-run on client-side navigation, so the page authorises the request itself.
+  await requireAdmin();
   const query = await searchParams;
   const q = (query.q ?? "").trim().slice(0, 120);
   const filter = (FILTERS as readonly string[]).includes(query.status ?? "") ? (query.status as string) : "all";
@@ -128,7 +132,7 @@ export default async function AdminProjectsPage({
                       <Td>{owner(build)}</Td>
                       <Td className="text-xs text-admin-muted">{spec(build)}{build.draft ? ` · ×${build.draft.quantity}` : ""}</Td>
                       <Td className="text-xs text-admin-muted">{build._count.orders} order{build._count.orders === 1 ? "" : "s"}{build._count.bespokeRequests ? ` · ${build._count.bespokeRequests} bespoke` : ""}</Td>
-                      <Td className="text-admin-muted">{build.updatedAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</Td>
+                      <Td className="text-admin-muted">{build.updatedAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short", year: "numeric" })}</Td>
                       <Td><Badge tone={build.status === BuildStatus.ARCHIVED ? "neutral" : "success"}>{build.status}</Badge></Td>
                       <Td align="right">{archiveForm(build)}</Td>
                     </tr>
@@ -148,7 +152,7 @@ export default async function AdminProjectsPage({
                       <Badge tone={build.status === BuildStatus.ARCHIVED ? "neutral" : "success"}>{build.status}</Badge>
                     </div>
                     <div className="mt-3 flex items-center justify-between text-xs text-admin-faint">
-                      <span>{build._count.orders} orders · {build.updatedAt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>
+                      <span>{build._count.orders} orders · {build.updatedAt.toLocaleDateString("en-GB", { timeZone: ADMIN_TIME_ZONE, day: "2-digit", month: "short" })}</span>
                       {archiveForm(build)}
                     </div>
                   </div>

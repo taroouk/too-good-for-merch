@@ -4,7 +4,7 @@ import { OrderStatus, PaymentAttemptStatus, PaymentStatus, Prisma } from "@prism
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "src/lib/admin/auth";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
-import { confirmationMatches, markPaidBlocker, reasonProblem, refundBlocker } from "src/lib/admin/payment-rules";
+import { confirmationMatches, markPaidBlocker, parseRefundAmount, reasonProblem, refundBlocker } from "src/lib/admin/payment-rules";
 import { prisma } from "src/lib/prisma";
 import { sendOrderConfirmationEmail } from "src/lib/notify/order";
 import { removePaidBagItem } from "src/lib/bag-server";
@@ -15,6 +15,7 @@ function revalidateOrder(id: string) {
   revalidatePath("/admin/orders");
   revalidatePath("/admin/payments");
   revalidatePath(`/admin/orders/${id}`);
+  revalidatePath(`/orders/${id}`);
 }
 
 // Records money that arrived outside Paymob's webhook (bank transfer, cash,
@@ -63,7 +64,7 @@ export async function refundOrderAction(formData: FormData) {
   return runAdminAction(`/admin/orders/${id}`, async () => {
     const reason = formString(formData, "reason", 500);
     const typed = formString(formData, "confirmOrderNumber", 60);
-    const order = await prisma.order.findUnique({ where: { id }, select: { id: true, orderNumber: true, paymentStatus: true, status: true, paymobTransactionId: true, totalCents: true, currency: true } });
+    const order = await prisma.order.findUnique({ where: { id }, select: { id: true, orderNumber: true, paymentStatus: true, status: true, paymobTransactionId: true, totalCents: true, refundedCents: true, currency: true } });
     if (!order) throw new AdminActionError("Order not found.");
     const blocker = refundBlocker(order);
     if (blocker) throw new AdminActionError(blocker);
@@ -71,29 +72,42 @@ export async function refundOrderAction(formData: FormData) {
     if (problem) throw new AdminActionError(problem);
     if (!confirmationMatches(typed, order.orderNumber)) throw new AdminActionError(`Type the order number (${order.orderNumber}) exactly to confirm.`);
 
-    // Claim the refund first (PAID -> REFUNDED, guarded) so two admins
+    const amount = parseRefundAmount(formString(formData, "amount", 20), order);
+    if (!amount.ok) throw new AdminActionError(amount.error);
+    const cents = amount.cents;
+    // Only a refund of everything that is left closes the order as REFUNDED; a smaller one leaves it PAID (it can still be produced).
+    const full = order.refundedCents + cents === order.totalCents;
+    const label = `${(cents / 100).toFixed(2)} ${order.currency}`;
+
+    // Claim the amount first (guarded on the amount refunded so far) so two admins
     // can't both send a refund to Paymob; undone below if Paymob refuses.
-    const claimed = await prisma.order.updateMany({ where: { id, paymentStatus: PaymentStatus.PAID }, data: { paymentStatus: PaymentStatus.REFUNDED, refundedAt: new Date() } });
+    const claimed = await prisma.order.updateMany({
+      where: { id, paymentStatus: PaymentStatus.PAID, refundedCents: order.refundedCents },
+      data: { refundedCents: { increment: cents }, ...(full ? { paymentStatus: PaymentStatus.REFUNDED, refundedAt: new Date() } : {}) },
+    });
     if (claimed.count === 0) throw new AdminActionError("This order's payment status changed. Reload and check it.");
 
     let refundTransactionId: string | null = null;
     try {
-      ({ refundTransactionId } = await refundPaymobTransaction(order.paymobTransactionId as string, order.totalCents));
+      ({ refundTransactionId } = await refundPaymobTransaction(order.paymobTransactionId as string, cents));
     } catch (error) {
-      await prisma.order.updateMany({ where: { id, paymentStatus: PaymentStatus.REFUNDED }, data: { paymentStatus: PaymentStatus.PAID, refundedAt: null } });
-      await prisma.adminAuditLog.create({ data: { orderId: id, adminId: admin.id, action: "ORDER_REFUND_FAILED", metadata: { reason, message: error instanceof Error ? error.message : "unknown" } as Prisma.InputJsonValue } });
+      await prisma.order.updateMany({
+        where: { id, refundedCents: { gte: cents } },
+        data: { refundedCents: { decrement: cents }, paymentStatus: PaymentStatus.PAID, refundedAt: null },
+      });
+      await prisma.adminAuditLog.create({ data: { orderId: id, adminId: admin.id, action: "ORDER_REFUND_FAILED", metadata: { reason, amountCents: cents, message: error instanceof Error ? error.message : "unknown" } as Prisma.InputJsonValue } });
       const detail = error instanceof PaymobError ? error.message : "Could not reach Paymob.";
       throw new AdminActionError(`Refund not sent — ${detail} The order is still marked paid. Check the Paymob dashboard (a transaction usually can only be refunded after it settles, or voided the same day).`);
     }
 
     await prisma.$transaction([
-      prisma.adminNote.create({ data: { orderId: id, authorId: admin.id, body: `Refunded ${(order.totalCents / 100).toFixed(2)} ${order.currency} via Paymob. Reason: ${reason}` } }),
+      prisma.adminNote.create({ data: { orderId: id, authorId: admin.id, body: `${full ? "Refunded" : "Partially refunded"} ${label} via Paymob. Reason: ${reason}` } }),
       prisma.adminAuditLog.create({
-        data: { orderId: id, adminId: admin.id, action: "ORDER_REFUNDED", previousValue: PaymentStatus.PAID, newValue: PaymentStatus.REFUNDED, metadata: { reason, amountCents: order.totalCents, refundTransactionId } as Prisma.InputJsonValue },
+        data: { orderId: id, adminId: admin.id, action: full ? "ORDER_REFUNDED" : "ORDER_PARTIALLY_REFUNDED", previousValue: full ? PaymentStatus.PAID : null, newValue: full ? PaymentStatus.REFUNDED : label, metadata: { reason, amountCents: cents, refundedTotalCents: order.refundedCents + cents, refundTransactionId } as Prisma.InputJsonValue },
       }),
     ]);
     revalidateOrder(id);
-    return `Refund of ${(order.totalCents / 100).toFixed(2)} ${order.currency} sent to Paymob.`;
+    return `${full ? "Refund" : "Partial refund"} of ${label} sent to Paymob.`;
   });
 }
 

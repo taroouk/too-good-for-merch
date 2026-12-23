@@ -1,10 +1,10 @@
 "use server";
 
-import { OrderStatus, Prisma } from "@prisma/client";
+import { OrderStatus, PaymentStatus, Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "src/lib/admin/auth";
 import { AdminActionError, formString, runAdminAction } from "src/lib/admin/action";
-import { canMarkShipped, validateTracking, type OrderStatusKey } from "src/lib/orders/status-flow";
+import { canMarkShipped, orderTransitionProblem, validateTracking, type OrderStatusKey } from "src/lib/orders/status-flow";
 import { sendOrderShippedEmail } from "src/lib/notify/order";
 import { prisma } from "src/lib/prisma";
 
@@ -34,12 +34,14 @@ export async function markOrderShippedAction(formData: FormData) {
     const order = await prisma.order.findUnique({ where: { id }, select: { status: true, paymentStatus: true } });
     if (!order) throw new AdminActionError("Order not found.");
     if (!canMarkShipped(order.status as OrderStatusKey)) throw new AdminActionError("Only orders that are in production can be marked as shipped.");
+    const problem = orderTransitionProblem({ status: order.status as OrderStatusKey, paymentStatus: order.paymentStatus }, "SHIPPED");
+    if (problem) throw new AdminActionError(problem);
 
     // Guarded on the status we just read, so a concurrent change (another
     // admin cancelling it) isn't silently overwritten.
     const moved = await prisma.$transaction(async (tx) => {
       const result = await tx.order.updateMany({
-        where: { id, status: OrderStatus.IN_PRODUCTION },
+        where: { id, status: OrderStatus.IN_PRODUCTION, paymentStatus: PaymentStatus.PAID },
         data: { status: OrderStatus.SHIPPED, shippedAt: new Date(), ...tracking },
       });
       if (result.count === 0) return false;
